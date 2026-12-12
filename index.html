@@ -1042,7 +1042,7 @@
   .pay-datewrap { grid-area: d; position: relative; min-width: 0; }
   .pay-datewrap .dm-input { width: 100%; }
   .pay-datewrap .pay-dow { position: absolute; right: 34px; top: calc(50% - 2px); transform: translateY(-50%); font-size: 13px; line-height: 1; pointer-events: none; }
-  .pay-hw { grid-area: h; display: flex; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap; }
+  .pay-hw { grid-area: h; display: flex; align-items: center; justify-content: flex-start; padding-left: 2px; gap: 5px; white-space: nowrap; }
   .pay-dow { font-size: 12.5px; font-weight: 700; color: #777; }
   .pay-dow.sun { color: #d33; }
   .pay-dow.sat { color: #2f6fd0; }
@@ -1050,7 +1050,7 @@
   .pay-tilde { grid-area: t; color: #aaa; font-size: 13px; text-align: center; }
   .pay-out { grid-area: o; }
   .pay-brk { grid-area: b; }
-  .pay-h { font-size: 12px; font-weight: 700; color: #666; text-align: right; white-space: nowrap; }
+  .pay-h { font-size: 14px; font-weight: 700; color: #666; white-space: nowrap; }
   .pay-del { grid-area: x; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; padding: 4px; }
   .pay-del:hover { color: #c0392b; }
   .pay-l1, .pay-l2 { display: contents; } /* 넓은 화면: 한 줄 그리드 그대로 */
@@ -1059,7 +1059,7 @@
     .pay-l1, .pay-l2 { display: grid; gap: 6px; align-items: center; }
     .pay-l1 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 26px; }
     .pay-l1, .pay-l2 { width: 100%; box-sizing: border-box; margin: 0; padding: 0; justify-content: stretch; }
-    .pay-l2 { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+    .pay-l2 { font-size: 13.5px; grid-template-columns: 8.4em auto 8.4em minmax(0, 1fr); } /* 출근/퇴근 칸: 시간 글자 크기에 맞춘 고정 너비 */
     .pay-l1 > *, .pay-l2 > * { grid-area: auto; }
   }
   .pay-msg {
