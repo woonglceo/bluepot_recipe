@@ -1027,7 +1027,7 @@
   .pay-bulk-t { grid-area: t; color: #aaa; font-size: 13px; height: 42px; display: flex; align-items: center; align-self: end; }
   .pay-bulk-d { grid-area: d; }
   .pay-bulk-a { grid-area: a; justify-self: end; align-self: auto; width: auto; height: 38px; padding: 0 18px; font-size: 13px; }
-  .pay-row input[type=time], .pay-bulk input[type=time] { font-size: 11.7px; } /* 시간 입력칸: 1pt 작게 */
+  .pay-row input[type=time], .pay-bulk input[type=time] { font-size: 13.5px; } /* 시간 입력칸 */
   .pay-bulk input[type=month] { font-size: 13px; padding-left: 10px; padding-right: 8px; }
   .pay-bulk textarea.dm-input { height: auto; min-height: 84px; padding: 10px 12px; line-height: 1.55; resize: vertical; }
   .pay-bulk .dm-input { height: 42px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
@@ -1041,7 +1041,7 @@
   .pay-row .dm-input { padding: 8px; font-size: 13px; min-width: 0; }
   .pay-datewrap { grid-area: d; position: relative; min-width: 0; }
   .pay-datewrap .dm-input { width: 100%; }
-  .pay-datewrap .pay-dow { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .pay-datewrap .pay-dow { position: absolute; right: 34px; top: calc(50% - 2px); transform: translateY(-50%); font-size: 13px; line-height: 1; pointer-events: none; }
   .pay-hw { grid-area: h; display: flex; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap; }
   .pay-dow { font-size: 12.5px; font-weight: 700; color: #777; }
   .pay-dow.sun { color: #d33; }
