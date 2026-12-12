@@ -1017,7 +1017,7 @@
   .pay-bulk {
     display: grid; gap: 8px 8px; align-items: end;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-areas: "h h h" "m . b" "i t o" "d d d" "a a a";
+    grid-template-areas: "h h h" "m m b" "i t o" "d d d" "a a a";
     background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 12px;
   }
   .pay-bulk .dm-field { min-width: 0; }
@@ -1038,7 +1038,11 @@
     grid-template-areas: "d i t o b h x";
   }
   .pay-row .dm-input { padding: 8px; font-size: 13px; min-width: 0; }
-  .pay-date { grid-area: d; }
+  .pay-datewrap { grid-area: d; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .pay-datewrap .dm-input { flex: 1; min-width: 0; }
+  .pay-dow { flex: 0 0 22px; text-align: center; font-size: 13px; font-weight: 700; color: #777; }
+  .pay-dow.sun { color: #d33; }
+  .pay-dow.sat { color: #2f6fd0; }
   .pay-in { grid-area: i; }
   .pay-tilde { grid-area: t; color: #aaa; font-size: 13px; text-align: center; }
   .pay-out { grid-area: o; }
@@ -3203,6 +3207,10 @@
           <textarea id="pay-bd" class="dm-input" rows="3" placeholder="예: 2-4 9-11 14 16-18&#10;전 달 날짜는 11/30 처럼 입력" autocomplete="off"></textarea>
         </div>
         <button type="button" class="dm-add-btn pay-bulk-a" id="pay-bulk">추가</button>
+      </div>
+      <div class="pc-form-toggle-header" id="pay-rows-toggle" style="display:none;">
+        <span id="pay-rows-title">📋 상세 스케줄</span>
+        <span class="pc-form-toggle-icon" id="pay-rows-icon">▲ 접기</span>
       </div>
       <div class="pay-rows" id="pay-rows"></div>
       <div class="dm-form-actions">
@@ -8008,7 +8016,7 @@ function downloadSource() {
   const ymd = dt => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
   const parseDate = s => new Date(s + 'T00:00:00');
 
-  let state = { cur: 0, people: Array.from({ length: PEOPLE }, newPerson), bulk: { i: '08:30', o: '19:00', b: 60 } }; // bulk: 일괄추가 칸의 출퇴근·휴게(이 기기에만 저장)
+  let state = { cur: 0, people: Array.from({ length: PEOPLE }, newPerson), bulk: { i: '08:30', o: '19:00', b: 60 }, collapsed: false }; // bulk: 일괄추가 칸의 출퇴근·휴게(이 기기에만 저장)
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && Array.isArray(s.people)) {
@@ -8019,6 +8027,7 @@ function downloadSource() {
         state.people[k] = { name: String(p.name || ''), wage: Number(p.wage) || 0, rows };
       }
       state.cur = Math.min(Math.max(parseInt(s.cur, 10) || 0, 0), PEOPLE - 1);
+      state.collapsed = !!s.collapsed;
       if (s.bulk && s.bulk.i && s.bulk.o) state.bulk = { i: String(s.bulk.i), o: String(s.bulk.o), b: Number(s.bulk.b) || 0 };
     }
   } catch (e) {}
@@ -8118,15 +8127,18 @@ function downloadSource() {
 
   function rowLabel(el, r) {
     const h = hoursOf(r);
-    const dow = r.d ? DOW[parseDate(r.d).getDay()] + ' ' : '';
-    el.querySelector('.pay-h').textContent = h > 0 ? dow + fmt(h) + 'h' : dow;
+    const dowEl = el.querySelector('.pay-dow');
+    const day = r.d ? parseDate(r.d).getDay() : -1;
+    dowEl.textContent = day >= 0 ? DOW[day] : '';
+    dowEl.className = 'pay-dow' + (day === 0 ? ' sun' : day === 6 ? ' sat' : '');
+    el.querySelector('.pay-h').textContent = h > 0 ? fmt(h) + 'h' : '';
   }
 
   function renderRows() {
     const p = state.people[state.cur];
     $('pay-rows').innerHTML = p.rows.map((r, idx) =>
       '<div class="pay-row" data-i="' + idx + '">' +
-      '<input type="date" class="dm-input pay-date" value="' + esc(r.d) + '">' +
+      '<div class="pay-datewrap"><input type="date" class="dm-input pay-date" value="' + esc(r.d) + '"><span class="pay-dow"></span></div>' +
       '<input type="time" class="dm-input pay-in" value="' + esc(r.i) + '">' +
       '<span class="pay-tilde">~</span>' +
       '<input type="time" class="dm-input pay-out" value="' + esc(r.o) + '">' +
@@ -8135,6 +8147,11 @@ function downloadSource() {
       '<button type="button" class="pay-del" aria-label="삭제">✕</button></div>'
     ).join('');
     $('pay-rows').querySelectorAll('.pay-row').forEach((el, idx) => rowLabel(el, p.rows[idx]));
+    // 상세 스케줄 접기 헤더: 행이 있을 때만 표시
+    $('pay-rows-toggle').style.display = p.rows.length ? '' : 'none';
+    $('pay-rows-title').textContent = '📋 상세 스케줄 (' + p.rows.length + '일)';
+    $('pay-rows').style.display = state.collapsed ? 'none' : '';
+    $('pay-rows-icon').textContent = state.collapsed ? '▼ 펼치기' : '▲ 접기';
   }
 
   function renderAll() {
@@ -8187,6 +8204,11 @@ function downloadSource() {
   $('pay-bi').value = state.bulk.i; $('pay-bo').value = state.bulk.o; $('pay-bb').value = String(state.bulk.b);
   const onBulkTime = () => { state.bulk = { i: $('pay-bi').value, o: $('pay-bo').value, b: Number($('pay-bb').value) || 0 }; saveLocal(); };
   ['pay-bi', 'pay-bo', 'pay-bb'].forEach(id => { $(id).addEventListener('input', onBulkTime); $(id).addEventListener('change', onBulkTime); });
+  $('pay-rows-toggle').addEventListener('click', () => {
+    state.collapsed = !state.collapsed; saveLocal();
+    $('pay-rows').style.display = state.collapsed ? 'none' : '';
+    $('pay-rows-icon').textContent = state.collapsed ? '▼ 펼치기' : '▲ 접기';
+  });
   $('pay-bulk').addEventListener('click', bulkAdd);
 
   function nextWorkday(s) {
