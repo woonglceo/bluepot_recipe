@@ -3175,6 +3175,13 @@
   <div id="view-payroll" class="checklist-page payroll-page" style="display:none;">
     <h1>급여문자</h1>
     <div class="subtitle">근무 스케줄만 입력하면 주휴수당까지 계산해서 문자 내용을 만들어요</div>
+    <div class="pending-sync-bar" id="pendingSync-payroll">
+      <span>⚠️ 변경사항이 아직 저장되지 않았어요</span>
+      <div class="pending-sync-actions">
+        <button class="pending-sync-btn" onclick="applyPayroll()">변경사항 적용</button>
+        <button class="pending-sync-cancel-btn" onclick="cancelPayroll()">취소</button>
+      </div>
+    </div>
 
     <div class="chips-wrap" id="payChipsWrap" style="margin-bottom:12px;">
       <button class="chips-scroll-btn chips-scroll-prev" id="payChipsPrev" type="button" aria-label="직원 왼쪽으로 스크롤">‹</button>
@@ -3259,7 +3266,7 @@ const checklistDb = firebase.firestore();
 
 // 체크리스트 구성(항목 텍스트)/날짜관리처럼 "적용" 버튼을 눌러야만 파이어베이스에 반영되는
 // 화면들을 위한 공통 상태 표시 헬퍼입니다. type: 'opening' | 'closing' | 'datemanage'
-const pendingSyncState = { opening: false, closing: false, datemanage: false, recipes: false, pricecompare: false };
+const pendingSyncState = { opening: false, closing: false, datemanage: false, recipes: false, pricecompare: false, payroll: false };
 function updatePendingSyncUI(type, isDirty) {
   pendingSyncState[type] = isDirty;
   const bar = document.getElementById('pendingSync-' + type);
@@ -3284,7 +3291,7 @@ window.reloadFromBrand = function () {
   }
 
   const hasPending = pendingSyncState.opening || pendingSyncState.closing || pendingSyncState.datemanage
-    || pendingSyncState.recipes || pendingSyncState.pricecompare;
+    || pendingSyncState.recipes || pendingSyncState.pricecompare || pendingSyncState.payroll;
   if (isEditingRecipe || isEditingDateItem || isEditingPriceItem || hasPending) {
     if (!confirm('수정 중이거나 저장하지 않은 내용이 있어요. 저장하지 않고 새로고침할까요?')) return;
   }
@@ -3296,7 +3303,7 @@ window.addEventListener('beforeunload', function (e) {
   const isEditingRecipe = typeof editingRecipeId !== 'undefined' && editingRecipeId !== null;
   const isEditingDateItem = typeof window.isDateManageEditing === 'function' && window.isDateManageEditing();
   const isEditingPriceItem = typeof window.isPriceCompareEditing === 'function' && window.isPriceCompareEditing();
-  if (pendingSyncState.opening || pendingSyncState.closing || pendingSyncState.datemanage || pendingSyncState.recipes || pendingSyncState.pricecompare
+  if (pendingSyncState.opening || pendingSyncState.closing || pendingSyncState.datemanage || pendingSyncState.recipes || pendingSyncState.pricecompare || pendingSyncState.payroll
       || isEditingRecipe || isEditingDateItem || isEditingPriceItem) {
     e.preventDefault();
     e.returnValue = '';
@@ -8009,7 +8016,7 @@ function downloadSource() {
 })();
 </script>
 <script>
-/* ===== 급여문자 탭 (Firebase 저장 없음 · 입력값은 이 기기 localStorage에만 임시 보관) ===== */
+/* ===== 급여문자 탭 (입력값은 이 기기 localStorage에 임시 보관, "변경사항 적용"을 눌러야 Firestore(payroll/staff)에 저장되어 기기 간 공유) ===== */
 (function () {
   const KEY = 'payrollState_v1';
   const PEOPLE = 6;
@@ -8042,7 +8049,7 @@ function downloadSource() {
     }
   } catch (e) {}
   const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-  const save = () => { saveLocal(); scheduleCloudSave(); };
+  const save = () => { saveLocal(); updatePendingSyncUI('payroll', true); }; // 클라우드 저장은 "변경사항 적용" 버튼을 눌러야 반영
   // 저장된 직원 한 명 분량(이름·시급·근무행)을 안전한 형태로 정리
   const cleanPerson = p => {
     const rows = (p.rows || []).map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0 })).filter(r => r.d);
@@ -8101,6 +8108,13 @@ function downloadSource() {
     L.push('- 세전 급여:', '  ' + fmt(paid) + '시간 * ' + won(wage) + '원 = ' + won(gross) + '원', '');
     L.push('- 3.3% 세금 공제:', '  ' + won(tax) + '원 (' + won(gross) + '원 * 0.033, 10원 미만 절사)', '');
     L.push('- 실제 이체 금액:', '  ' + won(net) + '원 (' + won(gross) + '원 - ' + won(tax) + '원)');
+    // 월이 걸친 주: 앞쪽 달 날짜는 주휴수당 계산 때문에 뒤쪽 달 급여에 포함됨 → 안내 문구 추가
+    const ym = dt => dt.getFullYear() * 12 + dt.getMonth();
+    const carried = Array.from(new Set(items.map(x => x.d))).map(parseDate).filter(dt => ym(dt) < ym(first)).sort((a, b) => a - b)
+      .map(dt => (dt.getMonth() + 1) + '/' + dt.getDate() + '(' + DOW[dt.getDay()] + ')');
+    if (carried.length) {
+      L.push('', '※ 안내', '  ' + carried.join(', ') + '은(는) 주휴수당 계산 때문에 ' + (first.getMonth() + 1) + '월 급여에 포함되어 지급됩니다. (월이 바뀌는 주는 다른 날짜도 동일하게 적용돼요)');
+    }
     return L.join('\n');
   }
 
@@ -8232,7 +8246,7 @@ function downloadSource() {
 
   $('pay-people').addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
-    state.cur = +b.dataset.k; save(); renderAll(); revealActiveChip();
+    state.cur = +b.dataset.k; saveLocal(); renderAll(); revealActiveChip();
   });
   $('pay-name').addEventListener('input', e => { state.people[state.cur].name = e.target.value; renderChips(); save(); });
   $('pay-wage').addEventListener('input', e => { state.people[state.cur].wage = Number(e.target.value) || 0; renderResult(); save(); });
@@ -8277,32 +8291,67 @@ function downloadSource() {
   }));
 
   // 이름·시급·근무 입력값 전체를 Firestore(payroll/staff)에 저장해서 기기 간에 공유합니다.
-  // 불러오기에 성공하기 전에는 저장하지 않고, 입력된 내용이 하나도 없으면 저장하지 않습니다(실수로 덮어쓰기 방지).
-  // 현재 선택된 직원 칩(cur)은 기기별로 로컬에만 둡니다.
+  // 입력 중에는 이 기기에만 임시 보관되고, "변경사항 적용"을 눌러야 클라우드에 저장됩니다.
+  // 불러오기에 성공하기 전에는 저장하지 않습니다. 현재 선택된 직원 칩(cur)은 기기별로 로컬에만 둡니다.
   const STAFF_REF = (typeof checklistDb !== 'undefined') ? checklistDb.collection('payroll').doc('staff') : null;
-  let staffLoaded = false, cloudTimer = null;
-  function scheduleCloudSave() {
-    if (!STAFF_REF || !staffLoaded) return;
-    clearTimeout(cloudTimer);
-    cloudTimer = setTimeout(() => {
-      const people = state.people.map(p => cleanPerson({ name: p.name.trim(), wage: p.wage, rows: p.rows }));
-      const hasData = people.some(p => p.name || p.rows.some(r => r.d));
-      if (!hasData) return;
-      STAFF_REF.set({ people, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
-        .catch(e => console.error('급여문자 저장 실패:', e));
-    }, 800);
+  let staffLoaded = false;
+  let knownStamp = 0; // 이 기기가 마지막으로 확인한 클라우드 수정시각(ms). 적용 직전에 비교해서 다른 기기 수정분을 덮어쓰지 않도록 함
+  const stampOf = snap => (snap && snap.exists && snap.data().updatedAt && snap.data().updatedAt.toMillis) ? snap.data().updatedAt.toMillis() : 0;
+  const snapPeople = () => JSON.stringify(state.people.map(p => cleanPerson({ name: p.name.trim(), wage: p.wage, rows: p.rows })));
+  let lastSynced = snapPeople(); // 마지막으로 저장(동기화)된 상태 - "취소" 시 이 상태로 되돌림
+  // 클라우드 내용을 이 기기 화면에 적용
+  function applyCloud(d) {
+    if (Array.isArray(d.people)) {
+      d.people.slice(0, PEOPLE).forEach((p, k) => { if (p && typeof p === 'object') state.people[k] = cleanPerson(p); });
+    } else if (Array.isArray(d.names)) { // 이름만 저장되어 있던 이전 형식
+      d.names.slice(0, PEOPLE).forEach((n, k) => { state.people[k].name = String(n || ''); });
+    } else return false;
+    saveLocal(); renderAll();
+    lastSynced = snapPeople();
+    updatePendingSyncUI('payroll', false);
+    return true;
   }
+  // "변경사항 적용": 클라우드의 최근 수정시각을 확인한 뒤 저장. 다른 기기에서 먼저 수정됐으면 최신 내용으로 바꿀지 물어봄
+  window.applyPayroll = async function () {
+    if (!STAFF_REF || !staffLoaded) { alert('아직 클라우드에서 불러오는 중이에요. 잠시 후 다시 눌러주세요.'); return; }
+    const btn = document.querySelector('#pendingSync-payroll .pending-sync-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const cur = await STAFF_REF.get({ source: 'server' });
+      const stamp = stampOf(cur);
+      if (stamp !== knownStamp) {
+        if (cur.exists && confirm('다른 기기에서 먼저 수정된 내용이 있어요.\n최신 내용으로 바꿀까요?\n\n확인: 최신 내용으로 바꾸기 (방금 수정한 내용은 사라져요)\n취소: 저장하지 않고 그대로 두기')) {
+          knownStamp = stamp;
+          applyCloud(cur.data());
+        }
+        return;
+      }
+      const people = JSON.parse(snapPeople());
+      await STAFF_REF.set({ people, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      const after = await STAFF_REF.get({ source: 'server' }); // 방금 저장한 수정시각을 기억
+      knownStamp = stampOf(after);
+      lastSynced = JSON.stringify(people);
+      updatePendingSyncUI('payroll', false);
+    } catch (e) {
+      console.error('급여문자 저장 실패:', e);
+      alert('저장에 실패했어요. 인터넷 연결을 확인하고 다시 눌러주세요.');
+    } finally { if (btn) btn.disabled = false; }
+  };
+  // "취소": 수정한 내용을 버리고 마지막으로 저장된 상태로 되돌림
+  window.cancelPayroll = function () {
+    if (!confirm('저장하지 않은 수정 내용을 모두 버리고\n마지막으로 저장된 상태로 되돌릴까요?\n\n(직원 6명 전체의 수정 내용이 해당돼요)')) return;
+    try {
+      JSON.parse(lastSynced).forEach((p, k) => { state.people[k] = cleanPerson(p); });
+    } catch (e) { return; }
+    saveLocal(); renderAll();
+    updatePendingSyncUI('payroll', false);
+  };
   if (STAFF_REF) {
     STAFF_REF.get().then(snap => {
       staffLoaded = true;
+      knownStamp = stampOf(snap);
       if (!snap.exists) return;
-      const d = snap.data();
-      if (Array.isArray(d.people)) {
-        d.people.slice(0, PEOPLE).forEach((p, k) => { if (p && typeof p === 'object') state.people[k] = cleanPerson(p); });
-      } else if (Array.isArray(d.names)) { // 이름만 저장되어 있던 이전 형식
-        d.names.slice(0, PEOPLE).forEach((n, k) => { state.people[k].name = String(n || ''); });
-      } else return;
-      saveLocal(); renderAll();
+      applyCloud(snap.data());
     }).catch(e => console.error('급여문자 불러오기 실패:', e));
   }
 
