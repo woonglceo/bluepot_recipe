@@ -1059,7 +1059,8 @@
     .pay-l1, .pay-l2 { display: grid; gap: 6px; align-items: center; }
     .pay-l1 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 26px; }
     .pay-l1, .pay-l2 { width: 100%; box-sizing: border-box; margin: 0; padding: 0; justify-content: stretch; }
-    .pay-l2 { font-size: 13.5px; grid-template-columns: 8.4em auto 8.4em minmax(0, 1fr); } /* 출근/퇴근 칸: 시간 글자 크기에 맞춘 고정 너비 */
+    .pay-l2 { font-size: 13.5px; grid-template-columns: 7.2em auto 7.2em minmax(0, 1fr); column-gap: 4px; } /* 출근/퇴근 칸: 시간 글자에 딱 맞는 너비 */
+    .pay-l2 input[type=time] { padding-left: 8px; padding-right: 4px; }
     .pay-l1 > *, .pay-l2 > * { grid-area: auto; }
   }
   .pay-msg {
