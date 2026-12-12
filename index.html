@@ -1006,7 +1006,7 @@
   .pay-bulk {
     display: grid; gap: 8px 8px; align-items: end;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-areas: "h h h" "m m b" "i t o" "d d a";
+    grid-template-areas: "h h h" "m m b" "i t o" "da da da";
     background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 12px;
   }
   .pay-bulk .dm-field { min-width: 0; }
@@ -1014,8 +1014,9 @@
   .pay-bulk-m { grid-area: m; } .pay-bulk-b { grid-area: b; }
   .pay-bulk-i { grid-area: i; } .pay-bulk-o { grid-area: o; }
   .pay-bulk-t { grid-area: t; color: #aaa; font-size: 13px; padding-bottom: 10px; }
-  .pay-bulk-d { grid-area: d; }
-  .pay-bulk-a { grid-area: a; align-self: end; justify-self: end; width: auto; padding: 7px 14px; font-size: 13px; }
+  .pay-bulk-da { grid-area: da; display: flex; align-items: flex-end; gap: 8px; }
+  .pay-bulk-d { flex: 1; min-width: 0; }
+  .pay-bulk-a { flex: 0 0 auto; width: auto; padding: 8px 14px; font-size: 13px; }
   .pay-rows:empty { display: none; }
   .pay-rows { display: flex; flex-direction: column; gap: 10px; }
   .pay-row {
@@ -3184,11 +3185,13 @@
           <label class="dm-field-label">퇴근</label>
           <input type="time" id="pay-bo" class="dm-input">
         </div>
-        <div class="dm-field pay-bulk-d">
-          <label class="dm-field-label">날짜 (일만 입력)</label>
-          <input type="text" id="pay-bd" class="dm-input" placeholder="예: 2-4 9-11 14 (전달은 11/30)" autocomplete="off">
+        <div class="pay-bulk-da">
+          <div class="dm-field pay-bulk-d">
+            <label class="dm-field-label">날짜 (일만 입력)</label>
+            <input type="text" id="pay-bd" class="dm-input" placeholder="예: 2-4 9-11 14 (전달은 11/30)" autocomplete="off">
+          </div>
+          <button type="button" class="dm-add-btn pay-bulk-a" id="pay-bulk">추가</button>
         </div>
-        <button type="button" class="dm-add-btn pay-bulk-a" id="pay-bulk">추가</button>
       </div>
       <div class="pay-rows" id="pay-rows"></div>
       <div class="dm-form-actions">
