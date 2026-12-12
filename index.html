@@ -1035,13 +1035,15 @@
   .pay-rows { display: flex; flex-direction: column; gap: 10px; }
   .pay-row {
     display: grid; gap: 6px; align-items: center;
-    grid-template-columns: 1.5fr 1fr auto 1fr 1.3fr 100px 26px;
+    grid-template-columns: 1.5fr 1fr auto 1fr 1.3fr 56px 26px;
     grid-template-areas: "d i t o b h x";
   }
   .pay-row .dm-input { padding: 8px; font-size: 13px; min-width: 0; }
-  .pay-date { grid-area: d; }
+  .pay-datewrap { grid-area: d; position: relative; min-width: 0; }
+  .pay-datewrap .dm-input { width: 100%; }
+  .pay-datewrap .pay-dow { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); pointer-events: none; }
   .pay-hw { grid-area: h; display: flex; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap; }
-  .pay-dow { font-size: 13px; font-weight: 700; color: #777; }
+  .pay-dow { font-size: 12.5px; font-weight: 700; color: #777; }
   .pay-dow.sun { color: #d33; }
   .pay-dow.sat { color: #2f6fd0; }
   .pay-in { grid-area: i; }
@@ -1056,6 +1058,7 @@
     .pay-row { display: flex; flex-direction: column; gap: 6px; }
     .pay-l1, .pay-l2 { display: grid; gap: 6px; align-items: center; }
     .pay-l1 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 26px; }
+    .pay-l1, .pay-l2 { width: 100%; box-sizing: border-box; margin: 0; padding: 0; justify-content: stretch; }
     .pay-l2 { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
     .pay-l1 > *, .pay-l2 > * { grid-area: auto; }
   }
@@ -8132,7 +8135,7 @@ function downloadSource() {
     const h = hoursOf(r);
     const dowEl = el.querySelector('.pay-dow');
     const day = r.d ? parseDate(r.d).getDay() : -1;
-    dowEl.textContent = day >= 0 ? DOW[day] + '요일' : '';
+    dowEl.textContent = day >= 0 ? DOW[day] : '';
     dowEl.className = 'pay-dow' + (day === 0 ? ' sun' : day === 6 ? ' sat' : '');
     el.querySelector('.pay-h').textContent = h > 0 ? fmt(h) + 'h' : '';
   }
@@ -8142,14 +8145,14 @@ function downloadSource() {
     $('pay-rows').innerHTML = p.rows.map((r, idx) =>
       '<div class="pay-row" data-i="' + idx + '">' +
       '<div class="pay-l1">' +
-      '<input type="date" class="dm-input pay-date" value="' + esc(r.d) + '">' +
+      '<div class="pay-datewrap"><input type="date" class="dm-input pay-date" value="' + esc(r.d) + '"><span class="pay-dow"></span></div>' +
       '<select class="dm-input pay-brk">' + BREAKS.map(b => '<option value="' + b[0] + '"' + (b[0] === r.b ? ' selected' : '') + '>' + b[1] + '</option>').join('') + '</select>' +
       '<button type="button" class="pay-del" aria-label="삭제">✕</button></div>' +
       '<div class="pay-l2">' +
       '<input type="time" class="dm-input pay-in" value="' + esc(r.i) + '">' +
       '<span class="pay-tilde">~</span>' +
       '<input type="time" class="dm-input pay-out" value="' + esc(r.o) + '">' +
-      '<span class="pay-hw"><span class="pay-dow"></span><span class="pay-h"></span></span></div></div>'
+      '<span class="pay-hw"><span class="pay-h"></span></span></div></div>'
     ).join('');
     $('pay-rows').querySelectorAll('.pay-row').forEach((el, idx) => rowLabel(el, p.rows[idx]));
     // 상세 스케줄 접기 헤더: 행이 있을 때만 표시
