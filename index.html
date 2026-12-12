@@ -1006,7 +1006,7 @@
   .pay-bulk {
     display: grid; gap: 8px 8px; align-items: end;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-areas: "h h h" "m m b" "i t o" "da da da";
+    grid-template-areas: "h h h" "m . b" "i t o" "d d d" "a a a";
     background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 12px;
   }
   .pay-bulk .dm-field { min-width: 0; }
@@ -1014,9 +1014,9 @@
   .pay-bulk-m { grid-area: m; } .pay-bulk-b { grid-area: b; }
   .pay-bulk-i { grid-area: i; } .pay-bulk-o { grid-area: o; }
   .pay-bulk-t { grid-area: t; color: #aaa; font-size: 13px; height: 42px; display: flex; align-items: center; align-self: end; }
-  .pay-bulk-da { grid-area: da; display: flex; align-items: flex-end; gap: 8px; }
-  .pay-bulk-d { flex: 1; min-width: 0; }
-  .pay-bulk-a { flex: 0 0 auto; align-self: flex-end; width: auto; height: 42px; padding: 0 16px; font-size: 13px; }
+  .pay-bulk-d { grid-area: d; }
+  .pay-bulk-a { grid-area: a; justify-self: end; align-self: auto; width: auto; height: 38px; padding: 0 18px; font-size: 13px; }
+  .pay-bulk textarea.dm-input { height: auto; min-height: 84px; padding: 10px 12px; line-height: 1.55; resize: vertical; }
   .pay-bulk .dm-input { height: 42px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
   .pay-rows:empty { display: none; }
   .pay-rows { display: flex; flex-direction: column; gap: 10px; }
@@ -3186,13 +3186,11 @@
           <label class="dm-field-label">퇴근</label>
           <input type="time" id="pay-bo" class="dm-input">
         </div>
-        <div class="pay-bulk-da">
-          <div class="dm-field pay-bulk-d">
-            <label class="dm-field-label">날짜 (일만 입력)</label>
-            <input type="text" id="pay-bd" class="dm-input" placeholder="예: 2-4 9-11 14 (전달은 11/30)" autocomplete="off">
-          </div>
-          <button type="button" class="dm-add-btn pay-bulk-a" id="pay-bulk">추가</button>
+        <div class="dm-field pay-bulk-d">
+          <label class="dm-field-label">날짜 (일만 입력)</label>
+          <textarea id="pay-bd" class="dm-input" rows="3" placeholder="예: 2-4 9-11 14 16-18&#10;전 달 날짜는 11/30 처럼 입력" autocomplete="off"></textarea>
         </div>
+        <button type="button" class="dm-add-btn pay-bulk-a" id="pay-bulk">추가</button>
       </div>
       <div class="pay-rows" id="pay-rows"></div>
       <div class="dm-form-actions">
@@ -8166,7 +8164,6 @@ function downloadSource() {
   const onBulkTime = () => { state.bulk = { i: $('pay-bi').value, o: $('pay-bo').value, b: Number($('pay-bb').value) || 0 }; saveLocal(); };
   ['pay-bi', 'pay-bo', 'pay-bb'].forEach(id => { $(id).addEventListener('input', onBulkTime); $(id).addEventListener('change', onBulkTime); });
   $('pay-bulk').addEventListener('click', bulkAdd);
-  $('pay-bd').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bulkAdd(); } });
 
   function nextWorkday(s) {
     if (!s) return '';
