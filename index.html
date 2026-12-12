@@ -1051,11 +1051,13 @@
   .pay-h { font-size: 12px; font-weight: 700; color: #666; text-align: right; white-space: nowrap; }
   .pay-del { grid-area: x; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; padding: 4px; }
   .pay-del:hover { color: #c0392b; }
+  .pay-l1, .pay-l2 { display: contents; } /* 넓은 화면: 한 줄 그리드 그대로 */
   @media (max-width: 560px) {
-    .pay-row {
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
-      grid-template-areas: "d d b x" "i t o h";
-    }
+    .pay-row { display: flex; flex-direction: column; gap: 6px; }
+    .pay-l1, .pay-l2 { display: grid; gap: 6px; align-items: center; }
+    .pay-l1 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 26px; }
+    .pay-l2 { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+    .pay-l1 > *, .pay-l2 > * { grid-area: auto; }
   }
   .pay-msg {
     white-space: pre-wrap; word-break: keep-all; font-size: 14px; line-height: 1.65; color: #1a1a1a;
@@ -8139,13 +8141,15 @@ function downloadSource() {
     const p = state.people[state.cur];
     $('pay-rows').innerHTML = p.rows.map((r, idx) =>
       '<div class="pay-row" data-i="' + idx + '">' +
+      '<div class="pay-l1">' +
       '<input type="date" class="dm-input pay-date" value="' + esc(r.d) + '">' +
+      '<select class="dm-input pay-brk">' + BREAKS.map(b => '<option value="' + b[0] + '"' + (b[0] === r.b ? ' selected' : '') + '>' + b[1] + '</option>').join('') + '</select>' +
+      '<button type="button" class="pay-del" aria-label="삭제">✕</button></div>' +
+      '<div class="pay-l2">' +
       '<input type="time" class="dm-input pay-in" value="' + esc(r.i) + '">' +
       '<span class="pay-tilde">~</span>' +
       '<input type="time" class="dm-input pay-out" value="' + esc(r.o) + '">' +
-      '<select class="dm-input pay-brk">' + BREAKS.map(b => '<option value="' + b[0] + '"' + (b[0] === r.b ? ' selected' : '') + '>' + b[1] + '</option>').join('') + '</select>' +
-      '<span class="pay-hw"><span class="pay-dow"></span><span class="pay-h"></span></span>' +
-      '<button type="button" class="pay-del" aria-label="삭제">✕</button></div>'
+      '<span class="pay-hw"><span class="pay-dow"></span><span class="pay-h"></span></span></div></div>'
     ).join('');
     $('pay-rows').querySelectorAll('.pay-row').forEach((el, idx) => rowLabel(el, p.rows[idx]));
     // 상세 스케줄 접기 헤더: 행이 있을 때만 표시
