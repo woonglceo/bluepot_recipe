@@ -1002,6 +1002,17 @@
   html.dark-mode .pc-section-logi { background: #25282d !important; border-color: #353a42 !important; }
   html.dark-mode .pc-section-src { background: #2e2a22 !important; border-color: #4a4130 !important; }
 
+  /* ── 맨 위로 스크롤 버튼 ── */
+  .scroll-top-btn {
+    position: fixed; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    width: 44px; height: 44px; border-radius: 50%;
+    border: none; background: #1a1a1a; color: #fff; font-size: 20px; line-height: 1;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25); cursor: pointer; z-index: 900;
+    opacity: 0; pointer-events: none; transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .scroll-top-btn.show { opacity: 1; pointer-events: auto; transform: none; }
+
   /* ── 급여문자 탭 ── */
   .pay-bulk {
     display: grid; gap: 8px 8px; align-items: end;
@@ -1016,6 +1027,7 @@
   .pay-bulk-t { grid-area: t; color: #aaa; font-size: 13px; height: 42px; display: flex; align-items: center; align-self: end; }
   .pay-bulk-d { grid-area: d; }
   .pay-bulk-a { grid-area: a; justify-self: end; align-self: auto; width: auto; height: 38px; padding: 0 18px; font-size: 13px; }
+  .pay-bulk input[type=month] { font-size: 13px; padding-left: 10px; padding-right: 8px; }
   .pay-bulk textarea.dm-input { height: auto; min-height: 84px; padding: 10px 12px; line-height: 1.55; resize: vertical; }
   .pay-bulk .dm-input { height: 42px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
   .pay-rows:empty { display: none; }
@@ -3201,9 +3213,12 @@
     <div class="dm-form">
       <div class="pc-form-toggle-header" style="cursor:default;">
         <span>💬 문자 내용</span>
-        <button type="button" class="dm-add-btn" id="pay-copy">복사</button>
+        <button type="button" class="dm-add-btn pay-copy" id="pay-copy">복사</button>
       </div>
       <div class="pay-msg" id="pay-msg"></div>
+      <div class="dm-form-actions" style="justify-content:flex-end;">
+        <button type="button" class="dm-add-btn pay-copy" id="pay-copy2">복사</button>
+      </div>
     </div>
   </div>
 </div>
@@ -7965,6 +7980,16 @@ function downloadSource() {
 })();
 </script>
 
+<button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="맨 위로">↑</button>
+<script>
+(function () {
+  const btn = document.getElementById('scrollTopBtn');
+  const update = () => btn.classList.toggle('show', (window.scrollY || document.documentElement.scrollTop) > 300);
+  window.addEventListener('scroll', update, { passive: true });
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  update();
+})();
+</script>
 <script>
 /* ===== 급여문자 탭 (Firebase 저장 없음 · 입력값은 이 기기 localStorage에만 임시 보관) ===== */
 (function () {
@@ -8064,8 +8089,7 @@ function downloadSource() {
   function renderResult() {
     lastText = calc(state.people[state.cur]) || '';
     $('pay-msg').textContent = lastText;
-    $('pay-copy').disabled = !lastText;
-    $('pay-copy').style.opacity = lastText ? '' : '0.4';
+    document.querySelectorAll('.pay-copy').forEach(b => { b.disabled = !lastText; b.style.opacity = lastText ? '' : '0.4'; });
   }
 
   const chipsEl = $('pay-people'), chipsWrap = $('payChipsWrap');
@@ -8203,7 +8227,7 @@ function downloadSource() {
     state.people[state.cur] = newPerson(); save(); renderAll();
   });
 
-  $('pay-copy').addEventListener('click', async () => {
+  document.querySelectorAll('.pay-copy').forEach(btn => btn.addEventListener('click', async () => {
     if (!lastText) return;
     let ok = false;
     try { await navigator.clipboard.writeText(lastText); ok = true; } catch (e) {
@@ -8214,10 +8238,9 @@ function downloadSource() {
         ok = document.execCommand('copy'); document.body.removeChild(ta);
       } catch (e2) {}
     }
-    const btn = $('pay-copy');
-    btn.textContent = ok ? '복사됨 ✓' : '복사 실패';
-    setTimeout(() => { btn.textContent = '복사'; }, 1500);
-  });
+    document.querySelectorAll('.pay-copy').forEach(b => { b.textContent = ok ? '복사됨 ✓' : '복사 실패'; });
+    setTimeout(() => { document.querySelectorAll('.pay-copy').forEach(b => { b.textContent = '복사'; }); }, 1500);
+  }));
 
   // 이름·시급·근무 입력값 전체를 Firestore(payroll/staff)에 저장해서 기기 간에 공유합니다.
   // 불러오기에 성공하기 전에는 저장하지 않고, 입력된 내용이 하나도 없으면 저장하지 않습니다(실수로 덮어쓰기 방지).
