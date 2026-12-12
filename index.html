@@ -1007,11 +1007,11 @@
     position: fixed; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     width: 44px; height: 44px; border-radius: 50%;
     border: none; background: #1a1a1a; color: #fff; font-size: 20px; line-height: 1;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.25); cursor: pointer; z-index: 900;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12); cursor: pointer; z-index: 900;
     opacity: 0; pointer-events: none; transform: translateY(8px);
     transition: opacity 0.2s, transform 0.2s;
   }
-  .scroll-top-btn.show { opacity: 1; pointer-events: auto; transform: none; }
+  .scroll-top-btn.show { opacity: 0.35; pointer-events: auto; transform: none; }
 
   /* ── 급여문자 탭 ── */
   .pay-bulk {
@@ -1026,7 +1026,7 @@
   .pay-bulk-i { grid-area: i; } .pay-bulk-o { grid-area: o; }
   .pay-bulk-t { grid-area: t; color: #aaa; font-size: 13px; height: 42px; display: flex; align-items: center; align-self: end; }
   .pay-bulk-d { grid-area: d; }
-  .pay-bulk-a { grid-area: a; justify-self: end; align-self: auto; width: auto; height: 38px; padding: 0 18px; font-size: 13px; }
+  .pay-bulk-a { grid-area: a; justify-self: stretch; align-self: auto; width: 100%; height: 38px; padding: 0 18px; font-size: 13px; }
   .pay-row input[type=time], .pay-bulk input[type=time] { font-size: 13.5px; } /* 시간 입력칸 */
   .pay-bulk input[type=month] { font-size: 13px; padding-left: 10px; padding-right: 8px; }
   .pay-bulk textarea.dm-input { height: auto; min-height: 84px; padding: 10px 12px; line-height: 1.55; resize: vertical; }
@@ -3230,8 +3230,11 @@
         <span class="pc-form-toggle-icon" id="pay-rows-icon">▲ 접기</span>
       </div>
       <div class="pay-rows" id="pay-rows"></div>
+      <div class="pc-form-toggle-header" id="pay-rows-toggle2" style="display:none; justify-content:center; margin:10px 0;">
+        <span class="pc-form-toggle-icon">▲ 스케줄 접기</span>
+      </div>
       <div class="dm-form-actions">
-        <button type="button" class="dm-cancel-btn" id="pay-reset">초기화</button>
+        <button type="button" class="dm-cancel-btn" id="pay-reset">스케줄 초기화</button>
       </div>
     </div>
 
@@ -3241,8 +3244,8 @@
         <button type="button" class="dm-add-btn pay-copy" id="pay-copy">복사</button>
       </div>
       <div class="pay-msg" id="pay-msg"></div>
-      <div class="dm-form-actions" style="justify-content:flex-end;">
-        <button type="button" class="dm-add-btn pay-copy" id="pay-copy2">복사</button>
+      <div class="dm-form-actions" style="justify-content:stretch;">
+        <button type="button" class="dm-add-btn pay-copy" id="pay-copy2" style="width:100%; flex:1 1 100%;">복사</button>
       </div>
     </div>
   </div>
@@ -8175,6 +8178,7 @@ function downloadSource() {
     $('pay-rows').querySelectorAll('.pay-row').forEach((el, idx) => rowLabel(el, p.rows[idx]));
     // 상세 스케줄 접기 헤더: 행이 있을 때만 표시
     $('pay-rows-toggle').style.display = p.rows.length ? '' : 'none';
+    $('pay-rows-toggle2').style.display = (p.rows.length && !state.collapsed) ? 'flex' : 'none'; // 아래쪽 접기 바: 펼쳐져 있을 때만
     $('pay-rows-title').textContent = '📋 상세 스케줄 (' + p.rows.length + '일)';
     $('pay-rows').style.display = state.collapsed ? 'none' : '';
     $('pay-rows-icon').textContent = state.collapsed ? '▼ 펼치기' : '▲ 접기';
@@ -8230,11 +8234,15 @@ function downloadSource() {
   $('pay-bi').value = state.bulk.i; $('pay-bo').value = state.bulk.o; $('pay-bb').value = String(state.bulk.b);
   const onBulkTime = () => { state.bulk = { i: $('pay-bi').value, o: $('pay-bo').value, b: Number($('pay-bb').value) || 0 }; saveLocal(); };
   ['pay-bi', 'pay-bo', 'pay-bb'].forEach(id => { $(id).addEventListener('input', onBulkTime); $(id).addEventListener('change', onBulkTime); });
-  $('pay-rows-toggle').addEventListener('click', () => {
+  function toggleRows(scrollToHeader) {
     state.collapsed = !state.collapsed; saveLocal();
     $('pay-rows').style.display = state.collapsed ? 'none' : '';
     $('pay-rows-icon').textContent = state.collapsed ? '▼ 펼치기' : '▲ 접기';
-  });
+    $('pay-rows-toggle2').style.display = (state.people[state.cur].rows.length && !state.collapsed) ? 'flex' : 'none';
+    if (scrollToHeader) $('pay-rows-toggle').scrollIntoView({ block: 'center' }); // 아래에서 접으면 접힌 헤더 위치로 이동
+  }
+  $('pay-rows-toggle').addEventListener('click', () => toggleRows(false));
+  $('pay-rows-toggle2').addEventListener('click', () => toggleRows(true));
   $('pay-bulk').addEventListener('click', bulkAdd);
 
   function nextWorkday(s) {
@@ -8271,8 +8279,8 @@ function downloadSource() {
   });
 
   $('pay-reset').addEventListener('click', () => {
-    if (!confirm('이 직원의 입력 내용을 모두 지울까요?')) return;
-    state.people[state.cur] = newPerson(); save(); renderAll();
+    if (!confirm('이 직원의 스케줄을 모두 지울까요?\n(이름과 시급은 그대로 유지돼요)')) return;
+    state.people[state.cur].rows = []; save(); renderAll();
   });
 
   document.querySelectorAll('.pay-copy').forEach(btn => btn.addEventListener('click', async () => {
