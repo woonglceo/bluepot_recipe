@@ -8029,7 +8029,8 @@ function downloadSource() {
   const BREAKS = [[0, '휴게 없음'], [30, '휴게 30분'], [60, '휴게 1시간'], [90, '휴게 1시간30분']];
   const $ = id => document.getElementById(id);
   const newRow = () => ({ d: '', i: '08:30', o: '19:00', b: 60 });
-  const newPerson = () => ({ name: '', wage: 10700, rows: [] }); // 2027년 최저시급
+  const strArr = a => Array.isArray(a) ? a.map(String).filter(Boolean) : []; // carry: 다음달 급여로 넘긴 날짜 / hold: 월이 바뀌는 주를 앞달 급여에 묶기로 한 주(월요일 날짜)
+  const newPerson = () => ({ name: '', wage: 10700, rows: [], carry: [], hold: [] }); // 2027년 최저시급
   const r2 = n => Math.round(n * 100) / 100;
   const fmt = n => String(r2(n));
   const won = n => Math.round(n).toLocaleString('ko-KR');
@@ -8046,7 +8047,7 @@ function downloadSource() {
         const p = s.people[k];
         if (!p || !Array.isArray(p.rows)) continue;
         const rows = p.rows.map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0 })).filter(r => r.d);
-        state.people[k] = { name: String(p.name || ''), wage: Number(p.wage) || 0, rows };
+        state.people[k] = { name: String(p.name || ''), wage: Number(p.wage) || 0, rows, carry: strArr(p.carry), hold: strArr(p.hold) };
       }
       state.cur = Math.min(Math.max(parseInt(s.cur, 10) || 0, 0), PEOPLE - 1);
       state.collapsed = !!s.collapsed;
@@ -8059,7 +8060,7 @@ function downloadSource() {
   // 저장된 직원 한 명 분량(이름·시급·근무행)을 안전한 형태로 정리
   const cleanPerson = p => {
     const rows = (p.rows || []).map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0 })).filter(r => r.d);
-    return { name: String(p.name || ''), wage: Number(p.wage) || 0, rows };
+    return { name: String(p.name || ''), wage: Number(p.wage) || 0, rows, carry: strArr(p.carry), hold: strArr(p.hold) };
   };
 
   function hoursOf(r) {
@@ -8100,7 +8101,9 @@ function downloadSource() {
     const gross = Math.round(paid * wage);
     const tax = Math.floor(gross * 33 / 10000) * 10; // 3.3% 원천징수, 10원 단위 절사
     const net = gross - tax;
-    const first = items.map(x => parseDate(x.d)).sort((a, b) => a - b).pop(); // 달이 걸친 주는 뒤쪽 달 급여로 묶으므로 마지막 날짜의 월을 사용
+    let first = items.map(x => parseDate(x.d)).sort((a, b) => a - b).pop(); // 달이 걸친 주는 뒤쪽 달 급여로 묶으므로 마지막 날짜의 월을 사용
+    const lastMon = new Date(first); lastMon.setDate(first.getDate() - ((first.getDay() + 6) % 7));
+    if ((p.hold || []).includes(ymd(lastMon))) first = lastMon; // 월이 바뀌는 주를 앞달 급여에 묶기로 한 경우(취소 선택) → 앞달(월요일이 속한 달) 급여로 표시
     const L = [];
     L.push((p.name.trim() ? p.name.trim() + '님 ' : '') + (first.getMonth() + 1) + '월 급여 계산 상세 내역 보내드립니다.', '');
     L.push('- 주별 근무내역');
@@ -8116,11 +8119,19 @@ function downloadSource() {
     L.push('- 실제 이체 금액:', '  ' + won(net) + '원 (' + won(gross) + '원 - ' + won(tax) + '원)');
     // 월이 걸친 주: 앞쪽 달 날짜는 주휴수당 계산 때문에 뒤쪽 달 급여에 포함됨 → 안내 문구 추가
     const ym = dt => dt.getFullYear() * 12 + dt.getMonth();
-    const carried = Array.from(new Set(items.map(x => x.d))).map(parseDate).filter(dt => ym(dt) < ym(first)).sort((a, b) => a - b)
-      .map(dt => (dt.getMonth() + 1) + '/' + dt.getDate() + '(' + DOW[dt.getDay()] + ')');
-    if (carried.length) {
-      L.push('', '※ 안내', '  ' + carried.join(', ') + '은(는) 주휴수당 계산 때문에 ' + (first.getMonth() + 1) + '월 급여에 포함되어 지급됩니다. (월이 바뀌는 주는 다른 날짜도 동일하게 적용돼요)');
-    }
+    const lab = dt => (dt.getMonth() + 1) + '/' + dt.getDate() + '(' + DOW[dt.getDay()] + ')';
+    const notes = [];
+    const carried = Array.from(new Set(items.map(x => x.d))).map(parseDate).filter(dt => ym(dt) < ym(first)).sort((a, b) => a - b).map(lab);
+    if (carried.length) notes.push(carried.join(', ') + '은(는) 주휴수당 계산 때문에 ' + (first.getMonth() + 1) + '월 급여에 포함되어 지급됩니다. (월이 바뀌는 주는 다른 날짜도 동일하게 적용돼요)');
+    // 스케줄에서 빼고 다음달 급여로 넘긴 날짜(월 입력 시 "확인"을 누른 경우)
+    const have = new Set(p.rows.map(r => r.d));
+    const byNext = {};
+    (p.carry || []).filter(d => d && !have.has(d)).sort().forEach(d => {
+      const dt = parseDate(d); const nm = new Date(dt.getFullYear(), dt.getMonth() + 1, 1).getMonth() + 1;
+      (byNext[nm] = byNext[nm] || []).push(lab(dt));
+    });
+    Object.keys(byNext).forEach(nm => notes.push(byNext[nm].join(', ') + '은(는) 주휴수당 계산 때문에 ' + nm + '월 급여에 포함되어 지급됩니다.'));
+    if (notes.length) L.push('', ...notes.map(n => '※ ' + n));
     return L.join('\n');
   }
 
@@ -8218,12 +8229,49 @@ function downloadSource() {
     const { i, o, b } = state.bulk;
     if (!ym || !days.length || !i || !o) return;
     const [y, mo] = ym.split('-').map(Number);
-    const rows = state.people[state.cur].rows;
+    const p = state.people[state.cur];
+    const rows = p.rows;
+    p.carry = p.carry || []; p.hold = p.hold || [];
+    // 입력한 날짜를 실제 날짜로 변환 (다른 달 날짜는 선택한 월과 가장 가까운 해로: 11월에 12/1 → 같은 해, 1월에 12/29 → 전년도)
+    const base = new Date(y, mo - 1, 15);
+    const seen = new Set(), dts = [];
     days.forEach(({ m, d }) => {
-      const tm = m || mo;
-      const dt = new Date(m && m > mo ? y - 1 : y, tm - 1, d); // 1월에 12/29 처럼 입력하면 전년도
-      if (dt.getMonth() !== tm - 1) return; // 그 달에 없는 날짜는 무시
+      let dt;
+      if (m) dt = [y - 1, y, y + 1].map(yy => new Date(yy, m - 1, d)).filter(x => x.getMonth() === m - 1).sort((a, c) => Math.abs(a - base) - Math.abs(c - base))[0];
+      else { dt = new Date(y, mo - 1, d); if (dt.getMonth() !== mo - 1) dt = null; } // 그 달에 없는 날짜는 무시
+      if (!dt || seen.has(ymd(dt))) return;
+      seen.add(ymd(dt)); dts.push(dt);
+    });
+    // 선택한 월의 날짜가 "월이 바뀌는 주"(그 주 일요일이 다음달)에 걸리면 어느 달 급여에 넣을지 물어봄
+    const monOf = dt => { const m = new Date(dt); m.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); return ymd(m); };
+    const sunOf = dt => { const s = new Date(dt); s.setDate(dt.getDate() + (7 - dt.getDay()) % 7); return s; };
+    const groups = {};
+    dts.forEach(dt => {
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1) return;
+      if (sunOf(dt).getMonth() === dt.getMonth()) return;
+      // 그 주 목요일이 이 달이면 이 달 일수가 4일 이상(더 많음) → 묻지 않고 이 달 급여에 묶음 (다음달 1~3일 날짜는 이 달 급여에 포함)
+      const thu = new Date(dt); thu.setDate(dt.getDate() - ((dt.getDay() + 6) % 7) + 3);
+      if (thu.getMonth() === dt.getMonth()) { if (!p.hold.includes(monOf(dt))) p.hold.push(monOf(dt)); return; }
+      if (rows.some(r => r.d === ymd(dt))) return; // 이미 있는 날짜는 묻지 않음
+      (groups[monOf(dt)] = groups[monOf(dt)] || []).push(dt);
+    });
+    const deferred = new Set();
+    Object.keys(groups).sort().forEach(wk => {
+      const g = groups[wk], nm = new Date(y, mo, 1).getMonth() + 1;
+      const list = g.map(dt => (dt.getMonth() + 1) + '월' + dt.getDate() + '일').join(', ');
+      const ok = confirm(list + '은 월이 바뀌는 주라서 다음달 급여에 포함해야 합니다.\n\n확인: 이 날짜는 스케줄에서 지우고 ' + nm + '월 급여로 넘깁니다.\n취소: ' + mo + '월 급여에 그대로 포함합니다. (' + nm + '월 첫째주를 ' + mo + '월 급여에 묶습니다)');
+      if (ok) {
+        g.forEach(dt => { const k = ymd(dt); deferred.add(k); if (!p.carry.includes(k)) p.carry.push(k); });
+        p.hold = p.hold.filter(k => k !== wk);
+      } else {
+        g.forEach(dt => { p.carry = p.carry.filter(k => k !== ymd(dt)); });
+        if (!p.hold.includes(wk)) p.hold.push(wk);
+      }
+    });
+    dts.forEach(dt => {
       const key = ymd(dt);
+      if (deferred.has(key)) return;
+      p.carry = p.carry.filter(k => k !== key);
       const ex = rows.find(r => r.d === key);
       if (ex) { ex.i = i; ex.o = o; ex.b = b; } // 이미 있는 날짜는 시간만 새 값으로 바꿈
       else rows.push({ d: key, i, o, b });
@@ -8290,7 +8338,7 @@ function downloadSource() {
 
   $('pay-reset').addEventListener('click', () => {
     if (!confirm('이 직원의 스케줄을 모두 지울까요?\n(이름과 시급은 그대로 유지돼요)')) return;
-    state.people[state.cur].rows = []; save(); renderAll();
+    state.people[state.cur].rows = []; state.people[state.cur].carry = []; state.people[state.cur].hold = []; save(); renderAll();
   });
 
   document.querySelectorAll('.pay-copy').forEach(btn => btn.addEventListener('click', async () => {
@@ -8315,7 +8363,7 @@ function downloadSource() {
   let staffLoaded = false;
   let knownStamp = 0; // 이 기기가 마지막으로 확인한 클라우드 수정시각(ms). 적용 직전에 비교해서 다른 기기 수정분을 덮어쓰지 않도록 함
   const stampOf = snap => (snap && snap.exists && snap.data().updatedAt && snap.data().updatedAt.toMillis) ? snap.data().updatedAt.toMillis() : 0;
-  const snapPeople = () => JSON.stringify(state.people.map(p => cleanPerson({ name: p.name.trim(), wage: p.wage, rows: p.rows })));
+  const snapPeople = () => JSON.stringify(state.people.map(p => cleanPerson({ name: p.name.trim(), wage: p.wage, rows: p.rows, carry: p.carry, hold: p.hold })));
   let lastSynced = snapPeople(); // 마지막으로 저장(동기화)된 상태 - "취소" 시 이 상태로 되돌림
   // 클라우드 내용을 이 기기 화면에 적용
   function applyCloud(d) {
