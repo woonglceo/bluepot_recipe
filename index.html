@@ -8224,10 +8224,33 @@ function downloadSource() {
     return out;
   }
 
-  function bulkAdd() {
+  // 확인/취소 버튼으로만 닫히는 팝업 (바깥 화면을 눌러도 닫히지 않음)
+  function askConfirm(msg) {
+    return new Promise(res => {
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;';
+      ov.innerHTML = '<div style="background:#fff;border-radius:18px;padding:22px 20px 16px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3);">' +
+        '<div class="pay-ask-msg" style="white-space:pre-line;font-size:15px;line-height:1.65;color:#222;word-break:keep-all;"></div>' +
+        '<div style="display:flex;gap:10px;margin-top:18px;">' +
+        '<button type="button" data-v="0" style="flex:1;padding:13px 0;border-radius:12px;border:1px solid #d9d4cc;background:#f4f1ec;color:#333;font-size:15px;font-weight:600;">취소</button>' +
+        '<button type="button" data-v="1" style="flex:1;padding:13px 0;border-radius:12px;border:0;background:#111;color:#fff;font-size:15px;font-weight:600;">확인</button></div></div>';
+      ov.querySelector('.pay-ask-msg').textContent = msg;
+      ov.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-v]'); if (!btn) return; // 버튼 밖을 눌러도 아무 일 없음
+        document.body.removeChild(ov); res(btn.dataset.v === '1');
+      });
+      document.body.appendChild(ov);
+    });
+  }
+
+  let bulkBusy = false;
+  async function bulkAdd() {
+    if (bulkBusy) return;
     const ym = $('pay-bm').value, days = parseDays($('pay-bd').value);
     const { i, o, b } = state.bulk;
     if (!ym || !days.length || !i || !o) return;
+    bulkBusy = true;
+    try {
     const [y, mo] = ym.split('-').map(Number);
     const p = state.people[state.cur];
     const rows = p.rows;
@@ -8245,6 +8268,7 @@ function downloadSource() {
     // 선택한 월의 날짜가 "월이 바뀌는 주"(그 주 일요일이 다음달)에 걸리면 어느 달 급여에 넣을지 물어봄
     const monOf = dt => { const m = new Date(dt); m.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); return ymd(m); };
     const sunOf = dt => { const s = new Date(dt); s.setDate(dt.getDate() + (7 - dt.getDay()) % 7); return s; };
+    const labD = dt => (dt.getMonth() + 1) + '/' + dt.getDate();
     const groups = {};
     dts.forEach(dt => {
       if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1) return;
@@ -8255,30 +8279,41 @@ function downloadSource() {
       if (rows.some(r => r.d === ymd(dt))) return; // 이미 있는 날짜는 묻지 않음
       (groups[monOf(dt)] = groups[monOf(dt)] || []).push(dt);
     });
-    const deferred = new Set();
-    Object.keys(groups).sort().forEach(wk => {
+    const deferredWeeks = new Set(); // 다음달 급여로 넘기기로 한 주(월요일 날짜)
+    for (const wk of Object.keys(groups).sort()) {
       const g = groups[wk], nm = new Date(y, mo, 1).getMonth() + 1;
+      const mon = parseDate(wk), sun = new Date(mon); sun.setDate(mon.getDate() + 6);
       const list = g.map(dt => (dt.getMonth() + 1) + '월' + dt.getDate() + '일').join(', ');
-      const ok = confirm(list + '은 월이 바뀌는 주라서 다음달 급여에 포함해야 합니다.\n\n확인: 이 날짜는 스케줄에서 지우고 ' + nm + '월 급여로 넘깁니다.\n취소: ' + mo + '월 급여에 그대로 포함합니다. (' + nm + '월 첫째주를 ' + mo + '월 급여에 묶습니다)');
+      const ok = await askConfirm(list + '은 월이 바뀌는 주라서 다음달 급여에 포함해야 합니다.\n\n확인: 이 주(' + labD(mon) + '~' + labD(sun) + ')의 날짜를 스케줄에서 모두 지우고 ' + nm + '월 급여로 넘깁니다.\n취소: ' + mo + '월 급여에 그대로 포함합니다. (' + nm + '월 첫째주를 ' + mo + '월 급여에 묶습니다)');
       if (ok) {
-        g.forEach(dt => { const k = ymd(dt); deferred.add(k); if (!p.carry.includes(k)) p.carry.push(k); });
+        deferredWeeks.add(wk);
         p.hold = p.hold.filter(k => k !== wk);
       } else {
         g.forEach(dt => { p.carry = p.carry.filter(k => k !== ymd(dt)); });
         if (!p.hold.includes(wk)) p.hold.push(wk);
       }
+    }
+    // 넘기기로 한 주: 이미 있던 날짜 포함해 그 주(월~일) 날짜를 전부 스케줄에서 빼고, 선택한 월에 속한 날짜는 안내 문구용으로 기록
+    deferredWeeks.forEach(wk => {
+      const inWeek = new Set();
+      rows.forEach(r => { if (monOf(parseDate(r.d)) === wk) inWeek.add(r.d); });
+      dts.forEach(dt => { if (monOf(dt) === wk) inWeek.add(ymd(dt)); });
+      inWeek.forEach(k => { const dt = parseDate(k); if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && !p.carry.includes(k)) p.carry.push(k); });
+      p.rows = p.rows.filter(r => monOf(parseDate(r.d)) !== wk);
     });
+    const rows2 = p.rows;
     dts.forEach(dt => {
       const key = ymd(dt);
-      if (deferred.has(key)) return;
+      if (deferredWeeks.has(monOf(dt))) return;
       p.carry = p.carry.filter(k => k !== key);
-      const ex = rows.find(r => r.d === key);
+      const ex = rows2.find(r => r.d === key);
       if (ex) { ex.i = i; ex.o = o; ex.b = b; } // 이미 있는 날짜는 시간만 새 값으로 바꿈
-      else rows.push({ d: key, i, o, b });
+      else rows2.push({ d: key, i, o, b });
     });
-    rows.sort((a, c) => a.d.localeCompare(c.d));
+    rows2.sort((a, c) => a.d.localeCompare(c.d));
     $('pay-bd').value = '';
     renderRows(); renderResult(); save();
+    } finally { bulkBusy = false; }
   }
   // 일괄추가 칸의 출퇴근·휴게 값
   $('pay-bb').innerHTML = BREAKS.map(x => '<option value="' + x[0] + '">' + x[1] + '</option>').join('');
