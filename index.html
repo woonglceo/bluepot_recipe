@@ -3316,7 +3316,7 @@ window.reloadFromBrand = function () {
     if (isEditingDateItem && typeof cancelEditDateItem === 'function') cancelEditDateItem();
     if (isEditingPriceItem && typeof cancelEditPriceItem === 'function') cancelEditPriceItem();
     if (typeof resetAll === 'function') { try { resetAll(); } catch (e) {} }
-    if (typeof switchTab === 'function') switchTab('recipe');
+    if (typeof switchTab === 'function') switchTab(checkAdmin() ? 'datemanage' : 'recipe');
     window.scrollTo(0, 0);
     return;
   }
@@ -5479,7 +5479,56 @@ renderInventory();
 
 // 메인 탭(레시피/오픈/마감/커스텀/재고/트레이닝)을 전환하고 해당 뷰만 표시합니다.
 // 레시피 탭에서만 우하단 FAB 버튼 그룹을 표시합니다.
+// ── 관리자모드 확인: 관리자 탭(날짜관리·가격비교·급여문자)의 진입/수정/저장 때마다 호출 ──
+// ?pc=1 로 켠 관리자모드가 지금도 유지되고 있는지(다른 탭에서 ?pc=0 으로 껐을 수도 있음) 매번 다시 확인합니다.
+const ADMIN_TAB_KEYS = ['datemanage', 'pricecompare', 'payroll'];
+function checkAdmin() {
+  try {
+    return isAdminMode === true && localStorage.getItem('showPriceTab') === '1';
+  } catch (e) { return isAdminMode === true; }
+}
+let _adminDeniedAt = 0;
+function requireAdmin(silent) {
+  if (checkAdmin()) return true;
+  const now = Date.now();
+  if (!silent && now - _adminDeniedAt > 1500) {
+    _adminDeniedAt = now;
+    alert('관리자 전용입니다.');
+    demoteToNormalMode();
+  }
+  return false;
+}
+// 관리자모드가 아닌데 관리자 기능에 접근했을 때: 관리자 플래그를 지우고, 관리자 탭을 숨기고, 레시피 검색 화면으로 돌려보냅니다.
+function demoteToNormalMode() {
+  try { localStorage.removeItem('showPriceTab'); } catch (e) {}
+  ADMIN_TAB_KEYS.forEach(k => { const b = document.getElementById('tab-' + k); if (b) b.style.display = 'none'; });
+  const badge = document.getElementById('adminBadge');
+  if (badge) badge.style.display = 'none';
+  try {
+    // 주소의 ?pc=1 을 지워야 새로고침 후 다시 관리자모드로 들어가지 않습니다.
+    const u = new URL(location.href);
+    u.searchParams.delete('pc');
+    history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+  } catch (e) {}
+  location.reload(); // 새로고침하면 일반 모드의 첫 화면(레시피 검색)으로 시작
+}
+window.requireAdmin = requireAdmin;
+
+// 관리자 탭 화면 안에서 일어나는 모든 클릭/입력/변경/키입력은, 관리자모드가 아니면 실행되기 전에 차단합니다.
+// (capture 단계라서 인라인 onclick 과 addEventListener 로 붙은 동작 모두 막힙니다)
+['click', 'input', 'change', 'keydown'].forEach(evt => {
+  document.addEventListener(evt, e => {
+    const t = e.target;
+    if (!t || !t.closest || !t.closest('#view-datemanage, #view-pricecompare, #view-payroll, #dmPostponeOverlay')) return;
+    if (checkAdmin()) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    requireAdmin(evt !== 'click');
+  }, true);
+});
+
 function switchTab(tab) {
+  if (ADMIN_TAB_KEYS.includes(tab) && !requireAdmin()) return; // 관리자 탭 진입 시 확인
   const ALL_VIEWS = ['recipe', 'opening', 'closing', 'inventory', 'training', 'datemanage', 'pricecompare', 'payroll'];
   // 오픈/마감은 탭 버튼 하나를 같이 쓰므로, 현재 탭은 보이는 화면 기준으로 판단합니다.
   const currentTab = ALL_VIEWS.find(t => { const v = document.getElementById('view-' + t); return v && v.style.display !== 'none'; }) || null;
@@ -5524,6 +5573,8 @@ function switchTab(tab) {
       HIDDEN_TAB_IDS.forEach(id => { document.getElementById(id).style.display = ''; });
       const badge = document.getElementById('adminBadge');
       if (badge) badge.style.display = '';
+      // 관리자모드로 열면 레시피 검색 대신 날짜관리 탭을 첫 화면으로 보여줍니다.
+      if (checkAdmin()) switchTab('datemanage');
     }
     if (showLevainCat) {
       const chips = document.querySelector('#view-recipe .chips');
@@ -6463,6 +6514,7 @@ window.moveSelectedDown = moveSelectedDown;
 
   // 현재 dateItems를 Firestore에 저장합니다.
   function syncDateItemsToCloud() {
+    if (!requireAdmin()) return; // 저장 직전 관리자 확인
     DM_DOC_REF.set({
       items: dateItems,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -7058,6 +7110,7 @@ window.moveSelectedDown = moveSelectedDown;
   }
 
   function syncPriceItemsToCloud() {
+    if (!requireAdmin()) return; // 저장 직전 관리자 확인
     PC_DOC_REF.set({
       items: priceItems,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -8556,6 +8609,7 @@ function downloadSource() {
   }
   // "변경사항 적용": 클라우드의 최근 수정시각을 확인한 뒤 저장. 다른 기기에서 먼저 수정됐으면 최신 내용으로 바꿀지 물어봄
   window.applyPayroll = async function () {
+    if (!requireAdmin()) return; // 저장 직전 관리자 확인
     if (!STAFF_REF || !staffLoaded) { alert('아직 클라우드에서 불러오는 중이에요. 잠시 후 다시 눌러주세요.'); return; }
     const btn = document.querySelector('#pendingSync-payroll .pending-sync-btn');
     if (btn) btn.disabled = true;
