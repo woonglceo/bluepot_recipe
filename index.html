@@ -878,7 +878,12 @@
   .dm-card.dm-card-editing { border-color: #1a1a1a; box-shadow: 0 0 0 1px #1a1a1a inset; }
   .dm-card-main { flex: 1; min-width: 0; }
   .dm-card-name { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .dm-card-dates { font-size: 12px; color: #888; }
+  .dm-card-dates { font-size: 12px; color: #888; display: flex; flex-wrap: wrap; align-items: baseline; }
+  .dm-card-dates .dm-nw { white-space: nowrap; }
+  .dm-card-dates .dm-due { margin-left: 0.35em; }
+  /* 한 줄에 다 안 들어가면 만료를 둘째 줄로 내리고 오른쪽 정렬 (구분점은 숨김) */
+  .dm-card-dates.dm-wrapped .dm-due { margin-left: auto; text-align: right; }
+  .dm-card-dates.dm-wrapped .dm-sep { display: none; }
   .dm-card-dates b { color: #555; font-weight: 600; }
   .dm-dday {
     font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 99px;
@@ -6655,8 +6660,8 @@ window.moveSelectedDown = moveSelectedDown;
         : ppCount === 1 ? `<span class="dm-pp-tag">⏭ 1회 미룸</span>` : '';
       const origDue = item.postponedTo ? calcDueDate(item.startDate, item.period, item.unit) : null;
       const dueHtml = origDue
-        ? `<span class="dm-pp-orig">${fmtDate(origDue)}</span> → <b>${fmtDate(item.due)}</b>`
-        : `<b>${fmtDate(item.due)}</b>`;
+        ? `<span class="dm-pp-orig dm-nw">${fmtDate(origDue)}</span> → <b class="dm-nw">${fmtDate(item.due)}</b>`
+        : `<b class="dm-nw">${fmtDate(item.due)}</b>`;
       const ppBtn = item.isFutureStart ? '' : `<button class="dm-card-postpone" onclick="postponeDateItem('${item.id}')" title="날짜 미루기">⏭</button>
         `;
       const actionBtns = `${ppBtn}<button class="dm-card-refresh" onclick="refreshDateItem('${item.id}')" title="오늘 날짜로 최신화">🔄</button>
@@ -6665,7 +6670,7 @@ window.moveSelectedDown = moveSelectedDown;
       return `<div class="dm-card${activeCls}">
         <div class="dm-card-main">
           <div class="dm-card-name">${escapeHtml(item.name)}${ppTag}</div>
-          <div class="dm-card-dates">${fmtDate(startD)} 시작 · 주기 <b>${item.period}${unitLabel(item.unit)}</b> · 만료 ${dueHtml}</div>
+          <div class="dm-card-dates"><span class="dm-start"><span class="dm-nw">${fmtDate(startD)}</span> 시작 · 주기 <b>${item.period}${unitLabel(item.unit)}</b></span><span class="dm-due"><span class="dm-sep">· </span>만료 ${dueHtml}</span></div>
         </div>
         <div class="dm-card-footer">
           <div class="dm-dday-wrap">${ddLabel}<div class="dm-dday ${ddClass}">${ddText}</div></div>
@@ -6673,7 +6678,28 @@ window.moveSelectedDown = moveSelectedDown;
         </div>
       </div>`;
     }).join('');
+    fixDateWrap();
   }
+
+  // 만료가 한 줄에 안 들어가 둘째 줄로 내려갔는지 확인해서, 내려간 카드만 오른쪽 정렬 모드로 바꿉니다.
+  function fixDateWrap() {
+    const listEl = document.getElementById('dm-list');
+    if (!listEl || listEl.offsetParent === null) return; // 탭이 숨겨진 상태에선 측정 불가
+    const rows = Array.from(listEl.querySelectorAll('.dm-card-dates'));
+    rows.forEach(r => r.classList.remove('dm-wrapped'));
+    const wrapped = rows.filter(r => {
+      const a = r.querySelector('.dm-start'), b = r.querySelector('.dm-due');
+      return a && b && b.offsetTop > a.offsetTop + 2;
+    });
+    wrapped.forEach(r => r.classList.add('dm-wrapped'));
+  }
+  window.addEventListener('resize', fixDateWrap);
+  if (typeof ResizeObserver !== 'undefined') {
+    // 탭이 보이게 되거나 화면 폭이 바뀔 때 다시 측정
+    const dmListEl = document.getElementById('dm-list');
+    if (dmListEl) new ResizeObserver(fixDateWrap).observe(dmListEl);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fixDateWrap);
 
   function escapeHtml(str) {
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
