@@ -926,8 +926,8 @@
   .dm-pp-datewrap { position: relative; }
   .dm-pp-datewrap .dm-input { width: 100%; }
   .dm-pp-datewrap .pay-dow { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); font-size: 14px; line-height: 1; pointer-events: none; }
-  .dm-today { font-size: 12px; font-weight: 700; color: #555; background: #f3f1ec; border: 1px solid #e8e5e0; border-radius: 99px; padding: 3px 11px; white-space: nowrap; }
-  .dm-today .pay-dow { font-size: 12px; }
+  .dm-today { display: block; flex: 1 1 100%; width: 100%; box-sizing: border-box; text-align: center; font-size: 16px; font-weight: 800; color: #333; background: #f3f1ec; border: 1px solid #e8e5e0; border-radius: 12px; padding: 11px 12px; }
+  .dm-today .pay-dow { font-size: 16px; font-weight: 800; }
   html.dark-mode .dm-pp-overlay { background: rgba(255,255,255,.45); }
   html.dark-mode .dm-pp-tag { background: #3a2a14 !important; color: #f0a868 !important; border-color: #5c4020 !important; }
   html.dark-mode .dm-pp-tag.lazy { background: #3d1a22 !important; color: #f08a9c !important; border-color: #5c2a35 !important; }
@@ -6594,13 +6594,15 @@ window.moveSelectedDown = moveSelectedDown;
   }
 
   // 날짜관리 탭 상단에 오늘 날짜와 요일 표시 (일=빨강, 토=파랑)
-  function updateDmToday() {
-    const el = document.getElementById('dmToday');
-    if (!el) return;
+  function todayLabelHtml() {
     const t = new Date();
     const day = t.getDay();
     const w = ['일','월','화','수','목','금','토'][day];
-    el.innerHTML = `📆 오늘 ${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()} <span class="pay-dow${day === 0 ? ' sun' : day === 6 ? ' sat' : ''}">(${w})</span>`;
+    return `📆 오늘 ${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()} <span class="pay-dow${day === 0 ? ' sun' : day === 6 ? ' sat' : ''}">(${w})</span>`;
+  }
+  function updateDmToday() {
+    const el = document.getElementById('dmToday');
+    if (el) el.innerHTML = todayLabelHtml();
   }
 
   function renderDateItems() {
@@ -6999,6 +7001,7 @@ window.moveSelectedDown = moveSelectedDown;
     }
     ov.innerHTML = `<div class="dm-pp-panel" role="dialog" aria-label="날짜 미루기">
       <div class="dm-pp-title">⏭ "${escapeHtml(item.name)}" 미루기</div>
+      <div class="dm-today" style="margin-bottom:8px;">${todayLabelHtml()}</div>
       <div class="dm-pp-sub">현재 만료일 ${fmtDate(due)}</div>
       <div class="dm-pp-quick">
         <button type="button" class="dm-pp-chip" onclick="setPostponeDate('${toYmd(plus1)}')">+1일</button>
