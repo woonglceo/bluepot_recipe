@@ -88,6 +88,13 @@
   /* 관리자모드: 날짜 지난/D-Day 항목이 있으면 사이트 전체 배경을 옅은 빨강으로 (눈 안 아프게 톤다운) */
   html.dm-overdue-bg body { background: #FBE4E6; }
   html.dark-mode.dm-overdue-bg body { background: #e8d4d8 !important; }
+  /* 상단 탭바·스티키 헤더·스크롤 버튼은 자기 배경색이 따로 있어서 같이 바꿔줌 */
+  html.dm-overdue-bg { --od-bg: #FBE4E6; }
+  html.dark-mode.dm-overdue-bg { --od-bg: #e8d4d8; }
+  html.dm-overdue-bg .tab-bar-wrap, html.dm-overdue-bg .tab-bar, html.dm-overdue-bg .tab-scroll-btn,
+  html.dm-overdue-bg .chips-scroll-btn, html.dm-overdue-bg .recipe-sticky, html.dm-overdue-bg .progress-sticky { background: var(--od-bg) !important; }
+  html.dm-overdue-bg .tab-bar-wrap::before, html.dm-overdue-bg .chips-wrap::before { background: linear-gradient(to left, transparent, var(--od-bg)) !important; }
+  html.dm-overdue-bg .tab-bar-wrap::after, html.dm-overdue-bg .chips-wrap::after { background: linear-gradient(to right, transparent, var(--od-bg)) !important; }
   html.dark-mode img, html.dark-mode video {
     filter: invert(1) hue-rotate(180deg);
   }
@@ -1117,25 +1124,13 @@
     background: #faf9f6; border: 1px solid #eee; border-radius: 10px; padding: 12px;
   }
   .pay-msg:empty::before { content: '근무일을 입력하면 문자 내용이 여기에 만들어져요'; color: #aaa; }
-  /* 급여문자: 월별 저장 내역 */
-  .pay-hist-year { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 10px; font-size: 17px; font-weight: 800; }
-  .pay-hist-year button { width: 34px; height: 34px; border: 1px solid #d9d4cc; background: #fff; border-radius: 10px; font-size: 16px; cursor: pointer; }
-  .pay-hist-people { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .pay-hist-people .chip.empty, .pay-hist-m.empty { opacity: .35; }
-  .pay-hist-months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 12px; }
-  .pay-hist-m { padding: 8px 0 6px; border-radius: 10px; border: 1px solid #d9d4cc; background: #fff; color: #222; font-size: 14px; font-weight: 700; line-height: 1.2; cursor: pointer; }
-  .pay-hist-m small { display: block; font-size: 10px; font-weight: 600; color: #888; min-height: 12px; }
-  .pay-hist-m.empty { font-weight: 500; }
-  .pay-hist-m.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; opacity: 1; }
-  .pay-hist-m.active small { color: #ccc; }
-  .pay-hist-card { border: 1px solid #e5e0d8; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
-  .pay-hist-name { font-size: 15px; font-weight: 800; color: #1a1a1a; }
-  .pay-hist-meta { font-size: 12.5px; color: #777; margin-top: 3px; line-height: 1.5; }
-  .pay-hist-acts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  .pay-hist-btn { padding: 7px 12px; border-radius: 9px; border: 1px solid #d9d4cc; background: #f4f1ec; color: #333; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .pay-hist-btn.del { color: #c0392b; }
-  .pay-hist-text { white-space: pre-wrap; background: #f7f5f1; border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 13px; line-height: 1.6; color: #222; word-break: keep-all; }
-  .pay-hist-empty { text-align: center; color: #999; font-size: 14px; padding: 18px 0 8px; }
+  /* 급여문자: 월 탭 (한 줄, 스케줄 없는 달은 흐리게) */
+  .pay-year { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; font-weight: 800; color: #555; }
+  .pay-year button { width: 24px; height: 24px; padding: 0; border: 1px solid #d9d4cc; background: #fff; border-radius: 7px; font-size: 12px; color: #333; cursor: pointer; }
+  .pay-months { display: flex; gap: 4px; margin: 0 0 12px; }
+  .pay-months button { flex: 1 1 0; min-width: 0; padding: 8px 0; border: 1px solid #d9d4cc; border-radius: 9px; background: #fff; color: #222; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .pay-months button.empty { opacity: .35; font-weight: 500; }
+  .pay-months button.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; opacity: 1; }
   .checklist-page .item-edit-input {
     width: 100%; font: inherit; font-size: 15px; color: #1a1a1a;
     background: transparent; border: none; border-bottom: 1.5px solid #1a1a1a;
@@ -3254,6 +3249,8 @@
       <div class="chips" id="pay-people"></div>
       <button class="chips-scroll-btn chips-scroll-next" id="payChipsNext" type="button" aria-label="직원 오른쪽으로 스크롤">›</button>
     </div>
+    <div class="pay-year"><button type="button" id="pay-year-prev" aria-label="이전 해">◀</button><span id="pay-year-label"></span><button type="button" id="pay-year-next" aria-label="다음 해">▶</button></div>
+    <div class="pay-months" id="pay-months"></div>
 
     <div class="dm-form">
       <div class="dm-form-row dm-form-row-inline">
@@ -3313,17 +3310,6 @@
       <div class="dm-form-actions" style="justify-content:stretch;">
         <button type="button" class="dm-add-btn pay-copy" id="pay-copy2" style="width:100%; flex:1 1 100%;">복사</button>
       </div>
-    </div>
-    <div class="dm-form-actions" style="justify-content:stretch; margin-top:-4px; margin-bottom:12px;">
-      <button type="button" class="dm-add-btn" id="pay-save-hist" style="width:100%; flex:1 1 100%;">💾 스케줄·문자 저장</button>
-    </div>
-
-    <div class="dm-form" id="pay-hist">
-      <div class="pc-form-toggle-header" style="cursor:default;"><span>🗂 월별 저장 내역</span></div>
-      <div class="pay-hist-year"><button type="button" id="pay-hy-prev" aria-label="이전 해">◀</button><span id="pay-hy-label"></span><button type="button" id="pay-hy-next" aria-label="다음 해">▶</button></div>
-      <div class="pay-hist-people" id="pay-hist-people"></div>
-      <div class="pay-hist-months" id="pay-hist-months"></div>
-      <div id="pay-hist-list"></div>
     </div>
   </div>
 </div>
@@ -8343,8 +8329,15 @@ function downloadSource() {
   const pad = n => String(n).padStart(2, '0');
   const ymd = dt => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
   const parseDate = s => new Date(s + 'T00:00:00');
+  // 그 날짜가 속한 "급여월" (월이 바뀌는 주는 기본적으로 뒤쪽 달 급여, 앞달로 묶기로(hold) 한 주는 월요일이 속한 달)
+  function payYm(p, d) {
+    const dt = parseDate(d), mon = new Date(dt); mon.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+    const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    const t = (p.hold || []).includes(ymd(mon)) ? mon : sun;
+    return t.getFullYear() + '-' + pad(t.getMonth() + 1);
+  }
 
-  let state = { cur: 0, people: Array.from({ length: PEOPLE }, newPerson), bulk: { i: '08:30', o: '19:00', b: 60 }, collapsed: false, bulkCollapsed: false, history: {} }; // bulk: 일괄추가 칸의 출퇴근·휴게(이 기기에만 저장)
+  let state = { cur: 0, people: Array.from({ length: PEOPLE }, newPerson), bulk: { i: '08:30', o: '19:00', b: 60 }, collapsed: false, bulkCollapsed: false, ym: '' }; // ym: 선택한 월 탭(비어 있으면 가장 최근 스케줄이 있는 달), bulk: 일괄추가 칸의 출퇴근·휴게(이 기기에만 저장)
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && Array.isArray(s.people)) {
@@ -8357,6 +8350,7 @@ function downloadSource() {
       state.cur = Math.min(Math.max(parseInt(s.cur, 10) || 0, 0), PEOPLE - 1);
       state.collapsed = !!s.collapsed;
       state.bulkCollapsed = !!s.bulkCollapsed;
+      state.ym = /^\d{4}-\d{2}$/.test(String(s.ym || '')) ? String(s.ym) : '';
       if (s.bulk && s.bulk.i && s.bulk.o) state.bulk = { i: String(s.bulk.i), o: String(s.bulk.o), b: Number(s.bulk.b) || 0 };
     }
   } catch (e) {}
@@ -8367,19 +8361,16 @@ function downloadSource() {
     const rows = (p.rows || []).map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0 })).filter(r => r.d);
     return { name: String(p.name || ''), wage: Number(p.wage) || 0, rows, carry: strArr(p.carry), hold: strArr(p.hold) };
   };
-  // 월별 저장 내역(history): { 'YYYY-MM_직원번호': { ym, k, name, wage, rows, carry, hold, text, net, days, savedAt } }
-  const cleanRec = r => {
-    const c = cleanPerson(r || {});
-    return { ym: String(r.ym || ''), k: Math.min(Math.max(parseInt(r.k, 10) || 0, 0), PEOPLE - 1), name: c.name, wage: c.wage, rows: c.rows, carry: c.carry, hold: c.hold, text: String(r.text || ''), net: Number(r.net) || 0, days: Number(r.days) || 0, savedAt: Number(r.savedAt) || 0 };
-  };
-  const cleanHist = h => {
-    const out = {};
-    if (h && typeof h === 'object') Object.keys(h).forEach(key => { const r = h[key]; if (r && typeof r === 'object' && /^\d{4}-\d{2}$/.test(String(r.ym || ''))) out[key] = cleanRec(r); });
-    return out;
-  };
-  try { const s0 = JSON.parse(localStorage.getItem(KEY)); if (s0 && s0.history) state.history = cleanHist(s0.history); } catch (e) {}
-  const hv = { y: new Date().getFullYear(), m: new Date().getMonth() + 1, k: -1, open: new Set(), touched: false }; // 저장 내역 보기 상태(저장 안 함)
-  let lastMeta = null; // 지금 만들어진 문자의 급여월·실수령액·근무일수
+
+  function defaultYm() {
+    const p = state.people[state.cur];
+    const yms = p.rows.filter(r => r.d).map(r => payYm(p, r.d)).sort();
+    if (yms.length) return yms[yms.length - 1];
+    const t = new Date(); t.setDate(1); t.setMonth(t.getMonth() - 1); // 스케줄이 없으면 지난달(급여는 보통 전달 기준)
+    return t.getFullYear() + '-' + pad(t.getMonth() + 1);
+  }
+  const curYm = () => state.ym || defaultYm();
+  const monthRows = (p, ym) => p.rows.filter(r => r.d && payYm(p, r.d) === ym);
 
   function hoursOf(r) {
     if (!r.i || !r.o) return 0;
@@ -8393,7 +8384,6 @@ function downloadSource() {
   // 주 단위(월~일)로 묶어서 주휴를 계산합니다. 주휴 = 주 실근무시간 ÷ 5 (주 15시간 이상, 최대 40시간까지 인정)
   function calc(p) {
     const items = p.rows.map(r => ({ d: r.d, h: hoursOf(r) })).filter(x => x.d && x.h > 0);
-    lastMeta = null;
     if (!items.length) return null;
     const weeks = {};
     items.forEach(x => {
@@ -8423,7 +8413,6 @@ function downloadSource() {
     let first = items.map(x => parseDate(x.d)).sort((a, b) => a - b).pop(); // 달이 걸친 주는 뒤쪽 달 급여로 묶으므로 마지막 날짜의 월을 사용
     const lastMon = new Date(first); lastMon.setDate(first.getDate() - ((first.getDay() + 6) % 7));
     if ((p.hold || []).includes(ymd(lastMon))) first = lastMon; // 월이 바뀌는 주를 앞달 급여에 묶기로 한 경우(취소 선택) → 앞달(월요일이 속한 달) 급여로 표시
-    lastMeta = { ym: first.getFullYear() + '-' + pad(first.getMonth() + 1), net, days: new Set(items.map(x => x.d)).size };
     const L = [];
     L.push((p.name.trim() ? p.name.trim() + '님 ' : '') + (first.getMonth() + 1) + '월 급여 계산 상세 내역 보내드립니다.', '');
     L.push('- 주별 근무내역');
@@ -8457,12 +8446,10 @@ function downloadSource() {
 
   let lastText = '';
   function renderResult() {
-    lastText = calc(state.people[state.cur]) || '';
+    const p = state.people[state.cur], ym = curYm(); // 선택한 달 급여분만 계산
+    lastText = calc({ name: p.name, wage: p.wage, hold: p.hold, rows: monthRows(p, ym), carry: (p.carry || []).filter(d => String(d).slice(0, 7) === ym) }) || '';
     $('pay-msg').textContent = lastText;
     document.querySelectorAll('.pay-copy').forEach(b => { b.disabled = !lastText; b.style.opacity = lastText ? '' : '0.4'; });
-    const sb = $('pay-save-hist');
-    sb.disabled = !lastText; sb.style.opacity = lastText ? '' : '0.4';
-    sb.textContent = '💾 ' + (lastMeta ? (+lastMeta.ym.slice(5)) + '월 ' : '') + '스케줄·문자 저장';
   }
 
   const chipsEl = $('pay-people'), chipsWrap = $('payChipsWrap');
@@ -8499,8 +8486,9 @@ function downloadSource() {
   }
 
   function renderRows() {
-    const p = state.people[state.cur];
-    $('pay-rows').innerHTML = p.rows.map((r, idx) =>
+    const p = state.people[state.cur], ym = curYm();
+    const idxs = p.rows.map((r, i) => i).filter(i => p.rows[i].d && payYm(p, p.rows[i].d) === ym);
+    $('pay-rows').innerHTML = idxs.map(idx => { const r = p.rows[idx]; return (
       '<div class="pay-row" data-i="' + idx + '">' +
       '<div class="pay-l1">' +
       '<div class="pay-datewrap"><input type="date" class="dm-input pay-date" value="' + esc(r.d) + '"><span class="pay-dow"></span></div>' +
@@ -8511,107 +8499,35 @@ function downloadSource() {
       '<span class="pay-tilde">~</span>' +
       '<input type="time" class="dm-input pay-out" value="' + esc(r.o) + '">' +
       '<span class="pay-hw"><span class="pay-h"></span></span></div></div>'
-    ).join('');
-    $('pay-rows').querySelectorAll('.pay-row').forEach((el, idx) => rowLabel(el, p.rows[idx]));
+    ); }).join('');
+    $('pay-rows').querySelectorAll('.pay-row').forEach(el => rowLabel(el, p.rows[+el.dataset.i]));
     // 상세 스케줄 접기 헤더: 행이 있을 때만 표시
-    $('pay-rows-toggle').style.display = p.rows.length ? '' : 'none';
-    $('pay-rows-toggle2').style.display = (p.rows.length && !state.collapsed) ? 'flex' : 'none'; // 아래쪽 접기 바: 펼쳐져 있을 때만
-    $('pay-rows-title').textContent = '📋 상세 스케줄 (' + p.rows.length + '일)';
+    $('pay-rows-toggle').style.display = idxs.length ? '' : 'none';
+    $('pay-rows-toggle2').style.display = (idxs.length && !state.collapsed) ? 'flex' : 'none'; // 아래쪽 접기 바: 펼쳐져 있을 때만
+    $('pay-rows-title').textContent = '📋 ' + (+ym.slice(5)) + '월 상세 스케줄 (' + idxs.length + '일)';
     $('pay-rows').style.display = state.collapsed ? 'none' : '';
     $('pay-rows-icon').textContent = state.collapsed ? '▼ 펼치기' : '▲ 접기';
   }
 
+  function renderMonths() {
+    const p = state.people[state.cur], ym = curYm(), y = +ym.slice(0, 4);
+    const has = new Set(p.rows.filter(r => r.d).map(r => payYm(p, r.d)));
+    $('pay-year-label').textContent = y + '년';
+    let h = '';
+    for (let m = 1; m <= 12; m++) { const k = y + '-' + pad(m); h += '<button type="button" data-m="' + m + '" class="' + (has.has(k) ? '' : 'empty') + (k === ym ? ' active' : '') + '">' + m + '월</button>'; }
+    $('pay-months').innerHTML = h;
+    $('pay-reset').textContent = (+ym.slice(5)) + '월 스케줄 초기화';
+  }
   function renderAll() {
     const p = state.people[state.cur];
     $('pay-name').value = p.name;
     $('pay-wage').value = p.wage || '';
-    renderChips(); renderRows(); renderResult(); setBulkMonth(); renderHist();
+    renderChips(); renderMonths(); renderRows(); renderResult(); setBulkMonth();
   }
-
-  // ── 월별 저장 내역 (1~12월 탭: 데이터 있는 달만 진하게, 없는 달은 흐리게) ──
-  const histRecs = () => Object.keys(state.history).map(k => state.history[k]);
-  const recName = r => r.name.trim() || '직원' + (r.k + 1);
-  function pickLatestHist() {
-    const ks = histRecs().map(r => r.ym).sort();
-    if (!ks.length) return;
-    const last = ks[ks.length - 1]; hv.y = +last.slice(0, 4); hv.m = +last.slice(5);
-  }
-  function renderHist() {
-    const recs = histRecs();
-    const inYear = recs.filter(r => r.ym.startsWith(hv.y + '-'));
-    $('pay-hy-label').textContent = hv.y + '년';
-    // 직원 필터: 올해 저장 내역이 없는 직원은 흐리게
-    $('pay-hist-people').innerHTML = '<button type="button" class="chip' + (hv.k === -1 ? ' active' : '') + '" data-k="-1">전체</button>' +
-      state.people.map((p, k) => '<button type="button" class="chip' + (hv.k === k ? ' active' : '') + (inYear.some(r => r.k === k) ? '' : ' empty') + '" data-k="' + k + '">' + (esc(p.name.trim()) || '직원' + (k + 1)) + '</button>').join('');
-    // 월 탭
-    let mh = '';
-    for (let m = 1; m <= 12; m++) {
-      const n = inYear.filter(r => +r.ym.slice(5) === m && (hv.k === -1 || r.k === hv.k)).length;
-      mh += '<button type="button" class="pay-hist-m' + (n ? '' : ' empty') + (m === hv.m ? ' active' : '') + '" data-m="' + m + '">' + m + '월<small>' + (n ? n + '명' : '') + '</small></button>';
-    }
-    $('pay-hist-months').innerHTML = mh;
-    // 선택한 달 목록 (데이터 있는 것만)
-    const ym = hv.y + '-' + pad(hv.m);
-    const list = recs.filter(r => r.ym === ym && (hv.k === -1 || r.k === hv.k)).sort((a, b) => a.k - b.k);
-    $('pay-hist-list').innerHTML = list.length ? list.map(r => {
-      const key = r.ym + '_' + r.k, open = hv.open.has(key), sd = r.savedAt ? new Date(r.savedAt) : null;
-      return '<div class="pay-hist-card" data-key="' + key + '">' +
-        '<div class="pay-hist-name">' + esc(recName(r)) + '</div>' +
-        '<div class="pay-hist-meta">근무 ' + r.days + '일 · 시급 ' + won(r.wage) + '원 · 실수령 ' + won(r.net) + '원' + (sd ? '<br>저장 ' + (sd.getMonth() + 1) + '/' + sd.getDate() + ' ' + pad(sd.getHours()) + ':' + pad(sd.getMinutes()) : '') + '</div>' +
-        '<div class="pay-hist-acts"><button type="button" class="pay-hist-btn" data-act="view">' + (open ? '문자 접기' : '문자 보기') + '</button>' +
-        '<button type="button" class="pay-hist-btn" data-act="copy">복사</button>' +
-        '<button type="button" class="pay-hist-btn" data-act="load">스케줄 불러오기</button>' +
-        '<button type="button" class="pay-hist-btn del" data-act="del">삭제</button></div>' +
-        (open ? '<div class="pay-hist-text">' + esc(r.text) + '</div>' : '') + '</div>';
-    }).join('') : '<div class="pay-hist-empty">' + hv.y + '년 ' + hv.m + '월에 저장된 내역이 없어요</div>';
-  }
-  async function copyText(t) {
-    try { await navigator.clipboard.writeText(t); return true; } catch (e) {
-      try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (e2) { return false; }
-    }
-  }
-  // 저장/삭제 즉시 클라우드에 반영(= "변경사항 적용"과 같은 저장 절차). 실패하면 아래 변경사항 바가 남아 다시 누를 수 있음
-  const commitHist = () => { save(); return window.applyPayroll(); };
-  $('pay-save-hist').addEventListener('click', async () => {
-    if (!lastText || !lastMeta) return;
-    const p = state.people[state.cur], k = state.cur, key = lastMeta.ym + '_' + k, m = +lastMeta.ym.slice(5);
-    const nm = p.name.trim() || '직원' + (k + 1);
-    if (state.history[key] && !confirm(m + '월 ' + nm + ' 저장 내역이 이미 있어요.\n지금 내용으로 덮어쓸까요?')) return;
-    state.history[key] = cleanRec({ ym: lastMeta.ym, k, name: p.name.trim(), wage: p.wage, rows: p.rows, carry: p.carry, hold: p.hold, text: lastText, net: lastMeta.net, days: lastMeta.days, savedAt: Date.now() });
-    hv.y = +lastMeta.ym.slice(0, 4); hv.m = m; hv.k = -1; hv.touched = true; hv.open.delete(key);
-    renderHist();
-    const btn = $('pay-save-hist'); btn.disabled = true;
-    await commitHist();
-    btn.disabled = false; renderResult();
-    btn.textContent = '저장됨 ✓'; setTimeout(renderResult, 1500);
-  });
-  $('pay-hy-prev').addEventListener('click', () => { hv.y--; hv.touched = true; renderHist(); });
-  $('pay-hy-next').addEventListener('click', () => { hv.y++; hv.touched = true; renderHist(); });
-  $('pay-hist-months').addEventListener('click', e => { const b = e.target.closest('.pay-hist-m'); if (!b) return; hv.m = +b.dataset.m; hv.touched = true; renderHist(); });
-  $('pay-hist-people').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; hv.k = +b.dataset.k; hv.touched = true; renderHist(); });
-  $('pay-hist-list').addEventListener('click', async e => {
-    const btn = e.target.closest('.pay-hist-btn'); if (!btn) return;
-    const key = btn.closest('.pay-hist-card').dataset.key, r = state.history[key]; if (!r) return;
-    const act = btn.dataset.act;
-    if (act === 'view') { hv.open.has(key) ? hv.open.delete(key) : hv.open.add(key); renderHist(); }
-    else if (act === 'copy') { const ok = await copyText(r.text); btn.textContent = ok ? '복사됨 ✓' : '복사 실패'; setTimeout(() => { btn.textContent = '복사'; }, 1500); }
-    else if (act === 'load') {
-      if (!confirm(recName(r) + ' ' + (+r.ym.slice(5)) + '월 스케줄을 입력칸으로 불러올까요?\n\n현재 "' + (state.people[r.k].name.trim() || '직원' + (r.k + 1)) + '" 칸의 이름·시급·스케줄이 이 내용으로 바뀌어요.')) return;
-      state.people[r.k] = cleanPerson(r); state.cur = r.k; save(); renderAll(); revealActiveChip();
-      $('pay-people').scrollIntoView({ block: 'center' });
-    }
-    else if (act === 'del') {
-      if (!confirm(recName(r) + ' ' + (+r.ym.slice(5)) + '월 저장 내역을 삭제할까요?')) return;
-      delete state.history[key]; hv.open.delete(key); renderHist(); commitHist();
-    }
-  });
 
   // 일괄 추가용 월: 입력된 마지막 날짜의 월, 없으면 지난달(급여는 보통 전달 기준)
   function setBulkMonth() {
-    const dated = state.people[state.cur].rows.filter(r => r.d).map(r => r.d).sort();
-    if (dated.length) { $('pay-bm').value = dated[dated.length - 1].slice(0, 7); return; }
-    const t = new Date(); t.setDate(1); t.setMonth(t.getMonth() - 1);
-    $('pay-bm').value = t.getFullYear() + '-' + pad(t.getMonth() + 1);
+    $('pay-bm').value = curYm();
   }
 
   // "2-4 9-11 14 11/30" → [{m:null,d:2},...,{m:11,d:30}]  (m/d 는 다른 달의 날짜, 예: 전달 말일이 이번 주에 걸친 경우)
@@ -8713,7 +8629,8 @@ function downloadSource() {
     });
     rows2.sort((a, c) => a.d.localeCompare(c.d));
     $('pay-bd').value = '';
-    renderRows(); renderResult(); save();
+    state.ym = ym; // 추가한 달 탭으로 이동
+    renderAll(); save();
     } finally { bulkBusy = false; }
   }
   // 일괄추가 칸의 출퇴근·휴게 값
@@ -8725,7 +8642,7 @@ function downloadSource() {
     state.collapsed = !state.collapsed; saveLocal();
     $('pay-rows').style.display = state.collapsed ? 'none' : '';
     $('pay-rows-icon').textContent = state.collapsed ? '▼ 펼치기' : '▲ 접기';
-    $('pay-rows-toggle2').style.display = (state.people[state.cur].rows.length && !state.collapsed) ? 'flex' : 'none';
+    $('pay-rows-toggle2').style.display = (monthRows(state.people[state.cur], curYm()).length && !state.collapsed) ? 'flex' : 'none';
     if (scrollToHeader) $('pay-rows-toggle').scrollIntoView({ block: 'center' }); // 아래에서 접으면 접힌 헤더 위치로 이동
   }
   // 일괄추가 박스 접기/펼치기 (접힘 상태는 이 기기에만 저장)
@@ -8746,6 +8663,13 @@ function downloadSource() {
     return ymd(dt);
   }
 
+  $('pay-months').addEventListener('click', e => {
+    const b = e.target.closest('button[data-m]'); if (!b) return;
+    state.ym = curYm().slice(0, 4) + '-' + pad(+b.dataset.m); saveLocal(); renderAll();
+  });
+  const shiftYear = d => { const ym = curYm(); state.ym = (+ym.slice(0, 4) + d) + '-' + ym.slice(5); saveLocal(); renderAll(); };
+  $('pay-year-prev').addEventListener('click', () => shiftYear(-1));
+  $('pay-year-next').addEventListener('click', () => shiftYear(1));
   $('pay-people').addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
     state.cur = +b.dataset.k; saveLocal(); renderAll(); revealActiveChip();
@@ -8773,8 +8697,12 @@ function downloadSource() {
   });
 
   $('pay-reset').addEventListener('click', () => {
-    if (!confirm('이 직원의 스케줄을 모두 지울까요?\n(이름과 시급은 그대로 유지돼요)')) return;
-    state.people[state.cur].rows = []; state.people[state.cur].carry = []; state.people[state.cur].hold = []; save(); renderAll();
+    const p = state.people[state.cur], ym = curYm();
+    if (!confirm('이 직원의 ' + (+ym.slice(5)) + '월 스케줄을 지울까요?\n(이름·시급과 다른 달 스케줄은 그대로 유지돼요)')) return;
+    p.rows = p.rows.filter(r => !(r.d && payYm(p, r.d) === ym)); // hold 를 지우기 전에 먼저 계산
+    p.carry = (p.carry || []).filter(d => String(d).slice(0, 7) !== ym);
+    p.hold = (p.hold || []).filter(k => String(k).slice(0, 7) !== ym);
+    save(); renderAll();
   });
 
   document.querySelectorAll('.pay-copy').forEach(btn => btn.addEventListener('click', async () => {
@@ -8800,9 +8728,7 @@ function downloadSource() {
   let knownStamp = 0; // 이 기기가 마지막으로 확인한 클라우드 수정시각(ms). 적용 직전에 비교해서 다른 기기 수정분을 덮어쓰지 않도록 함
   const stampOf = snap => (snap && snap.exists && snap.data().updatedAt && snap.data().updatedAt.toMillis) ? snap.data().updatedAt.toMillis() : 0;
   const snapPeople = () => JSON.stringify(state.people.map(p => cleanPerson({ name: p.name.trim(), wage: p.wage, rows: p.rows, carry: p.carry, hold: p.hold })));
-  const snapHist = () => JSON.stringify(state.history);
   let lastSynced = snapPeople(); // 마지막으로 저장(동기화)된 상태 - "취소" 시 이 상태로 되돌림
-  let lastSyncedHist = snapHist();
   // 클라우드 내용을 이 기기 화면에 적용
   function applyCloud(d) {
     if (Array.isArray(d.people)) {
@@ -8810,9 +8736,8 @@ function downloadSource() {
     } else if (Array.isArray(d.names)) { // 이름만 저장되어 있던 이전 형식
       d.names.slice(0, PEOPLE).forEach((n, k) => { state.people[k].name = String(n || ''); });
     } else return false;
-    if (d.history) { state.history = cleanHist(d.history); if (!hv.touched) pickLatestHist(); }
     saveLocal(); renderAll();
-    lastSynced = snapPeople(); lastSyncedHist = snapHist();
+    lastSynced = snapPeople();
     updatePendingSyncUI('payroll', false);
     return true;
   }
@@ -8833,11 +8758,10 @@ function downloadSource() {
         return;
       }
       const people = JSON.parse(snapPeople());
-      const history = JSON.parse(snapHist());
-      await STAFF_REF.set({ people, history, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await STAFF_REF.set({ people, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
       const after = await STAFF_REF.get({ source: 'server' }); // 방금 저장한 수정시각을 기억
       knownStamp = stampOf(after);
-      lastSynced = JSON.stringify(people); lastSyncedHist = JSON.stringify(history);
+      lastSynced = JSON.stringify(people);
       updatePendingSyncUI('payroll', false);
     } catch (e) {
       console.error('급여문자 저장 실패:', e);
@@ -8849,7 +8773,6 @@ function downloadSource() {
     if (!confirm('저장하지 않은 수정 내용을 모두 버리고\n마지막으로 저장된 상태로 되돌릴까요?\n\n(직원 6명 전체의 수정 내용이 해당돼요)')) return;
     try {
       JSON.parse(lastSynced).forEach((p, k) => { state.people[k] = cleanPerson(p); });
-      state.history = cleanHist(JSON.parse(lastSyncedHist));
     } catch (e) { return; }
     saveLocal(); renderAll();
     updatePendingSyncUI('payroll', false);
@@ -8863,7 +8786,6 @@ function downloadSource() {
     }).catch(e => console.error('급여문자 불러오기 실패:', e));
   }
 
-  pickLatestHist();
   renderAll(); revealActiveChip(); setTimeout(updateChipsFade, 100);
 })();
 </script>
