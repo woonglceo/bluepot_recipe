@@ -1136,6 +1136,44 @@
   #view-payroll .pay-tools { display: flex; justify-content: flex-end; margin: 0 0 12px; }
   #view-payroll .pay-reset-all { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border: 1px solid #ecc9c4; border-radius: 14px; background: #fff7f6; color: #c0392b; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s; }
   #view-payroll .pay-reset-all:hover { background: #fdeceb; }
+  /* 급여문자: 달력 (근무한 날 표시, 날짜를 누르면 상세 보기/수정/추가) */
+  #view-payroll .pay-cal { background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+  #view-payroll .pay-cal-title { font-size: 13px; font-weight: 700; color: #555; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  #view-payroll .pay-cal-body { margin-top: 10px; }
+  #view-payroll .pay-cal.collapsed .pay-cal-body { display: none; }
+  #view-payroll .pay-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  #view-payroll .pay-cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: #888; padding: 2px 0 4px; }
+  #view-payroll .pay-cal-dow.sat { color: #2f6fd0; } #view-payroll .pay-cal-dow.sun { color: #d33; }
+  #view-payroll .pay-cal-d { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 46px; padding: 0; margin: 0; border: 1px solid #e3ded5; border-radius: 10px; background: #fff; color: #222; cursor: pointer; font-family: inherit; }
+  #view-payroll .pay-cal-d .n { font-size: 14px; font-weight: 700; line-height: 1.1; }
+  #view-payroll .pay-cal-d .h { font-size: 10px; font-weight: 600; line-height: 1; color: #888; height: 10px; }
+  #view-payroll .pay-cal-d.sat .n { color: #2f6fd0; } #view-payroll .pay-cal-d.sun .n { color: #d33; }
+  #view-payroll .pay-cal-d.out { background: transparent; border-color: transparent; opacity: .45; }
+  #view-payroll .pay-cal-d.has { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+  #view-payroll .pay-cal-d.has .n, #view-payroll .pay-cal-d.has .h { color: #fff; }
+  #view-payroll .pay-cal-d.has.foreign { background: #fff; border: 1.5px dashed #1a1a1a; color: #222; opacity: .6; }
+  #view-payroll .pay-cal-d.has.foreign .n { color: #222; } #view-payroll .pay-cal-d.has.foreign .h { color: #666; }
+  #view-payroll .pay-cal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #e07030; }
+  #view-payroll .pay-cal-d.sel { box-shadow: 0 0 0 2.5px #e07030; }
+  #view-payroll .pay-cal-hint { margin-top: 8px; font-size: 11px; color: #999; line-height: 1.5; }
+  #view-payroll .pay-cd { margin-top: 10px; background: #fff; border: 1px solid #e3ded5; border-radius: 12px; padding: 12px; }
+  #view-payroll .pay-cd-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  #view-payroll .pay-cd-date { font-size: 15px; font-weight: 800; color: #1a1a1a; }
+  #view-payroll .pay-cd-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #f0ede8; color: #777; }
+  #view-payroll .pay-cd-badge.on { background: #1a1a1a; color: #fff; }
+  #view-payroll .pay-cd-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
+  #view-payroll .pay-cd-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: end; }
+  #view-payroll .pay-cd .dm-field { min-width: 0; }
+  #view-payroll .pay-cd .dm-input { height: 42px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+  #view-payroll .pay-cd input[type=time] { font-size: 13.5px; padding-left: 10px; padding-right: 6px; }
+  #view-payroll .pay-cd-tilde { color: #aaa; font-size: 13px; height: 42px; display: flex; align-items: center; }
+  #view-payroll .pay-cd-r2 { grid-column: 1 / 4; display: flex; align-items: center; gap: 12px; }
+  #view-payroll .pay-cd-r2 .dm-field { flex: 1 1 auto; }
+  #view-payroll .pay-cd-hrs { font-size: 18px; font-weight: 700; color: #666; white-space: nowrap; padding-top: 18px; padding-left: 4px; min-width: 56px; }
+  #view-payroll .pay-cd-act { display: flex; gap: 8px; margin-top: 12px; }
+  #view-payroll .pay-cd-act button { flex: 1 1 0; height: 40px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  #view-payroll .pay-cd-save { border: none; background: #1a1a1a; color: #fff; }
+  #view-payroll .pay-cd-del { border: 1px solid #ecc9c4; background: #fff7f6; color: #c0392b; }
   .checklist-page .item-edit-input {
     width: 100%; font: inherit; font-size: 15px; color: #1a1a1a;
     background: transparent; border: none; border-bottom: 1.5px solid #1a1a1a;
@@ -3272,6 +3310,10 @@
           <label class="dm-field-label">시급(원)</label>
           <input type="number" id="pay-wage" class="dm-input" placeholder="10700" min="0" step="10" inputmode="numeric">
         </div>
+      </div>
+      <div class="pay-cal" id="pay-cal">
+        <div class="pay-cal-title" id="pay-cal-toggle"><span id="pay-cal-title">📅 달력</span><span class="pc-form-toggle-icon" id="pay-cal-icon">▲ 접기</span></div>
+        <div class="pay-cal-body" id="pay-cal-body"></div>
       </div>
       <div class="pay-bulk">
         <div class="pay-bulk-title" id="pay-bulk-toggle"><span>근무일 일괄 추가</span><span class="pc-form-toggle-icon" id="pay-bulk-icon">▲ 접기</span></div>
@@ -8352,7 +8394,7 @@ function downloadSource() {
     return t.getFullYear() + '-' + pad(t.getMonth() + 1);
   }
 
-  let state = { cur: 0, people: Array.from({ length: PEOPLE }, newPerson), bulk: { i: '08:30', o: '19:00', b: 60 }, collapsed: false, bulkCollapsed: false, ym: '' }; // ym: 선택한 월 탭(비어 있으면 가장 최근 스케줄이 있는 달), bulk: 일괄추가 칸의 출퇴근·휴게(이 기기에만 저장)
+  let state = { cur: 0, people: Array.from({ length: PEOPLE }, newPerson), bulk: { i: '08:30', o: '19:00', b: 60 }, collapsed: false, bulkCollapsed: false, calCollapsed: false, ym: '' }; // ym: 선택한 월 탭(비어 있으면 가장 최근 스케줄이 있는 달), bulk: 일괄추가 칸의 출퇴근·휴게(이 기기에만 저장)
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && Array.isArray(s.people)) {
@@ -8365,6 +8407,7 @@ function downloadSource() {
       state.cur = Math.min(Math.max(parseInt(s.cur, 10) || 0, 0), PEOPLE - 1);
       state.collapsed = !!s.collapsed;
       state.bulkCollapsed = !!s.bulkCollapsed;
+      state.calCollapsed = !!s.calCollapsed;
       state.ym = /^\d{4}-\d{2}$/.test(String(s.ym || '')) ? String(s.ym) : '';
       if (s.bulk && s.bulk.i && s.bulk.o) state.bulk = { i: String(s.bulk.i), o: String(s.bulk.o), b: Number(s.bulk.b) || 0 };
     }
@@ -8522,6 +8565,7 @@ function downloadSource() {
     $('pay-rows-title').textContent = '📋 ' + (+ym.slice(5)) + '월 상세 스케줄 (' + idxs.length + '일)';
     $('pay-rows').style.display = state.collapsed ? 'none' : '';
     $('pay-rows-icon').textContent = state.collapsed ? '▼ 펼치기' : '▲ 접기';
+    renderCal();
   }
 
   // 선택된 월 버튼이 가로 스크롤 줄의 가운데 오도록 맞춤 (탭이 숨겨져 있으면 폭이 0이라 나중에 다시 호출)
@@ -8593,10 +8637,11 @@ function downloadSource() {
   }
 
   let bulkBusy = false;
-  async function bulkAdd() {
+  // 날짜를 스케줄에 추가 (일괄추가·달력 공용). fromBulk=false(달력)면 화면 접힘 상태는 건드리지 않고 필요한 부분만 다시 그림
+  async function addDays(ymVal, daysTxt, t, fromBulk) {
     if (bulkBusy) return;
-    const ym = $('pay-bm').value, days = parseDays($('pay-bd').value);
-    const { i, o, b } = state.bulk;
+    const ym = ymVal, days = parseDays(daysTxt);
+    const { i, o, b } = t;
     if (!ym || !days.length || !i || !o) return;
     bulkBusy = true;
     try {
@@ -8660,11 +8705,13 @@ function downloadSource() {
       else rows2.push({ d: key, i, o, b });
     });
     rows2.sort((a, c) => a.d.localeCompare(c.d));
-    $('pay-bd').value = '';
     state.ym = ym; // 추가한 달 탭으로 이동
-    renderAll(); save();
+    if (fromBulk) { $('pay-bd').value = ''; renderAll(); }
+    else { renderMonths(); renderRows(); renderResult(); }
+    save();
     } finally { bulkBusy = false; }
   }
+  const bulkAdd = () => addDays($('pay-bm').value, $('pay-bd').value, state.bulk, true);
   // 일괄추가 칸의 출퇴근·휴게 값
   $('pay-bb').innerHTML = BREAKS.map(x => '<option value="' + x[0] + '">' + x[1] + '</option>').join('');
   $('pay-bi').value = state.bulk.i; $('pay-bo').value = state.bulk.o; $('pay-bb').value = String(state.bulk.b);
@@ -8687,6 +8734,96 @@ function downloadSource() {
   $('pay-rows-toggle').addEventListener('click', () => toggleRows(false));
   $('pay-rows-toggle2').addEventListener('click', () => toggleRows(true));
   $('pay-bulk').addEventListener('click', bulkAdd);
+
+
+  /* ===== 달력: 선택한 달의 근무일을 표시하고, 날짜를 누르면 상세 보기·수정·추가·삭제 ===== */
+  let calSel = null; // 달력에서 선택한 날짜 (yyyy-mm-dd)
+  const DOW_MON = ['월', '화', '수', '목', '금', '토', '일'];
+  function renderCal() {
+    const box = $('pay-cal-body'); if (!box) return;
+    const p = state.people[state.cur], ym = curYm(), y = +ym.slice(0, 4), m = +ym.slice(5);
+    const first = new Date(y, m - 1, 1), last = new Date(y, m, 0);
+    const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+    const end = new Date(last); end.setDate(last.getDate() + (6 - ((last.getDay() + 6) % 7)));
+    const byD = {}; p.rows.forEach(r => { if (r.d) byD[r.d] = r; });
+    const todayKey = ymd(new Date());
+    const cnt = monthRows(p, ym).length;
+    $('pay-cal-title').textContent = '📅 ' + m + '월 달력 (' + cnt + '일)';
+    $('pay-cal-icon').textContent = state.calCollapsed ? '▼ 펼치기' : '▲ 접기';
+    $('pay-cal').classList.toggle('collapsed', !!state.calCollapsed);
+    if (state.calCollapsed) { box.innerHTML = ''; return; }
+    let inGrid = false, h = '<div class="pay-cal-grid">';
+    DOW_MON.forEach((d, k) => { h += '<div class="pay-cal-dow' + (k === 5 ? ' sat' : k === 6 ? ' sun' : '') + '">' + d + '</div>'; });
+    for (const dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
+      const key = ymd(dt), r = byD[key], dow = dt.getDay();
+      if (key === calSel) inGrid = true;
+      const cls = ['pay-cal-d'];
+      if (dt.getMonth() !== m - 1) cls.push('out');
+      if (dow === 0) cls.push('sun'); else if (dow === 6) cls.push('sat');
+      if (r) { cls.push('has'); if (payYm(p, key) !== ym) cls.push('foreign'); }
+      if (key === todayKey) cls.push('today');
+      if (key === calSel) cls.push('sel');
+      const hh = r ? hoursOf(r) : 0;
+      h += '<button type="button" class="' + cls.join(' ') + '" data-d="' + key + '"><span class="n">' + dt.getDate() + '</span><span class="h">' + (hh > 0 ? fmt(hh) + 'h' : '') + '</span></button>';
+    }
+    h += '</div>';
+    if (!inGrid) calSel = null;
+    if (calSel) {
+      const r = byD[calSel], dt = parseDate(calSel), t = r || state.bulk;
+      h += '<div class="pay-cd">' +
+        '<div class="pay-cd-head"><span class="pay-cd-date">' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + DOW[dt.getDay()] + ')</span>' +
+        '<span class="pay-cd-badge' + (r ? ' on' : '') + '">' + (r ? '근무일' : '스케줄 없음') + '</span>' +
+        '<button type="button" class="pay-cd-x" data-act="close" aria-label="닫기">✕</button></div>' +
+        '<div class="pay-cd-grid">' +
+        '<div class="dm-field"><label class="dm-field-label">출근</label><input type="time" class="dm-input" id="pay-cd-i" value="' + esc(t.i || '') + '"></div>' +
+        '<span class="pay-cd-tilde">~</span>' +
+        '<div class="dm-field"><label class="dm-field-label">퇴근</label><input type="time" class="dm-input" id="pay-cd-o" value="' + esc(t.o || '') + '"></div>' +
+        '<div class="pay-cd-r2"><div class="dm-field"><label class="dm-field-label">휴게</label><select class="dm-input" id="pay-cd-b">' +
+        BREAKS.map(b => '<option value="' + b[0] + '"' + (b[0] === (Number(t.b) || 0) ? ' selected' : '') + '>' + b[1] + '</option>').join('') + '</select></div>' +
+        '<span class="pay-cd-hrs" id="pay-cd-hrs"></span></div></div>' +
+        '<div class="pay-cd-act">' + (r ? '<button type="button" class="pay-cd-del" data-act="del">삭제</button>' : '') +
+        '<button type="button" class="pay-cd-save" data-act="save">' + (r ? '수정 저장' : '이 날 추가') + '</button></div></div>';
+    } else {
+      h += '<div class="pay-cal-hint">검은 칸 = 근무일 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
+    }
+    box.innerHTML = h;
+    calHours();
+  }
+  function calHours() {
+    const el = $('pay-cd-hrs'); if (!el) return;
+    const hh = hoursOf({ i: $('pay-cd-i').value, o: $('pay-cd-o').value, b: Number($('pay-cd-b').value) || 0 });
+    el.textContent = hh > 0 ? fmt(hh) + 'h' : '';
+  }
+  function calRefresh() { renderMonths(); renderRows(); renderResult(); } // renderRows 안에서 달력도 다시 그림
+  async function calAct(act) {
+    const p = state.people[state.cur], ym = curYm(), d = calSel;
+    if (act === 'close') { calSel = null; renderCal(); return; }
+    if (!d) return;
+    const ex = p.rows.find(r => r.d === d);
+    if (act === 'del') {
+      if (!ex) return;
+      const dt = parseDate(d);
+      if (!(await askConfirm((dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 스케줄을 삭제할까요?'))) return;
+      p.rows = p.rows.filter(r => r.d !== d); calSel = null; calRefresh(); save(); return;
+    }
+    if (act === 'save') {
+      const i = $('pay-cd-i').value, o = $('pay-cd-o').value, b = Number($('pay-cd-b').value) || 0;
+      if (!i || !o) { alert('출근·퇴근 시간을 입력해 주세요.'); return; }
+      if (ex) { ex.i = i; ex.o = o; ex.b = b; calRefresh(); save(); return; }
+      const dt = parseDate(d), tok = (dt.getFullYear() === +ym.slice(0, 4) && dt.getMonth() + 1 === +ym.slice(5)) ? String(dt.getDate()) : (dt.getMonth() + 1) + '/' + dt.getDate();
+      await addDays(ym, tok, { i, o, b }, false); // 월이 바뀌는 주 확인 팝업 등 일괄추가와 같은 규칙 적용
+      if (!p.rows.some(r => r.d === d)) calSel = null; // 다음달 급여로 넘겨져서 이 달 스케줄에서 빠진 경우
+      renderCal();
+    }
+  }
+  $('pay-cal-toggle').addEventListener('click', () => { state.calCollapsed = !state.calCollapsed; saveLocal(); renderCal(); });
+  $('pay-cal-body').addEventListener('click', e => {
+    const act = e.target.closest('[data-act]'); if (act) { calAct(act.dataset.act); return; }
+    const c = e.target.closest('.pay-cal-d'); if (!c) return;
+    calSel = (calSel === c.dataset.d) ? null : c.dataset.d; renderCal();
+  });
+  $('pay-cal-body').addEventListener('input', calHours);
+  $('pay-cal-body').addEventListener('change', calHours);
 
   function nextWorkday(s) {
     if (!s) return '';
@@ -8722,7 +8859,7 @@ function downloadSource() {
     else if (e.target.classList.contains('pay-out')) r.o = e.target.value;
     else if (e.target.classList.contains('pay-brk')) r.b = Number(e.target.value) || 0;
     else return;
-    rowLabel(el, r); renderResult(); save();
+    rowLabel(el, r); renderResult(); renderCal(); save();
   }
   $('pay-rows').addEventListener('input', onRowEdit);
   $('pay-rows').addEventListener('change', onRowEdit);
