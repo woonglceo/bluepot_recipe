@@ -1094,7 +1094,7 @@
   .pay-datewrap { grid-area: d; position: relative; min-width: 0; }
   .pay-datewrap .dm-input { width: 100%; }
   .pay-datewrap .pay-dow { position: absolute; right: 34px; top: calc(50% - 2px); transform: translateY(-50%); font-size: 13px; line-height: 1; pointer-events: none; }
-  .pay-hw { grid-area: h; display: flex; align-items: center; justify-content: flex-start; padding-left: 2px; gap: 5px; white-space: nowrap; }
+  .pay-hw { grid-area: h; display: flex; align-items: center; justify-content: flex-start; padding-left: 14px; gap: 5px; white-space: nowrap; }
   .pay-dow { font-size: 12.5px; font-weight: 700; color: #777; }
   .pay-dow.sun { color: #d33; }
   .pay-dow.sat { color: #2f6fd0; }
@@ -1127,9 +1127,11 @@
   .pay-person { padding: .75rem 1.25rem; margin-bottom: 12px; }
   .pay-year { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; font-weight: 800; color: #555; }
   .pay-year button { width: 24px; height: 24px; padding: 0; border: 1px solid #d9d4cc; background: #fff; border-radius: 7px; font-size: 12px; color: #333; cursor: pointer; }
-  #view-payroll .pay-months { display: flex; flex-wrap: nowrap; gap: 3px; margin: 0 0 8px; align-items: center; height: 28px; }
-  #view-payroll .pay-months button { flex: 1 1 0; min-width: 0; width: auto; box-sizing: border-box; height: 28px; min-height: 0; max-height: 28px; padding: 0; margin: 0; line-height: 26px; border: 1px solid #d9d4cc; border-radius: 8px; background: #fff; color: #222; font-size: 11px; font-weight: 700; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; cursor: pointer; aspect-ratio: auto; }
-  #view-payroll .pay-months button.empty { opacity: .35; font-weight: 500; }
+  #view-payroll { max-width: 100%; overflow-x: clip; }
+  #view-payroll .pay-months { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 0 8px; padding: 2px 0 6px; align-items: center; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+  #view-payroll .pay-months::-webkit-scrollbar { display: none; }
+  #view-payroll .pay-months button { flex: 0 0 auto; width: 54px; box-sizing: border-box; height: 38px; min-height: 0; max-height: 38px; padding: 0; margin: 0; line-height: 36px; border: 1px solid #d9d4cc; border-radius: 12px; background: #fff; color: #222; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; aspect-ratio: auto; scroll-snap-align: center; }
+  #view-payroll .pay-months button.empty { opacity: .45; font-weight: 500; }
   #view-payroll .pay-months button.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; opacity: 1; }
   #view-payroll .pay-tools { display: flex; justify-content: flex-end; margin: 0 0 12px; }
   #view-payroll .pay-reset-all { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border: 1px solid #ecc9c4; border-radius: 14px; background: #fff7f6; color: #c0392b; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s; }
@@ -8522,6 +8524,15 @@ function downloadSource() {
     $('pay-rows-icon').textContent = state.collapsed ? '▼ 펼치기' : '▲ 접기';
   }
 
+  // 선택된 월 버튼이 가로 스크롤 줄의 가운데 오도록 맞춤 (탭이 숨겨져 있으면 폭이 0이라 나중에 다시 호출)
+  function centerActiveMonth() {
+    const box = $('pay-months'), a = box && box.querySelector('button.active');
+    if (!box || !a || !box.clientWidth) return;
+    box.scrollLeft = a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2;
+  }
+  const _payTab = document.getElementById('tab-payroll');
+  if (_payTab) _payTab.addEventListener('click', () => { setTimeout(centerActiveMonth, 60); setTimeout(centerActiveMonth, 250); });
+
   function renderMonths() {
     const p = state.people[state.cur], ym = curYm(), y = +ym.slice(0, 4);
     const has = new Set(p.rows.filter(r => r.d).map(r => payYm(p, r.d)));
@@ -8529,6 +8540,7 @@ function downloadSource() {
     let h = '';
     for (let m = 1; m <= 12; m++) { const k = y + '-' + pad(m); h += '<button type="button" data-m="' + m + '" class="' + (has.has(k) ? '' : 'empty') + (k === ym ? ' active' : '') + '">' + m + '월</button>'; }
     $('pay-months').innerHTML = h;
+    centerActiveMonth();
     $('pay-reset').textContent = (+ym.slice(5)) + '월 스케줄 초기화';
   }
   // 선택한 달에 스케줄이 없으면 일괄 추가를 펼치고, 스케줄이 있으면 일괄 추가는 접고 스케줄을 펼침
