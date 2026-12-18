@@ -27,6 +27,9 @@
     cursor: pointer; flex-shrink: 0; animation: dmAlertPulse 1.8s ease-in-out infinite;
   }
   .dm-alert-btn.show { display: inline-block; }
+  /* D-4~D-7만 있을 때는 노란색 (D-3 이하/지남이 있으면 기본 빨강) */
+  .dm-alert-btn.warn { background: #facc15; color: #713f12; animation-name: dmAlertPulseYellow; }
+  @keyframes dmAlertPulseYellow { 0%,100% { box-shadow: 0 0 0 0 rgba(250,204,21,.55); } 50% { box-shadow: 0 0 0 6px rgba(250,204,21,0); } }
   @keyframes dmAlertPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(225,29,72,.45); } 50% { box-shadow: 0 0 0 6px rgba(225,29,72,0); } }
   .dm-alert-overlay {
     position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.4);
@@ -82,6 +85,9 @@
   }
   /* 반전 후 순검정에 가깝지 않도록, 반전 전 원본 배경색만 밝은 회색으로 조정 */
   html.dark-mode body { background: #e8e8e8 !important; }
+  /* 관리자모드: 날짜 지난/D-Day 항목이 있으면 사이트 전체 배경을 옅은 빨강으로 (눈 안 아프게 톤다운) */
+  html.dm-overdue-bg body { background: #FBE4E6; }
+  html.dark-mode.dm-overdue-bg body { background: #e8d4d8 !important; }
   html.dark-mode img, html.dark-mode video {
     filter: invert(1) hue-rotate(180deg);
   }
@@ -875,6 +881,8 @@
     background: #fff; border: 1px solid #e8e5e0; border-radius: 14px;
     padding: 14px 16px; display: flex; align-items: center; gap: 12px;
   }
+  /* 관리자모드: D-Day·기한 지난 항목은 옅은 빨강 배경 */
+  .dm-card.dm-card-over { background: #FFF1F2; border-color: #FECDD3; }
   .dm-card.dm-card-editing { border-color: #1a1a1a; box-shadow: 0 0 0 1px #1a1a1a inset; }
   .dm-card-main { flex: 1; min-width: 0; }
   .dm-card-name { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -928,9 +936,9 @@
   .dm-pp-actions { display: flex; gap: 8px; margin-top: 14px; }
   .dm-pp-ok { flex: 1; padding: 11px; border: none; border-radius: 10px; background: #1a1a1a; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
   .dm-pp-cancel { padding: 11px 16px; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: #666; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
-  .dm-pp-datewrap { position: relative; }
-  .dm-pp-datewrap .dm-input { width: 100%; }
-  .dm-pp-datewrap .pay-dow { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); font-size: 14px; line-height: 1; pointer-events: none; }
+  .dm-pp-datewrap { display: flex; align-items: center; gap: 10px; }
+  .dm-pp-datewrap .dm-input { width: auto; flex: 0 0 auto; }
+  .dm-pp-datewrap .pay-dow { position: static; transform: none; font-size: 16px; font-weight: 800; line-height: 1; white-space: nowrap; }
   .dm-today { display: block; flex: 1 1 100%; width: 100%; box-sizing: border-box; text-align: center; font-size: 16px; font-weight: 800; color: #333; background: #f3f1ec; border: 1px solid #e8e5e0; border-radius: 12px; padding: 11px 12px; }
   .dm-today .pay-dow { font-size: 16px; font-weight: 800; }
   html.dark-mode .dm-pp-overlay { background: rgba(255,255,255,.45); }
@@ -6652,7 +6660,8 @@ window.moveSelectedDown = moveSelectedDown;
         ddClass = 'ok'; ddText = `D-${item.diffDays}`;
       }
       const startD = item.startD;
-      const activeCls = item.id === editingId ? ' dm-card-editing' : '';
+      const adminOn = typeof isAdminMode !== 'undefined' && isAdminMode;
+      const activeCls = (item.id === editingId ? ' dm-card-editing' : '') + (adminOn && ddClass === 'over' ? ' dm-card-over' : '');
       const ddLabel = item.isFutureStart ? '<div class="dm-dday-label">교체예정</div>' : '';
       const ppCount = item.postponeCount || 0;
       const ppTag = ppCount >= 2
@@ -6725,8 +6734,11 @@ window.moveSelectedDown = moveSelectedDown;
     if (!btn) return;
     const badge = document.getElementById('adminBadge');
     const adminOn = typeof isAdminMode !== 'undefined' && isAdminMode && badge && badge.style.display !== 'none';
-    const n = adminOn ? getUrgentDateItems().length : 0;
+    const urgent = adminOn ? getUrgentDateItems() : [];
+    const n = urgent.length;
+    document.documentElement.classList.toggle('dm-overdue-bg', adminOn && urgent.some(x => x.diffDays <= 0));
     btn.classList.toggle('show', n > 0);
+    btn.classList.toggle('warn', n > 0 && !urgent.some(x => x.diffDays <= 3));
     if (n === 0) closeDateAlert();
   }
 
