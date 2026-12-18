@@ -22,15 +22,15 @@
     border-radius: 10px; padding: 2px 8px; white-space: nowrap; letter-spacing: 0;
   }
   .dm-alert-btn {
-    display: none; width: 22px; height: 22px; padding: 0; border: none; border-radius: 50%;
-    background: #e11d48; color: #fff; font-size: 13px; font-weight: 900; line-height: 22px; text-align: center;
-    cursor: pointer; flex-shrink: 0; animation: dmAlertPulse 1.8s ease-in-out infinite;
+    display: none; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%;
+    background: #e11d48; color: #fff; font-size: 17px; font-weight: 900; line-height: 28px; text-align: center;
+    cursor: pointer; flex-shrink: 0; animation: dmAlertPulse 1.2s ease-in-out infinite;
   }
   .dm-alert-btn.show { display: inline-block; }
   /* D-4~D-7만 있을 때는 노란색 (D-3 이하/지남이 있으면 기본 빨강) */
   .dm-alert-btn.warn { background: #facc15; color: #713f12; animation-name: dmAlertPulseYellow; }
-  @keyframes dmAlertPulseYellow { 0%,100% { box-shadow: 0 0 0 0 rgba(250,204,21,.55); } 50% { box-shadow: 0 0 0 6px rgba(250,204,21,0); } }
-  @keyframes dmAlertPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(225,29,72,.45); } 50% { box-shadow: 0 0 0 6px rgba(225,29,72,0); } }
+  @keyframes dmAlertPulseYellow { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250,204,21,.8); } 15% { transform: scale(1.6); } 30% { transform: scale(.85); } 45% { transform: scale(1.35); } 60% { transform: scale(1); } 100% { transform: scale(1); box-shadow: 0 0 0 18px rgba(250,204,21,0); } }
+  @keyframes dmAlertPulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(225,29,72,.7); } 15% { transform: scale(1.6); } 30% { transform: scale(.85); } 45% { transform: scale(1.35); } 60% { transform: scale(1); } 100% { transform: scale(1); box-shadow: 0 0 0 18px rgba(225,29,72,0); } }
   .dm-alert-overlay {
     position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.4);
     display: none; align-items: center; justify-content: center; padding: 16px;
@@ -85,7 +85,7 @@
   }
   /* 반전 후 순검정에 가깝지 않도록, 반전 전 원본 배경색만 밝은 회색으로 조정 */
   html.dark-mode body { background: #e8e8e8 !important; }
-  /* 관리자모드: 날짜 지난/D-Day 항목이 있으면 사이트 전체 배경을 옅은 빨강으로 (눈 안 아프게 톤다운) */
+  /* 관리자모드: 날짜가 지난(D+1 이후) 항목이 있을 때만 사이트 전체 배경을 옅은 빨강으로 (눈 안 아프게 톤다운) */
   html.dm-overdue-bg body { background: #FBE4E6; }
   html.dark-mode.dm-overdue-bg body { background: #e8d4d8 !important; }
   /* 상단 탭바·스티키 헤더·스크롤 버튼은 자기 배경색이 따로 있어서 같이 바꿔줌 */
@@ -924,8 +924,6 @@
   .dm-card-postpone:hover { background: #fff7ed; border-color: #fed7aa; color: #ea580c; }
   /* 미루기 뱃지 */
   .dm-pp-tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; white-space: nowrap; }
-  .dm-pp-tag.lazy { background: #FFE4E6; color: #9F1239; border-color: #FECDD3; animation: dmLazyShake 2.4s ease-in-out infinite; }
-  @keyframes dmLazyShake { 0%,88%,100% { transform: rotate(0); } 91% { transform: rotate(-4deg); } 94% { transform: rotate(4deg); } 97% { transform: rotate(-3deg); } }
   .dm-pp-orig { text-decoration: line-through; color: #aaa; }
   /* 미루기 팝업 */
   .dm-pp-overlay { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; padding: 16px; }
@@ -952,7 +950,6 @@
   .dm-today .pay-dow { font-size: 16px; font-weight: 800; }
   html.dark-mode .dm-pp-overlay { background: rgba(255,255,255,.45); }
   html.dark-mode .dm-pp-tag { background: #3a2a14 !important; color: #f0a868 !important; border-color: #5c4020 !important; }
-  html.dark-mode .dm-pp-tag.lazy { background: #3d1a22 !important; color: #f08a9c !important; border-color: #5c2a35 !important; }
   html.dark-mode .dm-pp-orig { color: #777 !important; }
   /* 데스크톱: footer(dday+버튼)를 카드 안에서 일반 flex 아이템처럼 한 줄로 배치 */
   .dm-card-footer { display: contents; }
@@ -1127,10 +1124,11 @@
   }
   .pay-msg:empty::before { content: '근무일을 입력하면 문자 내용이 여기에 만들어져요'; color: #aaa; }
   /* 급여문자: 월 탭 (한 줄, 스케줄 없는 달은 흐리게) */
+  .pay-person { padding: .75rem 1.25rem; margin-bottom: 12px; }
   .pay-year { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; font-weight: 800; color: #555; }
   .pay-year button { width: 24px; height: 24px; padding: 0; border: 1px solid #d9d4cc; background: #fff; border-radius: 7px; font-size: 12px; color: #333; cursor: pointer; }
-  .pay-months { display: flex; gap: 4px; margin: 0 0 12px; }
-  .pay-months button { flex: 1 1 0; min-width: 0; padding: 8px 0; border: 1px solid #d9d4cc; border-radius: 9px; background: #fff; color: #222; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .pay-months { display: flex; gap: 4px; margin: 0 0 12px; align-items: center; }
+  .pay-months button { flex: 1 1 0; min-width: 0; box-sizing: border-box; height: 28px; padding: 0; line-height: 1; border: 1px solid #d9d4cc; border-radius: 9px; background: #fff; color: #222; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
   .pay-months button.empty { opacity: .35; font-weight: 500; }
   .pay-months button.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; opacity: 1; }
   .checklist-page .item-edit-input {
@@ -3251,15 +3249,19 @@
       <div class="chips" id="pay-people"></div>
       <button class="chips-scroll-btn chips-scroll-next" id="payChipsNext" type="button" aria-label="직원 오른쪽으로 스크롤">›</button>
     </div>
-    <div class="pay-year"><button type="button" id="pay-year-prev" aria-label="이전 해">◀</button><span id="pay-year-label"></span><button type="button" id="pay-year-next" aria-label="다음 해">▶</button></div>
-    <div class="pay-months" id="pay-months"></div>
-
-    <div class="dm-form">
+    <div class="dm-form pay-person">
       <div class="dm-form-row dm-form-row-inline">
         <div class="dm-field">
           <label class="dm-field-label">이름</label>
           <input type="text" id="pay-name" class="dm-input" placeholder="이름" autocomplete="off">
         </div>
+      </div>
+    </div>
+    <div class="pay-year"><button type="button" id="pay-year-prev" aria-label="이전 해">◀</button><span id="pay-year-label"></span><button type="button" id="pay-year-next" aria-label="다음 해">▶</button></div>
+    <div class="pay-months" id="pay-months"></div>
+
+    <div class="dm-form">
+      <div class="dm-form-row dm-form-row-inline">
         <div class="dm-field">
           <label class="dm-field-label">시급(원)</label>
           <input type="number" id="pay-wage" class="dm-input" placeholder="10700" min="0" step="10" inputmode="numeric">
@@ -3300,6 +3302,7 @@
       </div>
       <div class="dm-form-actions">
         <button type="button" class="dm-cancel-btn" id="pay-reset">스케줄 초기화</button>
+        <button type="button" class="dm-cancel-btn" id="pay-reset-all" style="color:#c0392b;">직원 초기화</button>
       </div>
     </div>
 
@@ -6681,9 +6684,7 @@ window.moveSelectedDown = moveSelectedDown;
       const activeCls = item.id === editingId ? ' dm-card-editing' : '';
       const ddLabel = item.isFutureStart ? '<div class="dm-dday-label">교체예정</div>' : '';
       const ppCount = item.postponeCount || 0;
-      const ppTag = ppCount >= 2
-        ? `<span class="dm-pp-tag lazy">🦥 게으름뱅이! (${ppCount}회 미룸)</span>`
-        : ppCount === 1 ? `<span class="dm-pp-tag">⏭ 1회 미룸</span>` : '';
+      const ppTag = ppCount >= 1 ? `<span class="dm-pp-tag">⏭ ${ppCount}회 미룸</span>` : '';
       const origDue = item.postponedTo ? calcDueDate(item.startDate, item.period, item.unit) : null;
       const dueHtml = origDue
         ? `<span class="dm-pp-orig dm-nw">${fmtDate(origDue)}</span> → <b class="dm-nw">${fmtDate(item.due)}</b>`
@@ -6753,7 +6754,7 @@ window.moveSelectedDown = moveSelectedDown;
     const adminOn = typeof isAdminMode !== 'undefined' && isAdminMode && badge && badge.style.display !== 'none';
     const urgent = adminOn ? getUrgentDateItems() : [];
     const n = urgent.length;
-    document.documentElement.classList.toggle('dm-overdue-bg', adminOn && urgent.some(x => x.diffDays <= 0));
+    document.documentElement.classList.toggle('dm-overdue-bg', adminOn && urgent.some(x => x.diffDays < 0)); // D-Day 당일은 제외, 지난 것만
     btn.classList.toggle('show', n > 0);
     btn.classList.toggle('warn', n > 0 && !urgent.some(x => x.diffDays <= 3));
     if (n === 0) closeDateAlert();
@@ -6779,8 +6780,7 @@ window.moveSelectedDown = moveSelectedDown;
         const d = x.diffDays;
         const cls = d <= 0 ? 'over' : 'soon';
         const txt = d < 0 ? `${Math.abs(d)}일 지남` : d === 0 ? 'D-Day' : `D-${d}`;
-        const lazy = (x.item.postponeCount || 0) >= 2 ? ` · 🦥 게으름뱅이(${x.item.postponeCount}회 미룸)` : '';
-        const sub = (x.isFutureStart ? `교체예정 ${fmtDate(x.startD)}` : `만료 ${fmtDate(x.due)}`) + lazy;
+        const sub = (x.isFutureStart ? `교체예정 ${fmtDate(x.startD)}` : `만료 ${fmtDate(x.due)}`);
         return `<div class="dm-alert-item"><div><div class="dm-alert-name">${escapeHtml(x.item.name)}</div><div class="dm-alert-sub">${sub}</div></div><div class="dm-alert-dd ${cls}">${txt}</div></div>`;
       }).join('')}
       <button type="button" class="dm-alert-go" onclick="closeDateAlert(); switchTab('datemanage')">날짜관리 탭으로 이동</button>
@@ -7018,7 +7018,7 @@ window.moveSelectedDown = moveSelectedDown;
     }
   }
 
-  // ── 미루기: 만료일을 원하는 날짜로 미룹니다. 2회 이상 미루면 "게으름뱅이!" 표시 ──
+  // ── 미루기: 만료일을 원하는 날짜로 미룹니다. ──
   let postponingId = null;
 
   // 기준일(현재 만료일, 이미 지난 항목은 어제) 이후 처음 오는 특정 요일 (0=일, 6=토)
@@ -7105,13 +7105,7 @@ window.moveSelectedDown = moveSelectedDown;
     const item = dateItems.find(i => i.id === postponingId);
     const warn = document.getElementById('dm-pp-warn');
     if (!item || !warn) return;
-    const next = (item.postponeCount || 0) + 1;
-    if (next >= 2) {
-      warn.textContent = `🦥 ${next}번째 미루기예요... 이러면 게으름뱅이 확정!`;
-      warn.classList.add('show');
-    } else {
-      warn.classList.remove('show');
-    }
+    warn.classList.remove('show');
   }
 
   function confirmPostpone() {
@@ -7126,7 +7120,6 @@ window.moveSelectedDown = moveSelectedDown;
     saveDateItemsLocal();
     closePostpone();
     renderDateItems();
-    if (item.postponeCount >= 2) setTimeout(() => alert(`🦥 게으름뱅이!\n"${item.name}" ${item.postponeCount}번째 미루는 중이에요. 이제 그만 미루고 해치워요!`), 50);
   }
 
   function closePostpone() {
@@ -8330,7 +8323,15 @@ function downloadSource() {
   const $ = id => document.getElementById(id);
   const newRow = () => ({ d: '', i: '08:30', o: '19:00', b: 60 });
   const strArr = a => Array.isArray(a) ? a.map(String).filter(Boolean) : []; // carry: 다음달 급여로 넘긴 날짜 / hold: 월이 바뀌는 주를 앞달 급여에 묶기로 한 주(월요일 날짜)
-  const newPerson = () => ({ name: '', wage: 10700, rows: [], carry: [], hold: [] }); // 2027년 최저시급
+  const cleanWages = w => { const o = {}; if (w && typeof w === 'object') Object.keys(w).forEach(k => { if (/^\d{4}-\d{2}$/.test(k) && Number(w[k]) > 0) o[k] = Number(w[k]); }); return o; };
+  // 월별 시급: 그 달에 직접 입력한 시급 → 없으면 가장 가까운 이전 달 시급 → 없으면 기본 시급(wage)
+  const wageOf = (p, ym) => {
+    const w = p.wages || {};
+    if (w[ym] > 0) return w[ym];
+    const prev = Object.keys(w).filter(k => k < ym && w[k] > 0).sort();
+    return prev.length ? w[prev[prev.length - 1]] : (p.wage || 0);
+  };
+  const newPerson = () => ({ name: '', wage: 10700, wages: {}, rows: [], carry: [], hold: [] }); // 2027년 최저시급
   const r2 = n => Math.round(n * 100) / 100;
   const fmt = n => String(r2(n));
   const won = n => Math.round(n).toLocaleString('ko-KR');
@@ -8354,7 +8355,7 @@ function downloadSource() {
         const p = s.people[k];
         if (!p || !Array.isArray(p.rows)) continue;
         const rows = p.rows.map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0 })).filter(r => r.d);
-        state.people[k] = { name: String(p.name || ''), wage: Number(p.wage) || 0, rows, carry: strArr(p.carry), hold: strArr(p.hold) };
+        state.people[k] = { name: String(p.name || ''), wage: Number(p.wage) || 0, wages: cleanWages(p.wages), rows, carry: strArr(p.carry), hold: strArr(p.hold) };
       }
       state.cur = Math.min(Math.max(parseInt(s.cur, 10) || 0, 0), PEOPLE - 1);
       state.collapsed = !!s.collapsed;
@@ -8368,7 +8369,7 @@ function downloadSource() {
   // 저장된 직원 한 명 분량(이름·시급·근무행)을 안전한 형태로 정리
   const cleanPerson = p => {
     const rows = (p.rows || []).map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0 })).filter(r => r.d);
-    return { name: String(p.name || ''), wage: Number(p.wage) || 0, rows, carry: strArr(p.carry), hold: strArr(p.hold) };
+    return { name: String(p.name || ''), wage: Number(p.wage) || 0, wages: cleanWages(p.wages), rows, carry: strArr(p.carry), hold: strArr(p.hold) };
   };
 
   function defaultYm() {
@@ -8456,7 +8457,7 @@ function downloadSource() {
   let lastText = '';
   function renderResult() {
     const p = state.people[state.cur], ym = curYm(); // 선택한 달 급여분만 계산
-    lastText = calc({ name: p.name, wage: p.wage, hold: p.hold, rows: monthRows(p, ym), carry: (p.carry || []).filter(d => String(d).slice(0, 7) === ym) }) || '';
+    lastText = calc({ name: p.name, wage: wageOf(p, ym), hold: p.hold, rows: monthRows(p, ym), carry: (p.carry || []).filter(d => String(d).slice(0, 7) === ym) }) || '';
     $('pay-msg').textContent = lastText;
     document.querySelectorAll('.pay-copy').forEach(b => { b.disabled = !lastText; b.style.opacity = lastText ? '' : '0.4'; });
   }
@@ -8527,10 +8528,17 @@ function downloadSource() {
     $('pay-months').innerHTML = h;
     $('pay-reset').textContent = (+ym.slice(5)) + '월 스케줄 초기화';
   }
+  // 선택한 달에 스케줄이 없으면 일괄 추가를 펼치고, 스케줄이 있으면 일괄 추가는 접고 스케줄을 펼침
+  function autoFold() {
+    const has = monthRows(state.people[state.cur], curYm()).length > 0;
+    state.bulkCollapsed = has; state.collapsed = false;
+    applyBulkCollapse();
+  }
   function renderAll() {
     const p = state.people[state.cur];
+    autoFold();
     $('pay-name').value = p.name;
-    $('pay-wage').value = p.wage || '';
+    $('pay-wage').value = wageOf(p, curYm()) || '';
     renderChips(); renderMonths(); renderRows(); renderResult(); setBulkMonth();
   }
 
@@ -8684,7 +8692,12 @@ function downloadSource() {
     state.cur = +b.dataset.k; saveLocal(); renderAll(); revealActiveChip();
   });
   $('pay-name').addEventListener('input', e => { state.people[state.cur].name = e.target.value; renderChips(); save(); });
-  $('pay-wage').addEventListener('input', e => { state.people[state.cur].wage = Number(e.target.value) || 0; renderResult(); save(); });
+  $('pay-wage').addEventListener('input', e => { // 선택한 달의 시급으로 저장 (비우면 이전 달 시급을 따라감)
+    const p = state.people[state.cur], v = Number(e.target.value) || 0, ym = curYm();
+    p.wages = p.wages || {};
+    if (v > 0) p.wages[ym] = v; else delete p.wages[ym];
+    renderResult(); save();
+  });
 
   function onRowEdit(e) {
     const el = e.target.closest('.pay-row'); if (!el) return;
@@ -8702,7 +8715,7 @@ function downloadSource() {
     const del = e.target.closest('.pay-del'); if (!del) return;
     const p = state.people[state.cur];
     p.rows.splice(+del.closest('.pay-row').dataset.i, 1);
-    renderRows(); renderResult(); save();
+    autoFold(); renderMonths(); renderRows(); renderResult(); save();
   });
 
   $('pay-reset').addEventListener('click', () => {
@@ -8712,6 +8725,13 @@ function downloadSource() {
     p.carry = (p.carry || []).filter(d => String(d).slice(0, 7) !== ym);
     p.hold = (p.hold || []).filter(k => String(k).slice(0, 7) !== ym);
     save(); renderAll();
+  });
+
+  // 직원 초기화: 이름·시급(월별 포함)·모든 달 스케줄을 지우고 처음 상태("직원N")로 되돌림
+  $('pay-reset-all').addEventListener('click', () => {
+    const p = state.people[state.cur], nm = p.name.trim() || '직원' + (state.cur + 1);
+    if (!confirm('"' + nm + '" 직원의 이름·시급·모든 달 스케줄을 전부 지우고\n처음 상태(직원' + (state.cur + 1) + ')로 되돌릴까요?\n\n(되돌릴 수 없어요. "변경사항 적용"을 누르기 전이라면 "취소"로 복구할 수 있어요)')) return;
+    state.people[state.cur] = newPerson(); save(); renderAll();
   });
 
   document.querySelectorAll('.pay-copy').forEach(btn => btn.addEventListener('click', async () => {
@@ -8736,7 +8756,7 @@ function downloadSource() {
   let staffLoaded = false;
   let knownStamp = 0; // 이 기기가 마지막으로 확인한 클라우드 수정시각(ms). 적용 직전에 비교해서 다른 기기 수정분을 덮어쓰지 않도록 함
   const stampOf = snap => (snap && snap.exists && snap.data().updatedAt && snap.data().updatedAt.toMillis) ? snap.data().updatedAt.toMillis() : 0;
-  const snapPeople = () => JSON.stringify(state.people.map(p => cleanPerson({ name: p.name.trim(), wage: p.wage, rows: p.rows, carry: p.carry, hold: p.hold })));
+  const snapPeople = () => JSON.stringify(state.people.map(p => cleanPerson({ name: p.name.trim(), wage: p.wage, wages: p.wages, rows: p.rows, carry: p.carry, hold: p.hold })));
   let lastSynced = snapPeople(); // 마지막으로 저장(동기화)된 상태 - "취소" 시 이 상태로 되돌림
   // 클라우드 내용을 이 기기 화면에 적용
   function applyCloud(d) {
