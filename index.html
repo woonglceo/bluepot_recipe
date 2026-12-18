@@ -1149,27 +1149,29 @@
   #view-payroll .pay-cal-d .h { font-size: 10px; font-weight: 600; line-height: 1; color: #888; height: 10px; }
   #view-payroll .pay-cal-d.sat .n { color: #2f6fd0; } #view-payroll .pay-cal-d.sun .n { color: #d33; }
   #view-payroll .pay-cal-d.out { background: transparent; border-color: transparent; opacity: .45; }
-  #view-payroll .pay-cal-d.has { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
-  #view-payroll .pay-cal-d.has .n, #view-payroll .pay-cal-d.has .h { color: #fff; }
-  #view-payroll .pay-cal-d.has.foreign { background: #fff; border: 1.5px dashed #1a1a1a; color: #222; opacity: .6; }
-  #view-payroll .pay-cal-d.has.foreign .n { color: #222; } #view-payroll .pay-cal-d.has.foreign .h { color: #666; }
-  #view-payroll .pay-cal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #e07030; }
-  #view-payroll .pay-cal-d.sel { box-shadow: 0 0 0 2.5px #e07030; }
+  #view-payroll .pay-cal-d.has { background: #ffe3c4; border-color: #f6c58f; color: #7a430c; }
+  #view-payroll .pay-cal-d.has .n, #view-payroll .pay-cal-d.sat.has .n, #view-payroll .pay-cal-d.sun.has .n { color: #7a430c; }
+  #view-payroll .pay-cal-d.has .h { color: #a8671f; }
+  #view-payroll .pay-cal-d.has.foreign { background: #fff; border: 1.5px dashed #e8b980; opacity: .75; }
+  #view-payroll .pay-cal-d.has.foreign .n { color: #8a5a22; } #view-payroll .pay-cal-d.has.foreign .h { color: #b08150; }
+  #view-payroll .pay-cal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #2f6fd0; }
+  #view-payroll .pay-cal-d.sel { box-shadow: 0 0 0 2px #1a1a1a; }
   #view-payroll .pay-cal-hint { margin-top: 8px; font-size: 11px; color: #999; line-height: 1.5; }
   #view-payroll .pay-cd { margin-top: 10px; background: #fff; border: 1px solid #e3ded5; border-radius: 12px; padding: 12px; }
   #view-payroll .pay-cd-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   #view-payroll .pay-cd-date { font-size: 15px; font-weight: 800; color: #1a1a1a; }
   #view-payroll .pay-cd-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #f0ede8; color: #777; }
-  #view-payroll .pay-cd-badge.on { background: #1a1a1a; color: #fff; }
+  #view-payroll .pay-cd-badge.on { background: #ffe3c4; color: #7a430c; }
   #view-payroll .pay-cd-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
-  #view-payroll .pay-cd-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: end; }
-  #view-payroll .pay-cd .dm-field { min-width: 0; }
-  #view-payroll .pay-cd .dm-input { height: 42px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
-  #view-payroll .pay-cd input[type=time] { font-size: 13.5px; padding-left: 10px; padding-right: 6px; }
-  #view-payroll .pay-cd-tilde { color: #aaa; font-size: 13px; height: 42px; display: flex; align-items: center; }
-  #view-payroll .pay-cd-r2 { grid-column: 1 / 4; display: flex; align-items: center; gap: 12px; }
+  #view-payroll .pay-cd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #view-payroll .pay-cd .dm-field { min-width: 0; display: flex; flex-direction: row; align-items: center; gap: 10px; }
+  #view-payroll .pay-cd .dm-field-label { flex: 0 0 34px; margin: 0; }
+  #view-payroll .pay-cd .dm-field .dm-input { flex: 1 1 auto; width: 100%; min-width: 0; height: 42px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+  #view-payroll .pay-cd input[type=time] { font-size: 15px; padding-left: 12px; padding-right: 10px; }
+  #view-payroll .pay-cd-tilde { display: none; }
+  #view-payroll .pay-cd-r2 { display: flex; align-items: center; gap: 12px; }
   #view-payroll .pay-cd-r2 .dm-field { flex: 1 1 auto; }
-  #view-payroll .pay-cd-hrs { font-size: 18px; font-weight: 700; color: #666; white-space: nowrap; padding-top: 18px; padding-left: 4px; min-width: 56px; }
+  #view-payroll .pay-cd-hrs { font-size: 18px; font-weight: 700; color: #666; white-space: nowrap; min-width: 52px; text-align: right; }
   #view-payroll .pay-cd-act { display: flex; gap: 8px; margin-top: 12px; }
   #view-payroll .pay-cd-act button { flex: 1 1 0; height: 40px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
   #view-payroll .pay-cd-save { border: none; background: #1a1a1a; color: #fff; }
@@ -8738,13 +8740,13 @@ function downloadSource() {
 
   /* ===== 달력: 선택한 달의 근무일을 표시하고, 날짜를 누르면 상세 보기·수정·추가·삭제 ===== */
   let calSel = null; // 달력에서 선택한 날짜 (yyyy-mm-dd)
-  const DOW_MON = ['월', '화', '수', '목', '금', '토', '일'];
+  const DOW_SUN = ['일', '월', '화', '수', '목', '금', '토']; // 달력은 일요일 시작
   function renderCal() {
     const box = $('pay-cal-body'); if (!box) return;
     const p = state.people[state.cur], ym = curYm(), y = +ym.slice(0, 4), m = +ym.slice(5);
     const first = new Date(y, m - 1, 1), last = new Date(y, m, 0);
-    const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
-    const end = new Date(last); end.setDate(last.getDate() + (6 - ((last.getDay() + 6) % 7)));
+    const start = new Date(first); start.setDate(1 - first.getDay());
+    const end = new Date(last); end.setDate(last.getDate() + (6 - last.getDay()));
     const byD = {}; p.rows.forEach(r => { if (r.d) byD[r.d] = r; });
     const todayKey = ymd(new Date());
     const cnt = monthRows(p, ym).length;
@@ -8753,7 +8755,7 @@ function downloadSource() {
     $('pay-cal').classList.toggle('collapsed', !!state.calCollapsed);
     if (state.calCollapsed) { box.innerHTML = ''; return; }
     let inGrid = false, h = '<div class="pay-cal-grid">';
-    DOW_MON.forEach((d, k) => { h += '<div class="pay-cal-dow' + (k === 5 ? ' sat' : k === 6 ? ' sun' : '') + '">' + d + '</div>'; });
+    DOW_SUN.forEach((d, k) => { h += '<div class="pay-cal-dow' + (k === 6 ? ' sat' : k === 0 ? ' sun' : '') + '">' + d + '</div>'; });
     for (const dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
       const key = ymd(dt), r = byD[key], dow = dt.getDay();
       if (key === calSel) inGrid = true;
@@ -8782,9 +8784,9 @@ function downloadSource() {
         BREAKS.map(b => '<option value="' + b[0] + '"' + (b[0] === (Number(t.b) || 0) ? ' selected' : '') + '>' + b[1] + '</option>').join('') + '</select></div>' +
         '<span class="pay-cd-hrs" id="pay-cd-hrs"></span></div></div>' +
         '<div class="pay-cd-act">' + (r ? '<button type="button" class="pay-cd-del" data-act="del">삭제</button>' : '') +
-        '<button type="button" class="pay-cd-save" data-act="save">' + (r ? '수정 저장' : '이 날 추가') + '</button></div></div>';
+        '<button type="button" class="pay-cd-save" data-act="save">' + (r ? '수정 저장' : '이 일정 추가') + '</button></div></div>';
     } else {
-      h += '<div class="pay-cal-hint">검은 칸 = 근무일 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
+      h += '<div class="pay-cal-hint">색칠된 칸 = 근무일 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
     }
     box.innerHTML = h;
     calHours();
