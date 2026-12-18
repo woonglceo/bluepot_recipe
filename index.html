@@ -888,8 +888,6 @@
     background: #fff; border: 1px solid #e8e5e0; border-radius: 14px;
     padding: 14px 16px; display: flex; align-items: center; gap: 12px;
   }
-  /* 관리자모드: D-Day·기한 지난 항목은 옅은 빨강 배경 */
-  .dm-card.dm-card-over { background: #FFF1F2; border-color: #FECDD3; }
   .dm-card.dm-card-editing { border-color: #1a1a1a; box-shadow: 0 0 0 1px #1a1a1a inset; }
   .dm-card-main { flex: 1; min-width: 0; }
   .dm-card-name { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -943,9 +941,13 @@
   .dm-pp-actions { display: flex; gap: 8px; margin-top: 14px; }
   .dm-pp-ok { flex: 1; padding: 11px; border: none; border-radius: 10px; background: #1a1a1a; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
   .dm-pp-cancel { padding: 11px 16px; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: #666; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
-  .dm-pp-datewrap { display: flex; align-items: center; gap: 10px; }
-  .dm-pp-datewrap .dm-input { width: auto; flex: 0 0 auto; }
-  .dm-pp-datewrap .pay-dow { position: static; transform: none; font-size: 16px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  /* 날짜 선택 한 줄: 입력 박스 하나 안에 [날짜][요일] 이 붙어 있고, 달력 아이콘은 오른쪽 끝 */
+  .dm-pp-datewrap { display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 0 10px 0 12px; border: 1px solid #ddd; border-radius: 10px; background: #fff; cursor: pointer; transition: border 0.15s; }
+  .dm-pp-datewrap:focus-within { border-color: #aaa; }
+  .dm-pp-datewrap .dm-input { width: auto; flex: 0 0 auto; padding: 10px 0; border: 0; border-radius: 0; background: transparent; -webkit-appearance: none; appearance: none; text-align: left; }
+  .dm-pp-datewrap input::-webkit-calendar-picker-indicator { display: none; }
+  .dm-pp-datewrap .pay-dow { position: static; transform: none; font-size: 15px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .dm-pp-datewrap .dm-pp-cal { margin-left: auto; padding: 4px 2px; border: 0; background: none; font-size: 17px; line-height: 1; cursor: pointer; }
   .dm-today { display: block; flex: 1 1 100%; width: 100%; box-sizing: border-box; text-align: center; font-size: 16px; font-weight: 800; color: #333; background: #f3f1ec; border: 1px solid #e8e5e0; border-radius: 12px; padding: 11px 12px; }
   .dm-today .pay-dow { font-size: 16px; font-weight: 800; }
   html.dark-mode .dm-pp-overlay { background: rgba(255,255,255,.45); }
@@ -6676,8 +6678,7 @@ window.moveSelectedDown = moveSelectedDown;
         ddClass = 'ok'; ddText = `D-${item.diffDays}`;
       }
       const startD = item.startD;
-      const adminOn = typeof isAdminMode !== 'undefined' && isAdminMode;
-      const activeCls = (item.id === editingId ? ' dm-card-editing' : '') + (adminOn && ddClass === 'over' ? ' dm-card-over' : '');
+      const activeCls = item.id === editingId ? ' dm-card-editing' : '';
       const ddLabel = item.isFutureStart ? '<div class="dm-dday-label">교체예정</div>' : '';
       const ppCount = item.postponeCount || 0;
       const ppTag = ppCount >= 2
@@ -7063,9 +7064,10 @@ window.moveSelectedDown = moveSelectedDown;
         <button type="button" class="dm-pp-chip" onclick="setPostponeDate('${toYmd(saturday)}')">토요일로</button>
         <button type="button" class="dm-pp-chip" onclick="setPostponeDate('${toYmd(sunday)}')">일요일로</button>
       </div>
-      <div class="dm-pp-datewrap">
+      <div class="dm-pp-datewrap" onclick="openPostponePicker(event)">
         <input type="date" id="dm-pp-date" class="dm-input" value="${toYmd(sunday)}" min="${toYmd(today)}" oninput="updatePostponeWarn()" onchange="updatePostponeWarn()">
         <span class="pay-dow" id="dm-pp-dow"></span>
+        <button type="button" class="dm-pp-cal" aria-label="달력 열기">📅</button>
       </div>
       <div class="dm-pp-warn" id="dm-pp-warn"></div>
       <div class="dm-pp-actions">
@@ -7075,6 +7077,13 @@ window.moveSelectedDown = moveSelectedDown;
     </div>`;
     ov.classList.add('open');
     updatePostponeWarn();
+  }
+
+  // 날짜 박스의 빈 곳·요일·달력 아이콘을 눌러도 달력이 열리게 함 (날짜 입력칸 자체는 기본 동작 그대로)
+  function openPostponePicker(ev) {
+    const el = document.getElementById('dm-pp-date');
+    if (!el || (ev && ev.target === el)) return;
+    try { if (el.showPicker) el.showPicker(); else el.focus(); } catch (e) { el.focus(); }
   }
 
   function setPostponeDate(ymd) {
