@@ -1101,10 +1101,11 @@
   .pay-bulk .dm-input { height: 42px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
   .pay-rows:empty { display: none; }
   /* 상세 스케줄 줄 구분: 한 가지 색 + 배경색 번갈아 */
-  .pay-rows > .pay-row { padding: 7px 6px; border-radius: 12px; }
+  .pay-rows > .pay-row { padding: 7px calc(1.25rem + 6px); margin: 0 -1.25rem; border-radius: 0; }
   .pay-rows > .pay-row:nth-child(odd) { background: #f2f2f2; }
   .pay-rows > .pay-row:nth-child(even) { background: transparent; }
-  .pay-rows { display: flex; flex-direction: column; gap: 10px; }
+  html.dark-mode .pay-rows > .pay-row:nth-child(odd) { background: #d6d6d6; } /* 다크모드는 화면 전체가 반전돼서, 숫자가 작을수록 더 밝게 보임 */
+  .pay-rows { display: flex; flex-direction: column; gap: 0; }
   .pay-row {
     display: grid; gap: 6px; align-items: center;
     grid-template-columns: 1.5fr 1fr auto 1fr 1.3fr 56px 26px;
@@ -1133,7 +1134,7 @@
     .pay-l1 select.dm-input { padding-left: 10px; padding-right: 2px; }
     /* 양옆 공백 줄이기 */
     #view-payroll .dm-form { padding-left: 0.7rem; padding-right: 0.7rem; }
-    .pay-rows > .pay-row { padding: 7px 4px; }
+    .pay-rows > .pay-row { padding: 7px calc(0.7rem + 4px); margin: 0 -0.7rem; }
     .pay-l1, .pay-l2 { width: 100%; box-sizing: border-box; margin: 0; padding: 0; justify-content: stretch; }
     .pay-l2 { font-size: 13.5px; grid-template-columns: 7.2em auto 7.2em minmax(0, 1fr); column-gap: 4px; } /* 출근/퇴근 칸: 시간 글자에 딱 맞는 너비 */
     .pay-l2 input[type=time] { padding-left: 6px; padding-right: 2px; font-size: 12.5px; }
