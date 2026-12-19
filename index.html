@@ -1084,6 +1084,10 @@
   .pay-bulk textarea.dm-input { height: auto; min-height: 84px; padding: 10px 12px; line-height: 1.55; resize: vertical; }
   .pay-bulk .dm-input { height: 42px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
   .pay-rows:empty { display: none; }
+  /* 상세 스케줄 줄 구분: 한 가지 색 + 배경색 번갈아 */
+  .pay-rows > .pay-row { padding: 7px 6px; border-radius: 12px; }
+  .pay-rows > .pay-row:nth-child(odd) { background: #fde8d2; }
+  .pay-rows > .pay-row:nth-child(even) { background: transparent; }
   .pay-rows { display: flex; flex-direction: column; gap: 10px; }
   .pay-row {
     display: grid; gap: 6px; align-items: center;
@@ -1133,7 +1137,7 @@
   #view-payroll .pay-months button { flex: 0 0 auto; width: 54px; box-sizing: border-box; height: 38px; min-height: 0; max-height: 38px; padding: 0; margin: 0; line-height: 36px; border: 1px solid #d9d4cc; border-radius: 12px; background: #fff; color: #222; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; aspect-ratio: auto; scroll-snap-align: center; }
   #view-payroll .pay-months button.empty { opacity: .45; font-weight: 500; }
   #view-payroll .pay-months button.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; opacity: 1; }
-  #view-payroll .pay-tools { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+  #view-payroll .pay-year .pay-reset-all { width: auto; padding: 0 12px; margin-left: auto; }
   #view-payroll .pay-reset-all { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border: 1px solid #ecc9c4; border-radius: 14px; background: #fff7f6; color: #c0392b; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s; }
   #view-payroll .pay-reset-all:hover { background: #fdeceb; }
   /* 급여문자: 달력 (근무한 날 표시, 날짜를 누르면 상세 보기/수정/추가) */
@@ -3302,9 +3306,8 @@
         </div>
       </div>
     </div>
-    <div class="pay-year"><button type="button" id="pay-year-prev" aria-label="이전 해">◀</button><span id="pay-year-label"></span><button type="button" id="pay-year-next" aria-label="다음 해">▶</button></div>
+    <div class="pay-year"><button type="button" id="pay-year-prev" aria-label="이전 해">◀</button><span id="pay-year-label"></span><button type="button" id="pay-year-next" aria-label="다음 해">▶</button><button type="button" class="pay-reset-all" id="pay-reset-all">↺ 직원 초기화</button></div>
     <div class="pay-months" id="pay-months"></div>
-    <div class="pay-tools"><button type="button" class="pay-reset-all" id="pay-reset-all">↺ 직원 초기화</button></div>
 
     <div class="dm-form">
       <div class="dm-form-row dm-form-row-inline">
