@@ -1121,7 +1121,6 @@
     .pay-l1 { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 24px; }
     .pay-l1 select.dm-input { padding-left: 10px; padding-right: 2px; }
     /* 양옆 공백 줄이기 */
-    #view-payroll { margin-left: -0.5rem; margin-right: -0.5rem; }
     #view-payroll .dm-form { padding-left: 0.7rem; padding-right: 0.7rem; }
     .pay-rows > .pay-row { padding: 7px 4px; }
     .pay-l1, .pay-l2 { width: 100%; box-sizing: border-box; margin: 0; padding: 0; justify-content: stretch; }
@@ -1140,7 +1139,9 @@
   /* 급여문자: 월 탭 (한 줄, 스케줄 없는 달은 흐리게) */
   .pay-person { padding: .75rem 1.25rem; margin-bottom: 12px; }
   .pay-year { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; font-weight: 800; color: #555; }
-  .pay-year button { width: 24px; height: 24px; padding: 0; border: 1px solid #d9d4cc; background: #fff; border-radius: 7px; font-size: 12px; color: #333; cursor: pointer; }
+  .pay-year { min-height: 30px; }
+  .pay-year > span { line-height: 1; display: inline-flex; align-items: center; height: 30px; }
+  .pay-year button { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; line-height: 1; border: 1px solid #d9d4cc; background: #fff; border-radius: 7px; font-size: 12px; color: #333; cursor: pointer; }
   #view-payroll { max-width: 100%; overflow-x: clip; }
   #view-payroll .pay-months { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 0 8px; padding: 2px 0 6px; align-items: center; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
   #view-payroll .pay-months::-webkit-scrollbar { display: none; }
@@ -1149,7 +1150,7 @@
   #view-payroll .pay-months button.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; opacity: 1; }
   #view-payroll #pay-reset { flex: 1 1 100%; width: 100%; }
   #view-payroll .pay-year .pay-reset-all { width: auto; padding: 0 12px; margin-left: auto; }
-  #view-payroll .pay-reset-all { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px; border: 1px solid #ecc9c4; border-radius: 14px; background: #fff7f6; color: #c0392b; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s; }
+  #view-payroll .pay-reset-all { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 30px; line-height: 1; padding: 0 12px; border: 1px solid #ecc9c4; border-radius: 14px; background: #fff7f6; color: #c0392b; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s; }
   #view-payroll .pay-reset-all:hover { background: #fdeceb; }
   /* 급여문자: 달력 (근무한 날 표시, 날짜를 누르면 상세 보기/수정/추가) */
   #view-payroll .pay-cal { background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
@@ -8581,7 +8582,7 @@ function downloadSource() {
     $('pay-rows-title').textContent = '📋 ' + (+ym.slice(5)) + '월 상세 스케줄 (' + idxs.length + '일)';
     $('pay-rows').style.display = state.collapsed ? 'none' : '';
     $('pay-rows-icon').textContent = state.collapsed ? '▼ 펼치기' : '▲ 접기';
-    renderCal();
+    if (!calSkip) renderCal();
   }
 
   // 선택된 월 버튼이 가로 스크롤 줄의 가운데 오도록 맞춤 (탭이 숨겨져 있으면 폭이 0이라 나중에 다시 호출)
@@ -8754,6 +8755,7 @@ function downloadSource() {
 
   /* ===== 달력: 선택한 달의 근무일을 표시하고, 날짜를 누르면 상세 보기·수정·추가·삭제 ===== */
   let calSel = null; // 달력에서 선택한 날짜 (yyyy-mm-dd)
+  let calSkip = false; // true면 renderRows가 달력을 다시 그리지 않음 (입력 중 포커스 유지)
   const DOW_SUN = ['일', '월', '화', '수', '목', '금', '토']; // 달력은 일요일 시작
   function renderCal() {
     const box = $('pay-cal-body'); if (!box) return;
@@ -8797,8 +8799,7 @@ function downloadSource() {
         '<div class="pay-cd-r2"><div class="dm-field"><label class="dm-field-label">휴게</label><select class="dm-input" id="pay-cd-b">' +
         BREAKS.map(b => '<option value="' + b[0] + '"' + (b[0] === (Number(t.b) || 0) ? ' selected' : '') + '>' + b[1] + '</option>').join('') + '</select></div>' +
         '<span class="pay-cd-hrs" id="pay-cd-hrs"></span></div></div>' +
-        '<div class="pay-cd-act">' + (r ? '<button type="button" class="pay-cd-del" data-act="del">삭제</button>' : '') +
-        '<button type="button" class="pay-cd-save" data-act="save">' + (r ? '수정 저장' : '이 일정 추가') + '</button></div></div>';
+        '<div class="pay-cd-act">' + (r ? '<button type="button" class="pay-cd-del" data-act="del">이 날 스케줄 삭제</button>' : '<button type="button" class="pay-cd-save" data-act="save">이 일정 추가</button>') + '</div></div>';
     } else {
       h += '<div class="pay-cal-hint">색칠된 칸 = 근무일 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
     }
@@ -8825,7 +8826,7 @@ function downloadSource() {
     if (act === 'save') {
       const i = $('pay-cd-i').value, o = $('pay-cd-o').value, b = Number($('pay-cd-b').value) || 0;
       if (!i || !o) { alert('출근·퇴근 시간을 입력해 주세요.'); return; }
-      if (ex) { ex.i = i; ex.o = o; ex.b = b; calRefresh(); save(); return; }
+      if (ex) return; // 이미 있는 날은 입력 즉시 반영됨
       const dt = parseDate(d), tok = (dt.getFullYear() === +ym.slice(0, 4) && dt.getMonth() + 1 === +ym.slice(5)) ? String(dt.getDate()) : (dt.getMonth() + 1) + '/' + dt.getDate();
       await addDays(ym, tok, { i, o, b }, false); // 월이 바뀌는 주 확인 팝업 등 일괄추가와 같은 규칙 적용
       if (!p.rows.some(r => r.d === d)) calSel = null; // 다음달 급여로 넘겨져서 이 달 스케줄에서 빠진 경우
@@ -8838,8 +8839,21 @@ function downloadSource() {
     const c = e.target.closest('.pay-cal-d'); if (!c) return;
     calSel = (calSel === c.dataset.d) ? null : c.dataset.d; renderCal();
   });
-  $('pay-cal-body').addEventListener('input', calHours);
-  $('pay-cal-body').addEventListener('change', calHours);
+  // 이미 있는 근무일은 시간을 바꾸는 즉시 반영 (별도 저장 버튼 없음)
+  function calLive() {
+    calHours();
+    const p = state.people[state.cur], ex = calSel && p.rows.find(r => r.d === calSel);
+    if (!ex) return;
+    const i = $('pay-cd-i').value, o = $('pay-cd-o').value, b = Number($('pay-cd-b').value) || 0;
+    if (!i || !o) return;
+    ex.i = i; ex.o = o; ex.b = b;
+    const cell = $('pay-cal-body').querySelector('.pay-cal-d[data-d="' + calSel + '"] .h');
+    if (cell) { const hh = hoursOf(ex); cell.textContent = hh > 0 ? fmt(hh) + 'h' : ''; }
+    calSkip = true; try { calRefresh(); } finally { calSkip = false; }
+    save();
+  }
+  $('pay-cal-body').addEventListener('input', calLive);
+  $('pay-cal-body').addEventListener('change', calLive);
 
   function nextWorkday(s) {
     if (!s) return '';
