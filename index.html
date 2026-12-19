@@ -1180,7 +1180,11 @@
   #view-payroll .pay-cal-d.has { background: #ffe3c4; border-color: #f6c58f; color: #7a430c; }
   #view-payroll .pay-cal-d.has .n, #view-payroll .pay-cal-d.sat.has .n, #view-payroll .pay-cal-d.sun.has .n { color: #7a430c; }
   #view-payroll .pay-cal-d.has .h { color: #a8671f; }
+  #view-payroll .pay-cal-d.has.mod { background: #dbe7ff; border-color: #a9c1f2; color: #24457f; }
+  #view-payroll .pay-cal-d.has.mod .n, #view-payroll .pay-cal-d.sat.has.mod .n, #view-payroll .pay-cal-d.sun.has.mod .n { color: #24457f; }
+  #view-payroll .pay-cal-d.has.mod .h { color: #4f6fae; }
   #view-payroll .pay-cal-d.has.foreign { background: #fff; border: 1.5px dashed #e8b980; opacity: .75; }
+  #view-payroll .pay-cal-d.has.foreign.mod { background: #fff; border: 1.5px dashed #a9c1f2; }
   #view-payroll .pay-cal-d.has.foreign .n { color: #8a5a22; } #view-payroll .pay-cal-d.has.foreign .h { color: #b08150; }
   #view-payroll .pay-cal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #2f6fd0; }
   #view-payroll .pay-cal-d.sel { box-shadow: 0 0 0 2px #1a1a1a; }
@@ -1189,6 +1193,7 @@
   #view-payroll .pay-cd-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   #view-payroll .pay-cd-date { font-size: 15px; font-weight: 800; color: #1a1a1a; }
   #view-payroll .pay-cd-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #f0ede8; color: #777; }
+  #view-payroll .pay-cd-badge.on.mod { background: #dbe7ff; color: #24457f; }
   #view-payroll .pay-cd-badge.on { background: #ffe3c4; color: #7a430c; }
   #view-payroll .pay-cd-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
   #view-payroll .pay-cd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -8434,7 +8439,7 @@ function downloadSource() {
       for (let k = 0; k < PEOPLE; k++) {
         const p = s.people[k];
         if (!p || !Array.isArray(p.rows)) continue;
-        const rows = p.rows.map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0 })).filter(r => r.d);
+        const rows = p.rows.map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0, ...(r.mod ? { mod: 1 } : {}) })).filter(r => r.d);
         state.people[k] = { name: String(p.name || ''), wage: Number(p.wage) || 0, wages: cleanWages(p.wages), rows, carry: strArr(p.carry), hold: strArr(p.hold) };
       }
       state.cur = Math.min(Math.max(parseInt(s.cur, 10) || 0, 0), PEOPLE - 1);
@@ -8449,7 +8454,7 @@ function downloadSource() {
   const save = () => { saveLocal(); updatePendingSyncUI('payroll', true); }; // 클라우드 저장은 "변경사항 적용" 버튼을 눌러야 반영
   // 저장된 직원 한 명 분량(이름·시급·근무행)을 안전한 형태로 정리
   const cleanPerson = p => {
-    const rows = (p.rows || []).map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0 })).filter(r => r.d);
+    const rows = (p.rows || []).map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0, ...(r.mod ? { mod: 1 } : {}) })).filter(r => r.d);
     return { name: String(p.name || ''), wage: Number(p.wage) || 0, wages: cleanWages(p.wages), rows, carry: strArr(p.carry), hold: strArr(p.hold) };
   };
 
@@ -8858,7 +8863,7 @@ function downloadSource() {
       const cls = ['pay-cal-d'];
       if (dt.getMonth() !== m - 1) cls.push('out');
       if (dow === 0) cls.push('sun'); else if (dow === 6) cls.push('sat');
-      if (r) { cls.push('has'); if (payYm(p, key) !== ym) cls.push('foreign'); }
+      if (r) { cls.push('has'); if (r.mod) cls.push('mod'); if (payYm(p, key) !== ym) cls.push('foreign'); }
       if (key === todayKey) cls.push('today');
       if (key === calSel) cls.push('sel');
       const hh = r ? hoursOf(r) : 0;
@@ -8870,7 +8875,7 @@ function downloadSource() {
       const r = byD[calSel], dt = parseDate(calSel), t = r || state.bulk;
       h += '<div class="pay-cd">' +
         '<div class="pay-cd-head"><span class="pay-cd-date">' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + DOW[dt.getDay()] + ')</span>' +
-        '<span class="pay-cd-badge' + (r ? ' on' : '') + '">' + (r ? '근무일' : '스케줄 없음') + '</span>' +
+        '<span class="pay-cd-badge' + (r ? ' on' : '') + (r && r.mod ? ' mod' : '') + '">' + (r ? (r.mod ? '수정됨' : '근무일') : '스케줄 없음') + '</span>' +
         '<button type="button" class="pay-cd-x" data-act="close" aria-label="닫기">✕</button></div>' +
         '<div class="pay-cd-grid">' +
         '<div class="dm-field"><label class="dm-field-label">출근</label><input type="time" class="dm-input" id="pay-cd-i" value="' + esc(t.i || '') + '"></div>' +
@@ -8881,7 +8886,7 @@ function downloadSource() {
         '<span class="pay-cd-hrs" id="pay-cd-hrs"></span></div></div>' +
         '<div class="pay-cd-act">' + (r ? '<button type="button" class="pay-cd-del" data-act="del">이 날 스케줄 삭제</button>' : '<button type="button" class="pay-cd-save" data-act="save">이 일정 추가</button>') + '</div></div>';
     } else {
-      h += '<div class="pay-cal-hint">색칠된 칸 = 근무일 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
+      h += '<div class="pay-cal-hint">살구색 = 근무일 · 파란색 = 수정된 날 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
     }
     box.innerHTML = h;
     calHours();
@@ -8926,9 +8931,11 @@ function downloadSource() {
     if (!ex) return;
     const i = $('pay-cd-i').value, o = $('pay-cd-o').value, b = Number($('pay-cd-b').value) || 0;
     if (!i || !o) return;
+    if (ex.i !== i || ex.o !== o || ex.b !== b) ex.mod = 1; // 수정된 날은 달력에서 다른 색으로 표시
     ex.i = i; ex.o = o; ex.b = b;
     const cell = $('pay-cal-body').querySelector('.pay-cal-d[data-d="' + calSel + '"] .h');
-    if (cell) { const hh = hoursOf(ex); cell.textContent = hh > 0 ? fmt(hh) + 'h' : ''; }
+    if (cell) { const hh = hoursOf(ex); cell.textContent = hh > 0 ? fmt(hh) + 'h' : ''; cell.parentElement.classList.toggle('mod', !!ex.mod); }
+    const bd = $('pay-cal-body').querySelector('.pay-cd-badge'); if (bd && ex.mod) { bd.textContent = '수정됨'; bd.classList.add('mod'); }
     calSkip = true; try { calRefresh(); } finally { calSkip = false; }
     save();
   }
@@ -8964,11 +8971,13 @@ function downloadSource() {
   function onRowEdit(e) {
     const el = e.target.closest('.pay-row'); if (!el) return;
     const r = state.people[state.cur].rows[+el.dataset.i]; if (!r) return;
+    const before = r.d + '|' + r.i + '|' + r.o + '|' + r.b;
     if (e.target.classList.contains('pay-date')) r.d = e.target.value;
     else if (e.target.classList.contains('pay-in')) r.i = e.target.value;
     else if (e.target.classList.contains('pay-out')) r.o = e.target.value;
     else if (e.target.classList.contains('pay-brk')) r.b = Number(e.target.value) || 0;
     else return;
+    if (before !== r.d + '|' + r.i + '|' + r.o + '|' + r.b) r.mod = 1; // 수정된 날은 달력에서 다른 색으로 표시
     rowLabel(el, r); renderResult(); renderCal(); save();
   }
   $('pay-rows').addEventListener('input', onRowEdit);
