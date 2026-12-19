@@ -538,6 +538,17 @@
   .chips-scroll-next { right: 0; }
   .chips-wrap.scrolled-start .chips-scroll-prev { opacity: 1; pointer-events: auto; }
   .chips-wrap:not(.scrolled-end) .chips-scroll-next { opacity: 1; pointer-events: auto; }
+  /* 좌우 스크롤 화살표가 있는 모든 줄(메인 탭바·레시피 칩·급여문자 직원/월):
+     화살표 쪽으로 스크롤된 칸이 버튼 옆에 가는 선처럼 삐져나오지 않게, 화살표 구간은 칸을 완전히 가리고 그 옆은 서서히 흐리게 */
+  .chips-wrap, .tab-bar-wrap { --ml: 0px; --gl: 0px; --mr: 0px; --gr: 0px; }
+  .chips-wrap.scrolled-start { --ml: 30px; --gl: 12px; }
+  .chips-wrap:not(.scrolled-end) { --mr: 30px; --gr: 12px; }
+  .tab-bar-wrap.scrolled-start { --ml: 36px; --gl: 12px; }
+  .tab-bar-wrap:not(.scrolled-end) { --mr: 36px; --gr: 12px; }
+  .chips-wrap > .chips, .chips-wrap > .pay-months, .tab-bar-wrap > .tab-bar {
+    -webkit-mask-image: linear-gradient(to right, transparent var(--ml), #000 calc(var(--ml) + var(--gl)), #000 calc(100% - var(--mr) - var(--gr)), transparent calc(100% - var(--mr)));
+    mask-image: linear-gradient(to right, transparent var(--ml), #000 calc(var(--ml) + var(--gl)), #000 calc(100% - var(--mr) - var(--gr)), transparent calc(100% - var(--mr)));
+  }
   .tab-item {
     flex: 0 0 auto; /* 줄바꿈 없이 최소 필요 너비만 사용 */
     display: flex; align-items: center; justify-content: center; gap: 5px;
@@ -1143,7 +1154,8 @@
   .pay-year > span { line-height: 1; display: inline-flex; align-items: center; height: 30px; }
   .pay-year button { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; line-height: 1; border: 1px solid #d9d4cc; background: #fff; border-radius: 7px; font-size: 12px; color: #333; cursor: pointer; }
   #view-payroll { max-width: 100%; overflow-x: clip; }
-  #view-payroll .pay-months { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 0 8px; padding: 2px 0 6px; align-items: center; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+  #view-payroll .chips-wrap .pay-months { flex: 1; min-width: 0; }
+  #view-payroll .pay-months { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; padding: 2px 0 6px; align-items: center; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
   #view-payroll .pay-months::-webkit-scrollbar { display: none; }
   #view-payroll .pay-months button { flex: 0 0 auto; width: 54px; box-sizing: border-box; height: 38px; min-height: 0; max-height: 38px; padding: 0; margin: 0; line-height: 36px; border: 1px solid #d9d4cc; border-radius: 12px; background: #fff; color: #222; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; aspect-ratio: auto; scroll-snap-align: center; }
   #view-payroll .pay-months button.empty { opacity: .45; font-weight: 500; }
@@ -3319,7 +3331,11 @@
       </div>
     </div>
     <div class="pay-year"><button type="button" id="pay-year-prev" aria-label="이전 해">◀</button><span id="pay-year-label"></span><button type="button" id="pay-year-next" aria-label="다음 해">▶</button><button type="button" class="pay-reset-all" id="pay-reset-all">↺ 직원 초기화</button></div>
-    <div class="pay-months" id="pay-months"></div>
+    <div class="chips-wrap" id="payMonthsWrap" style="margin-bottom:8px;">
+      <button class="chips-scroll-btn chips-scroll-prev" id="payMonthsPrev" type="button" aria-label="월 왼쪽으로 스크롤">‹</button>
+      <div class="pay-months" id="pay-months"></div>
+      <button class="chips-scroll-btn chips-scroll-next" id="payMonthsNext" type="button" aria-label="월 오른쪽으로 스크롤">›</button>
+    </div>
 
     <div class="dm-form">
       <div class="dm-form-row dm-form-row-inline">
@@ -3353,7 +3369,7 @@
         </div>
         <div class="dm-field pay-bulk-d">
           <label class="dm-field-label">날짜 (일만 입력)</label>
-          <textarea id="pay-bd" class="dm-input" rows="3" placeholder="예: 2-4 9-11 14 16-18&#10;전 달 날짜는 11/30 처럼 입력" autocomplete="off"></textarea>
+          <textarea id="pay-bd" class="dm-input" rows="3" placeholder="예: 2~4 9~11 14 16~18&#10;다른 달 날짜는 11/30 처럼 입력" autocomplete="off"></textarea>
         </div>
         <button type="button" class="dm-add-btn pay-bulk-a" id="pay-bulk">추가</button>
       </div>
@@ -8590,9 +8606,21 @@ function downloadSource() {
     const box = $('pay-months'), a = box && box.querySelector('button.active');
     if (!box || !a || !box.clientWidth) return;
     box.scrollLeft = a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2;
+    updateMonthsFade();
   }
+  // 월 버튼 줄 좌우 화살표 (직원 칩·다른 탭바와 같은 방식)
+  const monthsEl = $('pay-months'), monthsWrap = $('payMonthsWrap');
+  function updateMonthsFade() {
+    monthsWrap.classList.toggle('scrolled-start', monthsEl.scrollLeft > 4);
+    monthsWrap.classList.toggle('scrolled-end', monthsEl.scrollLeft + monthsEl.clientWidth >= monthsEl.scrollWidth - 4);
+  }
+  monthsEl.addEventListener('scroll', updateMonthsFade, { passive: true });
+  window.addEventListener('resize', updateMonthsFade);
+  const scrollMonths = dir => monthsEl.scrollBy({ left: dir * Math.max(monthsEl.clientWidth * 0.6, 100), behavior: 'smooth' });
+  $('payMonthsPrev').addEventListener('click', () => scrollMonths(-1));
+  $('payMonthsNext').addEventListener('click', () => scrollMonths(1));
   const _payTab = document.getElementById('tab-payroll');
-  if (_payTab) _payTab.addEventListener('click', () => { setTimeout(centerActiveMonth, 60); setTimeout(centerActiveMonth, 250); });
+  if (_payTab) _payTab.addEventListener('click', () => { const fix = () => { centerActiveMonth(); updateChipsFade(); updateMonthsFade(); }; setTimeout(fix, 60); setTimeout(fix, 250); });
 
   function renderMonths() {
     const p = state.people[state.cur], ym = curYm(), y = +ym.slice(0, 4);
@@ -8601,6 +8629,7 @@ function downloadSource() {
     let h = '';
     for (let m = 1; m <= 12; m++) { const k = y + '-' + pad(m); h += '<button type="button" data-m="' + m + '" class="' + (has.has(k) ? '' : 'empty') + (k === ym ? ' active' : '') + '">' + m + '월</button>'; }
     $('pay-months').innerHTML = h;
+    updateMonthsFade();
     centerActiveMonth();
     $('pay-reset').textContent = (+ym.slice(5)) + '월 스케줄 초기화';
   }
@@ -8623,15 +8652,54 @@ function downloadSource() {
     $('pay-bm').value = curYm();
   }
 
-  // "2-4 9-11 14 11/30" → [{m:null,d:2},...,{m:11,d:30}]  (m/d 는 다른 달의 날짜, 예: 전달 말일이 이번 주에 걸친 경우)
-  function parseDays(txt) {
+  // "2~4 9~11 14 11/30 1-3" → [{m:null,d:2},{m:null,d:3},...,{m:11,d:30}]
+  //  · 일~일 (물결) = 같은 달의 연속된 날짜, 단독 숫자 = 그 달의 하루
+  //  · 월/일 (슬래시) = 다른 달의 날짜 (예: 전달 말일 11/30 → 11월 30일)
+  //  · 1-3 처럼 하이픈은 "1월 3일"인지 "1일~3일"인지 헷갈리므로 추가할 때 물어봄 (choices[토큰] = 'md' | 'range')
+  const normTok = tok => tok.replace(/[～〜∼]/g, '~');
+  function ambiguousTokens(txt) { // 물어봐야 하는 하이픈 입력 (앞 숫자가 1~12일 때만 월-일로도 읽힘)
+    const set = new Set();
+    txt.split(/[\s,]+/).filter(Boolean).forEach(t => { const x = t.match(/^(\d{1,2})-(\d{1,2})$/); if (x && +x[1] >= 1 && +x[1] <= 12) set.add(t); });
+    return [...set];
+  }
+  function parseDays(txt, choices) {
     const out = [];
+    choices = choices || {};
     txt.split(/[\s,]+/).filter(Boolean).forEach(tok => {
-      const x = tok.match(/^(?:(\d{1,2})\/)?(\d{1,2})(?:-(\d{1,2}))?$/); if (!x) return;
-      const m = x[1] ? +x[1] : null, a = +x[2], b = x[3] ? +x[3] : a;
-      for (let d = Math.min(a, b); d <= Math.max(a, b); d++) out.push({ m, d });
+      tok = normTok(tok);
+      let x;
+      if ((x = tok.match(/^(\d{1,2})-(\d{1,2})$/))) tok = (choices[tok] === 'md') ? x[1] + '/' + x[2] : x[1] + '~' + x[2];
+      if ((x = tok.match(/^(\d{1,2})~(\d{1,2})$/))) {
+        const a = +x[1], b = +x[2];
+        for (let d = Math.min(a, b); d <= Math.max(a, b); d++) out.push({ m: null, d });
+      } else if ((x = tok.match(/^(\d{1,2})\/(\d{1,2})$/))) {
+        if (+x[1] >= 1 && +x[1] <= 12) out.push({ m: +x[1], d: +x[2] });
+      } else if ((x = tok.match(/^(\d{1,2})$/))) {
+        out.push({ m: null, d: +x[1] });
+      }
     });
     return out;
+  }
+  // 선택지 팝업: 버튼 두 개 중 하나를 골라야 닫힘 (취소하면 null)
+  function askChoice(msg, labelA, labelB) {
+    return new Promise(res => {
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;';
+      ov.innerHTML = '<div style="background:#fff;border-radius:18px;padding:22px 20px 16px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3);">' +
+        '<div class="pay-ask-msg" style="white-space:pre-line;font-size:15px;line-height:1.65;color:#222;word-break:keep-all;"></div>' +
+        '<div style="display:flex;gap:10px;margin-top:18px;">' +
+        '<button type="button" data-v="a" style="flex:1;padding:13px 0;border-radius:12px;border:0;background:#111;color:#fff;font-size:15px;font-weight:700;"></button>' +
+        '<button type="button" data-v="b" style="flex:1;padding:13px 0;border-radius:12px;border:0;background:#111;color:#fff;font-size:15px;font-weight:700;"></button></div>' +
+        '<button type="button" data-v="x" style="width:100%;margin-top:10px;padding:11px 0;border-radius:12px;border:1px solid #d9d4cc;background:#f4f1ec;color:#333;font-size:14px;font-weight:600;">취소</button></div>';
+      ov.querySelector('.pay-ask-msg').textContent = msg;
+      ov.querySelector('[data-v="a"]').textContent = labelA;
+      ov.querySelector('[data-v="b"]').textContent = labelB;
+      ov.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-v]'); if (!btn) return;
+        document.body.removeChild(ov); res(btn.dataset.v === 'x' ? null : btn.dataset.v);
+      });
+      document.body.appendChild(ov);
+    });
   }
 
   // 확인/취소 버튼으로만 닫히는 팝업 (바깥 화면을 눌러도 닫히지 않음)
@@ -8657,10 +8725,22 @@ function downloadSource() {
   // 날짜를 스케줄에 추가 (일괄추가·달력 공용). fromBulk=false(달력)면 화면 접힘 상태는 건드리지 않고 필요한 부분만 다시 그림
   async function addDays(ymVal, daysTxt, t, fromBulk) {
     if (bulkBusy) return;
-    const ym = ymVal, days = parseDays(daysTxt);
-    const { i, o, b } = t;
-    if (!ym || !days.length || !i || !o) return;
+    const ym = ymVal, { i, o, b } = t;
+    if (!ym || !i || !o) return;
     bulkBusy = true;
+    let days;
+    try {
+      // 1-3 처럼 하이픈으로 쓴 입력은 "1월 3일"인지 "1일~3일"인지 먼저 물어봄
+      const choices = {};
+      for (const tk of ambiguousTokens(daysTxt)) {
+        const [a, c] = tk.split('-');
+        const v = await askChoice('"' + tk + '" 은(는) 어떻게 입력할까요?', a + '월 ' + c + '일', a + '일 ~ ' + c + '일');
+        if (v === null) { bulkBusy = false; return; }
+        choices[tk] = v === 'a' ? 'md' : 'range';
+      }
+      days = parseDays(daysTxt, choices);
+    } catch (e) { bulkBusy = false; throw e; }
+    if (!days.length) { bulkBusy = false; return; }
     try {
     const [y, mo] = ym.split('-').map(Number);
     const p = state.people[state.cur];
