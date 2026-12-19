@@ -1180,11 +1180,11 @@
   #view-payroll .pay-cal-d.has { background: #ffe3c4; border-color: #f6c58f; color: #7a430c; }
   #view-payroll .pay-cal-d.has .n, #view-payroll .pay-cal-d.sat.has .n, #view-payroll .pay-cal-d.sun.has .n { color: #7a430c; }
   #view-payroll .pay-cal-d.has .h { color: #a8671f; }
-  #view-payroll .pay-cal-d.has.mod { background: #dbe7ff; border-color: #a9c1f2; color: #24457f; }
-  #view-payroll .pay-cal-d.has.mod .n, #view-payroll .pay-cal-d.sat.has.mod .n, #view-payroll .pay-cal-d.sun.has.mod .n { color: #24457f; }
-  #view-payroll .pay-cal-d.has.mod .h { color: #4f6fae; }
+  #view-payroll .pay-cal-d.has.mod { background: #d9f2dc; border-color: #9fd3a6; color: #1f5a2c; }
+  #view-payroll .pay-cal-d.has.mod .n, #view-payroll .pay-cal-d.sat.has.mod .n, #view-payroll .pay-cal-d.sun.has.mod .n { color: #1f5a2c; }
+  #view-payroll .pay-cal-d.has.mod .h { color: #3f8a50; }
   #view-payroll .pay-cal-d.has.foreign { background: #fff; border: 1.5px dashed #e8b980; opacity: .75; }
-  #view-payroll .pay-cal-d.has.foreign.mod { background: #fff; border: 1.5px dashed #a9c1f2; }
+  #view-payroll .pay-cal-d.has.foreign.mod { background: #fff; border: 1.5px dashed #9fd3a6; }
   #view-payroll .pay-cal-d.has.foreign .n { color: #8a5a22; } #view-payroll .pay-cal-d.has.foreign .h { color: #b08150; }
   #view-payroll .pay-cal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #2f6fd0; }
   #view-payroll .pay-cal-d.sel { box-shadow: 0 0 0 2px #1a1a1a; }
@@ -1193,7 +1193,7 @@
   #view-payroll .pay-cd-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   #view-payroll .pay-cd-date { font-size: 15px; font-weight: 800; color: #1a1a1a; }
   #view-payroll .pay-cd-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #f0ede8; color: #777; }
-  #view-payroll .pay-cd-badge.on.mod { background: #dbe7ff; color: #24457f; }
+  #view-payroll .pay-cd-badge.on.mod { background: #d9f2dc; color: #1f5a2c; }
   #view-payroll .pay-cd-badge.on { background: #ffe3c4; color: #7a430c; }
   #view-payroll .pay-cd-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
   #view-payroll .pay-cd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -8886,7 +8886,7 @@ function downloadSource() {
         '<span class="pay-cd-hrs" id="pay-cd-hrs"></span></div></div>' +
         '<div class="pay-cd-act">' + (r ? '<button type="button" class="pay-cd-del" data-act="del">이 날 스케줄 삭제</button>' : '<button type="button" class="pay-cd-save" data-act="save">이 일정 추가</button>') + '</div></div>';
     } else {
-      h += '<div class="pay-cal-hint">살구색 = 근무일 · 파란색 = 수정된 날 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
+      h += '<div class="pay-cal-hint">살구색 = 근무일 · 초록색 = 수정된 날 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
     }
     box.innerHTML = h;
     calHours();
