@@ -909,14 +909,9 @@
   #view-datemanage .dm-cal-d .h { font-size: 10px; font-weight: 600; line-height: 1; color: #888; height: 10px; white-space: nowrap; }
   #view-datemanage .dm-cal-d.sat .n { color: #2f6fd0; } #view-datemanage .dm-cal-d.sun .n { color: #d33; }
   #view-datemanage .dm-cal-d.out { background: transparent; border-color: transparent; opacity: .45; }
-  #view-datemanage .dm-cal-d.has-start { background: #e3eefc; border-color: #b9d3f3; }
-  #view-datemanage .dm-cal-d.has-start .h { color: #3a6db3; }
-  #view-datemanage .dm-cal-d.has-due { background: #ffe3c4; border-color: #f6c58f; color: #7a430c; }
-  #view-datemanage .dm-cal-d.has-due .n, #view-datemanage .dm-cal-d.sat.has-due .n, #view-datemanage .dm-cal-d.sun.has-due .n { color: #7a430c; }
-  #view-datemanage .dm-cal-d.has-due .h { color: #a8671f; }
-  #view-datemanage .dm-cal-d.has-over { background: #fde0e0; border-color: #f3b0b0; }
-  #view-datemanage .dm-cal-d.has-over .n, #view-datemanage .dm-cal-d.sat.has-over .n, #view-datemanage .dm-cal-d.sun.has-over .n { color: #a32020; }
-  #view-datemanage .dm-cal-d.has-over .h { color: #c04040; }
+  #view-datemanage .dm-cal-d.has-due { background: #fde0e0; border-color: #f3b0b0; }
+  #view-datemanage .dm-cal-d.has-due .n, #view-datemanage .dm-cal-d.sat.has-due .n, #view-datemanage .dm-cal-d.sun.has-due .n { color: #a32020; }
+  #view-datemanage .dm-cal-d.has-due .h { color: #c04040; }
   #view-datemanage .dm-cal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #2f6fd0; }
   #view-datemanage .dm-cal-d.sel { box-shadow: 0 0 0 2px #1a1a1a; }
   #view-datemanage .dm-cal-hint { margin-top: 8px; font-size: 11px; color: #999; line-height: 1.5; }
@@ -928,13 +923,11 @@
   #view-datemanage .dm-cd-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid #eee; border-radius: 10px; background: #fafaf7; margin-bottom: 6px; }
   #view-datemanage .dm-cd-item:last-child { margin-bottom: 0; }
   #view-datemanage .dm-cd-name { font-size: 14px; font-weight: 600; color: #1a1a1a; word-break: break-word; }
-  #view-datemanage .dm-cd-type { display: inline-block; margin-top: 2px; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; }
-  #view-datemanage .dm-cd-type.due { background: #ffe3c4; color: #7a430c; }
-  #view-datemanage .dm-cd-type.start { background: #e3eefc; color: #2d5fa6; }
   #view-datemanage .dm-cd-item .dm-dday { flex-shrink: 0; }
   /* 날짜관리: 일정 목록 접기/펼치기 */
-  #view-datemanage .dm-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; margin: 0 0 10px; background: #f7f4ee; border: 1px solid #e3ded5; border-radius: 12px; font-size: 14px; font-weight: 700; color: #333; cursor: pointer; user-select: none; }
-  #view-datemanage .dm-list-head:active { background: #ede7db; }
+  #view-datemanage .dm-list-area { background: #fff; border: 1px solid #e3ded5; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  #view-datemanage .dm-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; color: #333; cursor: pointer; user-select: none; }
+  #view-datemanage #dm-list-wrap { margin-top: 10px; }
   #view-datemanage #dm-list-wrap.dm-collapsed { display: none; }
   .dm-card {
     background: #fff; border: 1px solid #e8e5e0; border-radius: 14px;
@@ -3178,6 +3171,15 @@
       <span class="dm-today" id="dmToday"></span>
     </div>
 
+    <div class="dm-cal" id="dm-cal">
+      <div class="dm-cal-head">
+        <button type="button" class="dm-cal-nav" id="dm-cal-prev" aria-label="이전 달">◀</button>
+        <div class="dm-cal-title" id="dm-cal-title" title="오늘 날짜로 이동">📅 달력</div>
+        <button type="button" class="dm-cal-nav" id="dm-cal-next" aria-label="다음 달">▶</button>
+      </div>
+      <div id="dm-cal-body"></div>
+    </div>
+
     <div class="dm-form">
       <div class="pc-form-toggle-header" id="dmFormToggleBtn" onclick="toggleDateForm()">
         <span>➕ 항목 추가</span>
@@ -3211,15 +3213,6 @@
       </div>
     </div>
 
-    <div class="dm-cal" id="dm-cal">
-      <div class="dm-cal-head">
-        <button type="button" class="dm-cal-nav" id="dm-cal-prev" aria-label="이전 달">◀</button>
-        <div class="dm-cal-title" id="dm-cal-title" title="오늘 날짜로 이동">📅 달력</div>
-        <button type="button" class="dm-cal-nav" id="dm-cal-next" aria-label="다음 달">▶</button>
-      </div>
-      <div id="dm-cal-body"></div>
-    </div>
-
     <div class="pending-sync-bar" id="pendingSync-datemanage">
       <span>⚠️ 변경사항이 아직 저장되지 않았어요</span>
       <div class="pending-sync-actions">
@@ -3229,10 +3222,12 @@
     </div>
     <button type="button" class="trash-toggle-btn" id="dmTrashToggleBtn" onclick="toggleDateTrash()" style="display:none; margin:0 0 12px;">🗑 삭제된 항목 (<span id="dmTrashCount">0</span>)</button>
     <div class="trash-panel" id="dmTrashPanel"></div>
-    <div class="dm-list-head" id="dm-list-toggle"><span id="dm-list-title">📋 일정 목록</span><span class="pc-form-toggle-icon" id="dm-list-icon">▲ 접기</span></div>
-    <div id="dm-list-wrap">
-    <div id="dm-list" class="dm-list"></div>
-    <div id="dm-empty" class="empty" style="display:none;">등록된 항목이 없어요. 위에서 새 항목을 추가해보세요.</div>
+    <div class="dm-list-area">
+      <div class="dm-list-head" id="dm-list-toggle"><span id="dm-list-title">📋 일정 목록</span><span class="pc-form-toggle-icon" id="dm-list-icon">▲ 접기</span></div>
+      <div id="dm-list-wrap">
+        <div id="dm-list" class="dm-list"></div>
+        <div id="dm-empty" class="empty" style="display:none;">등록된 항목이 없어요. 위에서 새 항목을 추가해보세요.</div>
+      </div>
     </div>
   </div>
 
@@ -6801,9 +6796,7 @@ window.moveSelectedDown = moveSelectedDown;
     const map = {};
     const add = (key, ev) => { (map[key] = map[key] || []).push(ev); };
     dateItems.filter(i => !i.deleted).forEach(item => {
-      const s = new Date(item.startDate + 'T00:00:00');
       const due = getDueDate(item);
-      if (!isNaN(s.getTime())) add(toYmd(s), { item, type: 'start' });
       if (due && !isNaN(due.getTime())) add(toYmd(due), { item, type: 'due' });
     });
     return map;
@@ -6826,21 +6819,20 @@ window.moveSelectedDown = moveSelectedDown;
     DM_DOW.forEach((d, k) => { h += '<div class="dm-cal-dow' + (k === 6 ? ' sat' : k === 0 ? ' sun' : '') + '">' + d + '</div>'; });
     for (const dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
       const key = toYmd(dt), dow = dt.getDay(), evs = byD[key] || [];
-      const dueN = evs.filter(e => e.type === 'due').length, startN = evs.filter(e => e.type === 'start').length;
       const cls = ['dm-cal-d'];
       if (dt.getMonth() !== m) cls.push('out');
       if (dow === 0) cls.push('sun'); else if (dow === 6) cls.push('sat');
-      if (dueN) cls.push(key < todayKey ? 'has-over' : 'has-due'); else if (startN) cls.push('has-start');
+      if (evs.length) cls.push('has-due');
       if (key === todayKey) cls.push('today');
       if (key === dmCalSel) cls.push('sel');
-      const label = dueN ? '만료' + dueN : startN ? '작업' + startN : '';
+      const label = evs.length > 1 ? evs.length + '건' : '';
       h += '<button type="button" class="' + cls.join(' ') + '" data-d="' + key + '"><span class="n">' + dt.getDate() + '</span><span class="h">' + label + '</span></button>';
     }
     h += '</div>';
 
     if (dmCalSel) {
       const dt = new Date(dmCalSel + 'T00:00:00');
-      const evs = (byD[dmCalSel] || []).slice().sort((a, b) => (a.type === b.type ? 0 : a.type === 'due' ? -1 : 1));
+      const evs = byD[dmCalSel] || [];
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const diff = Math.round((dt - today) / 86400000);
       h += '<div class="dm-cd"><div class="dm-cd-head"><span class="dm-cd-date">' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + DM_DOW[dt.getDay()] + ')</span>' +
@@ -6849,19 +6841,14 @@ window.moveSelectedDown = moveSelectedDown;
         h += '<div class="dm-cd-empty">이 날은 일정이 없어요</div>';
       } else {
         h += evs.map(e => {
-          let badge = '';
-          if (e.type === 'due') {
-            const ddCls = diff < 0 ? 'over' : diff === 0 ? 'over' : diff <= 7 ? 'soon' : 'ok';
-            const ddTxt = diff < 0 ? Math.abs(diff) + '일 지남' : diff === 0 ? 'D-Day' : 'D-' + diff;
-            badge = '<div class="dm-dday ' + ddCls + '">' + ddTxt + '</div>';
-          }
-          const typeTxt = e.type === 'due' ? '만료(교체 예정)' : '교체·작업 시작일';
-          return '<div class="dm-cd-item"><div><div class="dm-cd-name">' + escapeHtml(e.item.name) + '</div><span class="dm-cd-type ' + e.type + '">' + typeTxt + '</span></div>' + badge + '</div>';
+          const ddCls = diff <= 0 ? 'over' : diff <= 7 ? 'soon' : 'ok';
+          const ddTxt = diff < 0 ? Math.abs(diff) + '일 지남' : diff === 0 ? 'D-Day' : 'D-' + diff;
+          return '<div class="dm-cd-item"><div class="dm-cd-name">' + escapeHtml(e.item.name) + '</div><div class="dm-dday ' + ddCls + '">' + ddTxt + '</div></div>';
         }).join('');
       }
       h += '</div>';
     } else {
-      h += '<div class="dm-cal-hint">주황 = 만료일 · 빨강 = 지난 만료일 · 파랑 = 교체(작업) 시작일 · 날짜를 누르면 그날 일정을 보여줘요</div>';
+      h += '<div class="dm-cal-hint">빨간 날 = 만료일 · 날짜를 누르면 그날 일정을 보여줘요</div>';
     }
     box.innerHTML = h;
   }
