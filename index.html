@@ -895,6 +895,8 @@
   }
   .dm-cancel-btn:hover { background: #f0ede8; border-color: #bbb; color: #333; }
   .dm-list { display: flex; flex-direction: column; gap: 10px; }
+  #view-datemanage #dm-list-wrap { display: flex; flex-direction: column; gap: 10px; }
+  #view-datemanage #dm-list-wrap.dm-collapsed { display: none; }
   /* 날짜관리: 달력 (만료일·교체일이 있는 날 표시, 날짜를 누르면 그날 일정 표시) */
   #view-datemanage .dm-cal { background: #fff; border: 1px solid #e3ded5; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
   #view-datemanage .dm-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -1969,7 +1971,7 @@
       </div>
       <div class="brand-logo-row">
         <div class="brand" style="cursor:pointer;" role="link" tabindex="0" aria-label="Bluepot Cafe" onclick="reloadFromBrand()" onkeydown="if(event.key==='Enter')reloadFromBrand()"><img class="brand-logo" src="data:image/png;base64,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" alt="Bluepot" width="400" height="71"></div>
-        <button type="button" class="dm-alert-btn" id="dmAlertBtn" aria-label="7일 이하 남은 날짜관리 항목 보기" onclick="openDateAlert()">!</button>
+        <button type="button" class="dm-alert-btn" id="dmAlertBtn" aria-label="5일 이하 남은 날짜관리 항목 보기" onclick="openDateAlert()">!</button>
       </div>
     </div>
     <div class="top-actions">
@@ -3176,39 +3178,6 @@
       <div id="dm-cal-body"></div>
     </div>
 
-    <div class="dm-form">
-      <div class="pc-form-toggle-header" id="dmFormToggleBtn" onclick="toggleDateForm()">
-        <span>➕ 항목 추가</span>
-        <span class="pc-form-toggle-icon" id="dmFormToggleIcon">▼ 펼치기</span>
-      </div>
-      <div id="dm-form-content" class="pc-collapsed">
-      <div class="dm-form-row">
-        <input type="text" id="dm-input-name" class="dm-input" placeholder="예: 정수기 필터">
-      </div>
-      <div class="dm-form-row dm-form-row-inline">
-        <div class="dm-field">
-          <label class="dm-field-label">교체(작업)일</label>
-          <input type="date" id="dm-input-date" class="dm-input">
-        </div>
-        <div class="dm-field dm-field-period">
-          <label class="dm-field-label">교체 주기</label>
-          <div class="dm-period-inline">
-            <input type="number" id="dm-input-period" class="dm-input dm-input-period" placeholder="6" min="0" step="0.5">
-            <select id="dm-input-unit" class="dm-input dm-select">
-              <option value="day">일</option>
-              <option value="month" selected="">개월</option>
-              <option value="year">년</option>
-            </select>
-          </div>
-        </div>
-      </div>
-      <div class="dm-form-actions">
-        <button class="dm-add-btn" id="dm-submit-btn" onclick="addDateItem()">+ 항목 추가</button>
-        <button class="dm-cancel-btn" id="dm-cancel-btn" onclick="cancelEditDateItem()" style="display:none;">취소</button>
-      </div>
-      </div>
-    </div>
-
     <div class="pending-sync-bar" id="pendingSync-datemanage">
       <span>⚠️ 변경사항이 아직 저장되지 않았어요</span>
       <div class="pending-sync-actions">
@@ -3221,6 +3190,36 @@
     <div class="dm-form dm-list-area">
       <div class="pc-form-toggle-header" id="dm-list-toggle"><span id="dm-list-title">📋 일정 목록</span><span class="pc-form-toggle-icon" id="dm-list-icon">▲ 접기</span></div>
       <div id="dm-list-wrap">
+        <div class="pc-form-toggle-header" id="dmFormToggleBtn" onclick="toggleDateForm()">
+          <span>➕ 항목 추가</span>
+          <span class="pc-form-toggle-icon" id="dmFormToggleIcon">▼ 펼치기</span>
+        </div>
+        <div id="dm-form-content" class="pc-collapsed">
+        <div class="dm-form-row">
+          <input type="text" id="dm-input-name" class="dm-input" placeholder="예: 정수기 필터">
+        </div>
+        <div class="dm-form-row dm-form-row-inline">
+          <div class="dm-field">
+            <label class="dm-field-label">교체(작업)일</label>
+            <input type="date" id="dm-input-date" class="dm-input">
+          </div>
+          <div class="dm-field dm-field-period">
+            <label class="dm-field-label">교체 주기</label>
+            <div class="dm-period-inline">
+              <input type="number" id="dm-input-period" class="dm-input dm-input-period" placeholder="6" min="0" step="0.5">
+              <select id="dm-input-unit" class="dm-input dm-select">
+                <option value="day">일</option>
+                <option value="month" selected="">개월</option>
+                <option value="year">년</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="dm-form-actions">
+          <button class="dm-add-btn" id="dm-submit-btn" onclick="addDateItem()">+ 항목 추가</button>
+          <button class="dm-cancel-btn" id="dm-cancel-btn" onclick="cancelEditDateItem()" style="display:none;">취소</button>
+        </div>
+        </div>
         <div id="dm-list" class="dm-list"></div>
         <div id="dm-empty" class="empty" style="display:none;">등록된 항목이 없어요. 위에서 새 항목을 추가해보세요.</div>
       </div>
@@ -6981,7 +6980,7 @@ window.moveSelectedDown = moveSelectedDown;
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  // ── 관리자모드 빨간 느낌표: 날짜관리 항목 중 7일 이하 남은(지난 것 포함) 항목 ──
+  // ── 관리자모드 빨간 느낌표: 날짜관리 항목 중 5일 이하 남은(지난 것 포함) 항목 (D-1 이하 = 빨강, D-5~D-2 = 노랑) ──
   function getUrgentDateItems() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -6993,7 +6992,7 @@ window.moveSelectedDown = moveSelectedDown;
       const isFutureStart = startD > today;
       const diffDays = Math.round(((isFutureStart ? startD : due) - today) / 86400000);
       return { item, due, startD, isFutureStart, diffDays };
-    }).filter(x => x.diffDays <= 7).sort((a, b) => a.diffDays - b.diffDays);
+    }).filter(x => x.diffDays <= 5).sort((a, b) => a.diffDays - b.diffDays);
   }
 
   function updateDateAlert() {
@@ -7005,7 +7004,7 @@ window.moveSelectedDown = moveSelectedDown;
     const n = urgent.length;
     document.documentElement.classList.toggle('dm-overdue-bg', adminOn && urgent.some(x => x.diffDays < 0)); // D-Day 당일은 제외, 지난 것만
     btn.classList.toggle('show', n > 0);
-    btn.classList.toggle('warn', n > 0 && !urgent.some(x => x.diffDays <= 3));
+    btn.classList.toggle('warn', n > 0 && !urgent.some(x => x.diffDays <= 1)); // D-1 이하(지난 것·D-Day 포함)가 있으면 빨강, D-5~D-2만 있으면 노랑
     if (n === 0) closeDateAlert();
   }
 
@@ -7022,7 +7021,7 @@ window.moveSelectedDown = moveSelectedDown;
     }
     ov.innerHTML = `<div class="dm-alert-panel" role="dialog" aria-label="날짜관리 임박 항목">
       <div class="dm-alert-head">
-        <div class="dm-alert-title">❗ 7일 이하 남은 항목 (${list.length})</div>
+        <div class="dm-alert-title">❗ 5일 이하 남은 항목 (${list.length})</div>
         <button type="button" class="dm-alert-close" aria-label="닫기" onclick="closeDateAlert()">✕</button>
       </div>
       ${list.map(x => {
@@ -7125,6 +7124,7 @@ window.moveSelectedDown = moveSelectedDown;
     btnEl.textContent = '수정 완료';
     cancelEl.style.display = '';
 
+    setDmListCollapsed(false);
     setDateFormCollapsed(false);
     renderDateItems();
     nameEl.focus();
