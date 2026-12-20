@@ -925,9 +925,6 @@
   #view-datemanage .dm-cd-name { font-size: 14px; font-weight: 600; color: #1a1a1a; word-break: break-word; }
   #view-datemanage .dm-cd-item .dm-dday { flex-shrink: 0; }
   /* 날짜관리: 일정 목록 접기/펼치기 */
-  #view-datemanage .dm-list-area { background: #fff; border: 1px solid #e3ded5; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-  #view-datemanage .dm-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; color: #333; cursor: pointer; user-select: none; }
-  #view-datemanage #dm-list-wrap { margin-top: 10px; }
   #view-datemanage #dm-list-wrap.dm-collapsed { display: none; }
   .dm-card {
     background: #fff; border: 1px solid #e8e5e0; border-radius: 14px;
@@ -1219,15 +1216,15 @@
   #view-payroll .pay-cal-d .h { font-size: 10px; font-weight: 600; line-height: 1; color: #888; height: 10px; }
   #view-payroll .pay-cal-d.sat .n { color: #2f6fd0; } #view-payroll .pay-cal-d.sun .n { color: #d33; }
   #view-payroll .pay-cal-d.out { background: transparent; border-color: transparent; opacity: .45; }
-  #view-payroll .pay-cal-d.has { background: #ffe3c4; border-color: #f6c58f; color: #7a430c; }
-  #view-payroll .pay-cal-d.has .n, #view-payroll .pay-cal-d.sat.has .n, #view-payroll .pay-cal-d.sun.has .n { color: #7a430c; }
-  #view-payroll .pay-cal-d.has .h { color: #a8671f; }
+  #view-payroll .pay-cal-d.has { background: #fff6c4; border-color: #f0df85; color: #6b5a00; }
+  #view-payroll .pay-cal-d.has .n, #view-payroll .pay-cal-d.sat.has .n, #view-payroll .pay-cal-d.sun.has .n { color: #6b5a00; }
+  #view-payroll .pay-cal-d.has .h { color: #9a8300; }
   #view-payroll .pay-cal-d.has.mod { background: #d9f2dc; border-color: #9fd3a6; color: #1f5a2c; }
   #view-payroll .pay-cal-d.has.mod .n, #view-payroll .pay-cal-d.sat.has.mod .n, #view-payroll .pay-cal-d.sun.has.mod .n { color: #1f5a2c; }
   #view-payroll .pay-cal-d.has.mod .h { color: #3f8a50; }
-  #view-payroll .pay-cal-d.has.foreign { background: #fff; border: 1.5px dashed #e8b980; opacity: .75; }
+  #view-payroll .pay-cal-d.has.foreign { background: #fff; border: 1.5px dashed #e6d067; opacity: .75; }
   #view-payroll .pay-cal-d.has.foreign.mod { background: #fff; border: 1.5px dashed #9fd3a6; }
-  #view-payroll .pay-cal-d.has.foreign .n { color: #8a5a22; } #view-payroll .pay-cal-d.has.foreign .h { color: #b08150; }
+  #view-payroll .pay-cal-d.has.foreign .n { color: #86710f; } #view-payroll .pay-cal-d.has.foreign .h { color: #b09c40; }
   #view-payroll .pay-cal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #2f6fd0; }
   #view-payroll .pay-cal-d.sel { box-shadow: 0 0 0 2px #1a1a1a; }
   #view-payroll .pay-cal-hint { margin-top: 8px; font-size: 11px; color: #999; line-height: 1.5; }
@@ -1236,7 +1233,7 @@
   #view-payroll .pay-cd-date { font-size: 15px; font-weight: 800; color: #1a1a1a; }
   #view-payroll .pay-cd-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #f0ede8; color: #777; }
   #view-payroll .pay-cd-badge.on.mod { background: #d9f2dc; color: #1f5a2c; }
-  #view-payroll .pay-cd-badge.on { background: #ffe3c4; color: #7a430c; }
+  #view-payroll .pay-cd-badge.on { background: #fff6c4; color: #6b5a00; }
   #view-payroll .pay-cd-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
   #view-payroll .pay-cd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   #view-payroll .pay-cd .dm-field { min-width: 0; display: flex; flex-direction: row; align-items: center; gap: 10px; }
@@ -3168,7 +3165,6 @@
     <h1>날짜관리</h1>
     <div class="subtitle" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
       <span>교체/점검일을 등록하면 만료일과 남은 일수를 자동으로 계산해요</span>
-      <span class="dm-today" id="dmToday"></span>
     </div>
 
     <div class="dm-cal" id="dm-cal">
@@ -3222,8 +3218,8 @@
     </div>
     <button type="button" class="trash-toggle-btn" id="dmTrashToggleBtn" onclick="toggleDateTrash()" style="display:none; margin:0 0 12px;">🗑 삭제된 항목 (<span id="dmTrashCount">0</span>)</button>
     <div class="trash-panel" id="dmTrashPanel"></div>
-    <div class="dm-list-area">
-      <div class="dm-list-head" id="dm-list-toggle"><span id="dm-list-title">📋 일정 목록</span><span class="pc-form-toggle-icon" id="dm-list-icon">▲ 접기</span></div>
+    <div class="dm-form dm-list-area">
+      <div class="pc-form-toggle-header" id="dm-list-toggle"><span id="dm-list-title">📋 일정 목록</span><span class="pc-form-toggle-icon" id="dm-list-icon">▲ 접기</span></div>
       <div id="dm-list-wrap">
         <div id="dm-list" class="dm-list"></div>
         <div id="dm-empty" class="empty" style="display:none;">등록된 항목이 없어요. 위에서 새 항목을 추가해보세요.</div>
@@ -6836,7 +6832,7 @@ window.moveSelectedDown = moveSelectedDown;
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const diff = Math.round((dt - today) / 86400000);
       h += '<div class="dm-cd"><div class="dm-cd-head"><span class="dm-cd-date">' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + DM_DOW[dt.getDay()] + ')</span>' +
-        '<button type="button" class="dm-cd-x" data-act="close" aria-label="닫기">✕</button></div>';
+        '</div>';
       if (!evs.length) {
         h += '<div class="dm-cd-empty">이 날은 일정이 없어요</div>';
       } else {
@@ -9061,7 +9057,7 @@ function downloadSource() {
         '<span class="pay-cd-hrs" id="pay-cd-hrs"></span></div></div>' +
         '<div class="pay-cd-act">' + (r ? '<button type="button" class="pay-cd-del" data-act="del">이 날 스케줄 삭제</button>' : '<button type="button" class="pay-cd-save" data-act="save">이 일정 추가</button>') + '</div></div>';
     } else {
-      h += '<div class="pay-cal-hint">살구색 = 근무일 · 초록색 = 수정된 날 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
+      h += '<div class="pay-cal-hint">노란색 = 근무일 · 초록색 = 수정된 날 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
     }
     box.innerHTML = h;
     calHours();
