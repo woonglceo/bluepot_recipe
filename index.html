@@ -1055,6 +1055,13 @@
   .pc-section { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; padding: 12px; }
   .pc-section-title { font-size: 13px; font-weight: 800; color: #1a1a1a; }
   .pc-section-title small { font-weight: 600; color: #999; margin-left: 4px; }
+  .pc-memo-input { width: 100%; resize: vertical; min-height: 52px; font-family: inherit; line-height: 1.4; box-sizing: border-box; }
+  .pc-section-memo { background: #fffbea; border: 1px solid #f3e6a8; }
+  .pc-memo { margin-top: 8px; padding: 8px 10px; background: #fffbea; border: 1px solid #f3e6a8; border-radius: 8px; font-size: 12.5px; color: #5a4a00; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  .pc-memo-label { display: block; font-size: 10.5px; font-weight: 700; color: #a08400; margin-bottom: 2px; }
+  html.dark-mode .pc-section-memo { background: #2d2a1c !important; border-color: #4a4426 !important; }
+  html.dark-mode .pc-memo { background: #2d2a1c !important; border-color: #4a4426 !important; color: #e6dba8 !important; }
+  html.dark-mode .pc-memo-label { color: #c9b04a !important; }
   .pc-section-logi { background: #f5f7fa; border: 1px solid #e1e6ee; }
   .pc-section-src { background: #fff8ec; border: 1px solid #f3dcae; }
   html.dark-mode .pc-danawa-btn { background: #1d2a44 !important; color: #8db4ff !important; border-color: #2f4a7a !important; }
@@ -3285,6 +3292,12 @@
           <label class="dm-field-label">사입처 URL (선택)</label>
           <input type="url" id="pc-input-sourcing3url" class="dm-input" placeholder="사입처 상품 페이지 링크 붙여넣기">
         </div>
+      </div>
+      </div>
+      <div class="pc-section pc-section-memo">
+      <div class="pc-section-title">📝 비고 <small>(선택 · 물류/사입 공통 메모)</small></div>
+      <div class="dm-form-row">
+        <textarea id="pc-input-memo" class="dm-input pc-memo-input" rows="2" placeholder="예: 박스 단위로만 판매, 월말 행사가 있음 등"></textarea>
       </div>
       </div>
       <div class="dm-form-actions">
@@ -7437,7 +7450,7 @@ window.moveSelectedDown = moveSelectedDown;
   function pcMatchesSearch(item, raw) {
     const q = (raw || '').replace(/\s/g, '').toLowerCase();
     if (!q) return true;
-    const fields = [item.name, item.company, item.sourcingCompany, item.sourcing2Company, item.sourcing3Company]
+    const fields = [item.name, item.company, item.sourcingCompany, item.sourcing2Company, item.sourcing3Company, item.memo]
       .filter(Boolean).map(t => String(t).replace(/\s/g, '').toLowerCase());
     if (typeof isChosungOnly === 'function' && isChosungOnly(q)) {
       const cq = decomposeDoubleJamo(q);
@@ -7586,6 +7599,7 @@ window.moveSelectedDown = moveSelectedDown;
         <div class="dm-card-main">
           <div class="dm-card-name">${escapeHtml(item.name)} <span class="pc-company">${escapeHtml(item.company)}</span></div>
           ${compareHtml}
+          ${(item.memo || '').trim() ? `<div class="pc-memo"><span class="pc-memo-label">📝 비고</span>${escapeHtml(item.memo)}</div>` : ''}
         </div>
         <div class="dm-card-footer">
           <div class="dm-dday-wrap">
@@ -7626,16 +7640,18 @@ window.moveSelectedDown = moveSelectedDown;
       sourcing2QtyEl: document.getElementById('pc-input-sourcing2qty'),
       sourcing2TotalEl: document.getElementById('pc-input-sourcing2total'),
       sourcing2UrlEl: document.getElementById('pc-input-sourcing2url'),
+      memoEl: document.getElementById('pc-input-memo'),
       btnEl: document.getElementById('pc-submit-btn'),
       cancelEl: document.getElementById('pc-cancel-btn')
     };
   }
 
   function addPriceItem() {
-    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcing3UnitEl, sourcingCompanyEl, sourcing2CompanyEl, sourcing3CompanyEl, sourcing3QtyEl, sourcing3TotalEl, sourcing3UrlEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcing3UnitEl, sourcingCompanyEl, sourcing2CompanyEl, sourcing3CompanyEl, sourcing3QtyEl, sourcing3TotalEl, sourcing3UrlEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, memoEl, btnEl, cancelEl } = getFormEls();
 
     const name = nameEl.value.trim();
     const company = companyEl.value.trim();
+    const memo = memoEl.value.trim();
     const qty = Number(qtyEl.value);
     const total = Number(totalEl.value);
     const sourcingQtyRaw = sourcingQtyEl.value.trim();
@@ -7677,6 +7693,7 @@ window.moveSelectedDown = moveSelectedDown;
       if (target) {
         target.name = name;
         target.company = company;
+        target.memo = memo;
         const logisticsChanged = target.qty !== qty || target.total !== total || (target.unit || '개') !== unit;
         target.qty = qty;
         target.total = total;
@@ -7730,7 +7747,7 @@ window.moveSelectedDown = moveSelectedDown;
       const newId = 'pc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
       priceItems.push({
         id: newId,
-        name, company, qty, total, unit, useQty, useUnit, logisticsUpdatedAt: Date.now(),
+        name, company, memo, qty, total, unit, useQty, useUnit, logisticsUpdatedAt: Date.now(),
         sourcingUnit, sourcing2Unit, sourcing3Unit,
         sourcingQty, sourcingTotal, sourcingUrl, sourcingCompany,
         sourcingUpdatedAt: (sourcingQty || sourcingTotal || sourcingUrl || sourcingCompany) ? Date.now() : null,
@@ -7767,6 +7784,7 @@ window.moveSelectedDown = moveSelectedDown;
     useUnitEl.value = 'g';
     sourcingUnitEl.value = '개';
     sourcing2UnitEl.value = '개';
+    memoEl.value = '';
 
     const formContent = document.getElementById('pc-form-content');
     const formIcon = document.getElementById('pcFormToggleIcon');
@@ -7785,7 +7803,7 @@ window.moveSelectedDown = moveSelectedDown;
   function editPriceItem(id) {
     const item = priceItems.find(i => i.id === id);
     if (!item) return;
-    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcing3UnitEl, sourcingCompanyEl, sourcing2CompanyEl, sourcing3CompanyEl, sourcing3QtyEl, sourcing3TotalEl, sourcing3UrlEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcing3UnitEl, sourcingCompanyEl, sourcing2CompanyEl, sourcing3CompanyEl, sourcing3QtyEl, sourcing3TotalEl, sourcing3UrlEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, memoEl, btnEl, cancelEl } = getFormEls();
 
     editingPriceId = id;
     nameEl.value = item.name;
@@ -7810,6 +7828,7 @@ window.moveSelectedDown = moveSelectedDown;
     useUnitEl.value = item.useUnit || 'g';
     sourcingUnitEl.value = item.sourcingUnit || '개';
     sourcing2UnitEl.value = item.sourcing2Unit || '개';
+    memoEl.value = item.memo || '';
     btnEl.textContent = '수정 완료';
     cancelEl.style.display = '';
 
@@ -7836,7 +7855,7 @@ window.moveSelectedDown = moveSelectedDown;
 
   function cancelEditPriceItem() {
     editingPriceId = null;
-    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcing3UnitEl, sourcingCompanyEl, sourcing2CompanyEl, sourcing3CompanyEl, sourcing3QtyEl, sourcing3TotalEl, sourcing3UrlEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcing3UnitEl, sourcingCompanyEl, sourcing2CompanyEl, sourcing3CompanyEl, sourcing3QtyEl, sourcing3TotalEl, sourcing3UrlEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, memoEl, btnEl, cancelEl } = getFormEls();
     nameEl.value = '';
     companyEl.value = '';
     qtyEl.value = '';
@@ -7859,6 +7878,7 @@ window.moveSelectedDown = moveSelectedDown;
     useUnitEl.value = 'g';
     sourcingUnitEl.value = '개';
     sourcing2UnitEl.value = '개';
+    memoEl.value = '';
     btnEl.textContent = '+ 품목 추가';
     cancelEl.style.display = 'none';
     renderPriceItems();
