@@ -895,6 +895,9 @@
   }
   .dm-cancel-btn:hover { background: #f0ede8; border-color: #bbb; color: #333; }
   .dm-list { display: flex; flex-direction: column; gap: 10px; }
+  #view-datemanage .dm-add-area { display: flex; flex-direction: column; gap: 10px; background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 12px; padding: 10px 12px; }
+  #view-datemanage .dm-add-area .pc-form-toggle-header { background: transparent; border: none; border-radius: 0; padding: 0; }
+  #view-datemanage .dm-add-area .pc-form-toggle-header:active { background: transparent; }
   #view-datemanage #dm-list-wrap { display: flex; flex-direction: column; gap: 10px; }
   #view-datemanage #dm-list-wrap.dm-collapsed { display: none; }
   /* 날짜관리: 달력 (만료일·교체일이 있는 날 표시, 날짜를 누르면 그날 일정 표시) */
@@ -3190,6 +3193,7 @@
     <div class="dm-form dm-list-area">
       <div class="pc-form-toggle-header" id="dm-list-toggle"><span id="dm-list-title">📋 일정 목록</span><span class="pc-form-toggle-icon" id="dm-list-icon">▲ 접기</span></div>
       <div id="dm-list-wrap">
+        <div class="dm-add-area">
         <div class="pc-form-toggle-header" id="dmFormToggleBtn" onclick="toggleDateForm()">
           <span>➕ 항목 추가</span>
           <span class="pc-form-toggle-icon" id="dmFormToggleIcon">▼ 펼치기</span>
@@ -3218,6 +3222,7 @@
         <div class="dm-form-actions">
           <button class="dm-add-btn" id="dm-submit-btn" onclick="addDateItem()">+ 항목 추가</button>
           <button class="dm-cancel-btn" id="dm-cancel-btn" onclick="cancelEditDateItem()" style="display:none;">취소</button>
+        </div>
         </div>
         </div>
         <div id="dm-list" class="dm-list"></div>
