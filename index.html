@@ -900,9 +900,11 @@
   #view-datemanage .dm-add-area { display: flex; flex-direction: column; gap: 10px; background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 12px; padding: 10px 12px; }
   #view-datemanage .dm-add-area .pc-form-toggle-header { background: transparent; border: none; border-radius: 0; padding: 0; }
   #view-datemanage .dm-add-area .pc-form-toggle-header:active { background: transparent; }
-  /* 일정 목록 제목줄: 흰색, 테두리 없음 (바깥 흰 상자 테두리는 그대로) */
-  #view-datemanage #dm-list-toggle { background: #fff; border: none; }
-  #view-datemanage #dm-list-toggle:active { background: #f7f5f0; }
+  /* 일정 목록: 제목줄이 흰 카드 윗줄을 가로 끝까지 덮는 상위 레벨 헤더 (안쪽 '항목 추가'는 여백 안에 들어감) */
+  #view-datemanage .dm-list-area { padding: 0; gap: 0; overflow: hidden; }
+  #view-datemanage #dm-list-toggle { border: none; border-radius: 0; padding: 16px 1.25rem; background: #f5f0e8; }
+  #view-datemanage #dm-list-toggle:active { background: #ede7db; }
+  #view-datemanage .dm-list-area #dm-list-wrap { padding: 12px 1.25rem 1rem; }
   #view-datemanage #dm-list-wrap { display: flex; flex-direction: column; gap: 10px; }
   #view-datemanage #dm-list-wrap.dm-collapsed { display: none; }
   /* 날짜관리: 달력 (만료일·교체일이 있는 날 표시, 날짜를 누르면 그날 일정 표시) */
@@ -1237,15 +1239,18 @@
   #view-payroll .pay-cal-d .h { font-size: 10px; font-weight: 600; line-height: 1; color: #888; height: 10px; }
   #view-payroll .pay-cal-d.sat .n { color: #2f6fd0; } #view-payroll .pay-cal-d.sun .n { color: #d33; }
   #view-payroll .pay-cal-d.out { background: transparent; border-color: transparent; opacity: .45; }
-  #view-payroll .pay-cal-d.has { background: #fff6c4; border-color: #f0df85; color: #6b5a00; }
-  #view-payroll .pay-cal-d.has .n, #view-payroll .pay-cal-d.sat.has .n, #view-payroll .pay-cal-d.sun.has .n { color: #6b5a00; }
-  #view-payroll .pay-cal-d.has .h { color: #9a8300; }
-  #view-payroll .pay-cal-d.has.mod { background: #d9f2dc; border-color: #9fd3a6; color: #1f5a2c; }
-  #view-payroll .pay-cal-d.has.mod .n, #view-payroll .pay-cal-d.sat.has.mod .n, #view-payroll .pay-cal-d.sun.has.mod .n { color: #1f5a2c; }
-  #view-payroll .pay-cal-d.has.mod .h { color: #3f8a50; }
+  #view-payroll .pay-cal-d.has { background: #fff6c4; border-color: #f0df85; color: #1a1a1a; }
+  #view-payroll .pay-cal-d.has .n { color: #1a1a1a; }
+  #view-payroll .pay-cal-d.has .h { color: #333; }
+  #view-payroll .pay-cal-d.has.mod { background: #d9f2dc; border-color: #9fd3a6; color: #1a1a1a; }
+  #view-payroll .pay-cal-d.has.mod .n { color: #1a1a1a; }
+  #view-payroll .pay-cal-d.has.mod .h { color: #333; }
   #view-payroll .pay-cal-d.has.foreign { background: #fff; border: 1.5px dashed #e6d067; opacity: .75; }
   #view-payroll .pay-cal-d.has.foreign.mod { background: #fff; border: 1.5px dashed #9fd3a6; }
-  #view-payroll .pay-cal-d.has.foreign .n { color: #86710f; } #view-payroll .pay-cal-d.has.foreign .h { color: #b09c40; }
+  #view-payroll .pay-cal-d.has.foreign .n { color: #1a1a1a; }
+  /* 스케줄 있는 날도 토요일 파랑 / 일요일 빨강 유지 */
+  #view-payroll .pay-cal-d.sat.has .n, #view-payroll .pay-cal-d.sat.has.mod .n, #view-payroll .pay-cal-d.sat.has.foreign .n { color: #2f6fd0; }
+  #view-payroll .pay-cal-d.sun.has .n, #view-payroll .pay-cal-d.sun.has.mod .n, #view-payroll .pay-cal-d.sun.has.foreign .n { color: #d33; } #view-payroll .pay-cal-d.has.foreign .h { color: #333; }
   /* 공휴일: 달력 날짜 빨간 글씨 */
   #view-payroll .pay-cal-d.hol .n, #view-payroll .pay-cal-d.hol.has .n, #view-payroll .pay-cal-d.hol.has.mod .n, #view-payroll .pay-cal-d.hol.has.foreign .n { color: #d33; }
   #view-payroll .pay-cal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #2f6fd0; }
