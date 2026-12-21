@@ -988,15 +988,20 @@
   .dm-pp-actions { display: flex; gap: 8px; margin-top: 14px; }
   .dm-pp-ok { flex: 1; padding: 11px; border: none; border-radius: 10px; background: #1a1a1a; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
   .dm-pp-cancel { padding: 11px 16px; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: #666; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
-  /* 날짜 선택 한 줄: 입력 박스 하나 안에 [날짜][요일] 이 붙어 있고, 달력 아이콘은 오른쪽 끝 */
-  .dm-pp-datewrap { display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 0 10px 0 12px; border: 1px solid #ddd; border-radius: 10px; background: #fff; cursor: pointer; transition: border 0.15s; }
+  /* 날짜 선택 한 줄: 보이는 건 [날짜][요일] 글자와 오른쪽 끝 📅 아이콘이고, 진짜 날짜 입력칸은 박스 전체를 투명하게 덮고 있어서 박스 어디를 눌러도 달력이 열려요 */
+  .dm-pp-datewrap { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 0 10px 0 12px; border: 1px solid #ddd; border-radius: 10px; background: #fff; cursor: pointer; transition: border 0.15s; }
   .dm-pp-datewrap:focus-within { border-color: #aaa; }
-  .dm-pp-datewrap .dm-input { width: auto; flex: 0 0 auto; padding: 10px 0; border: 0; border-radius: 0; background: transparent; -webkit-appearance: none; appearance: none; text-align: left; }
-  .dm-pp-datewrap input::-webkit-calendar-picker-indicator { display: none; }
-  .dm-pp-datewrap .pay-dow { position: static; transform: none; font-size: 15px; font-weight: 800; line-height: 1; white-space: nowrap; }
-  .dm-pp-datewrap .dm-pp-cal { margin-left: auto; padding: 4px 2px; border: 0; background: none; font-size: 17px; line-height: 1; cursor: pointer; }
+  .dm-pp-datewrap .dm-pp-datetext { padding: 10px 0; font-size: 14px; color: #1a1a1a; white-space: nowrap; pointer-events: none; }
+  .dm-pp-datewrap .dm-input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 10px; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; font-size: 16px; }
+  .dm-pp-datewrap input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+  .dm-pp-datewrap .pay-dow { position: static; transform: none; font-size: 15px; font-weight: 800; line-height: 1; white-space: nowrap; pointer-events: none; }
+  .dm-pp-datewrap .dm-pp-cal { margin-left: auto; padding: 4px 2px; font-size: 17px; line-height: 1; pointer-events: none; }
   .dm-today { display: block; flex: 1 1 100%; width: 100%; box-sizing: border-box; text-align: center; font-size: 16px; font-weight: 800; color: #333; background: #f3f1ec; border: 1px solid #e8e5e0; border-radius: 12px; padding: 11px 12px; }
   .dm-today .pay-dow { font-size: 16px; font-weight: 800; }
+  /* 미루기 팝업의 오늘 날짜 칸: 가로·세로 모두 가운데 */
+  .dm-today-pp { display: flex; align-items: center; justify-content: center; gap: 6px; line-height: 1.2; padding: 12px; }
+  .dm-today-pp > span { line-height: 1.2; }
+  .dm-today-pp .dm-today-ico { font-size: 15px; line-height: 1; }
   html.dark-mode .dm-pp-overlay { background: rgba(255,255,255,.45); }
   html.dark-mode .dm-pp-tag { background: #3a2a14 !important; color: #f0a868 !important; border-color: #5c4020 !important; }
   html.dark-mode .dm-pp-orig { color: #777 !important; }
@@ -6783,6 +6788,14 @@ window.moveSelectedDown = moveSelectedDown;
     const w = ['일','월','화','수','목','금','토'][day];
     return `📆 오늘 ${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()} <span class="pay-dow${day === 0 ? ' sun' : day === 6 ? ' sat' : ''}">(${w})</span>`;
   }
+  // 미루기 팝업용 오늘 날짜: 이모지·날짜 글자·요일을 각각 따로 만들어 세로 가운데로 맞춤
+  // (이모지 글꼴이 기기마다 높이가 달라서 한 줄 글자로 두면 위아래가 틀어짐)
+  function todayLabelPopupHtml() {
+    const t = new Date();
+    const day = t.getDay();
+    const w = ['일','월','화','수','목','금','토'][day];
+    return `<span class="dm-today-ico">📆</span><span>오늘 ${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()}</span><span class="pay-dow${day === 0 ? ' sun' : day === 6 ? ' sat' : ''}">(${w})</span>`;
+  }
   function updateDmToday() {
     const el = document.getElementById('dmToday');
     if (el) el.innerHTML = todayLabelHtml();
@@ -7312,7 +7325,7 @@ window.moveSelectedDown = moveSelectedDown;
     }
     ov.innerHTML = `<div class="dm-pp-panel" role="dialog" aria-label="날짜 미루기">
       <div class="dm-pp-title">⏭ "${escapeHtml(item.name)}" 미루기</div>
-      <div class="dm-today" style="margin-bottom:8px;">${todayLabelHtml()}</div>
+      <div class="dm-today dm-today-pp" style="margin-bottom:8px;">${todayLabelPopupHtml()}</div>
       <div class="dm-pp-sub">현재 만료일 ${fmtDate(due)}</div>
       <div class="dm-pp-quick">
         <button type="button" class="dm-pp-chip" onclick="setPostponeDate('${toYmd(plus1)}')">+1일</button>
@@ -7321,9 +7334,10 @@ window.moveSelectedDown = moveSelectedDown;
         <button type="button" class="dm-pp-chip" onclick="setPostponeDate('${toYmd(sunday)}')">일요일로</button>
       </div>
       <div class="dm-pp-datewrap" onclick="openPostponePicker(event)">
-        <input type="date" id="dm-pp-date" class="dm-input" value="${toYmd(sunday)}" min="${toYmd(today)}" oninput="updatePostponeWarn()" onchange="updatePostponeWarn()">
+        <span class="dm-pp-datetext" id="dm-pp-datetext"></span>
         <span class="pay-dow" id="dm-pp-dow"></span>
-        <button type="button" class="dm-pp-cal" aria-label="달력 열기">📅</button>
+        <span class="dm-pp-cal" aria-hidden="true">📅</span>
+        <input type="date" id="dm-pp-date" class="dm-input" aria-label="미룰 날짜 선택" value="${toYmd(due)}" min="${toYmd(today)}" oninput="updatePostponeWarn()" onchange="updatePostponeWarn()">
       </div>
       <div class="dm-pp-warn" id="dm-pp-warn"></div>
       <div class="dm-pp-actions">
@@ -7335,11 +7349,14 @@ window.moveSelectedDown = moveSelectedDown;
     updatePostponeWarn();
   }
 
-  // 날짜 박스의 빈 곳·요일·달력 아이콘을 눌러도 달력이 열리게 함 (날짜 입력칸 자체는 기본 동작 그대로)
+  // 날짜 입력칸이 박스 전체를 투명하게 덮고 있어서, 박스 어디를 눌러도 브라우저가 알아서 달력을 엽니다.
+  // 다만 파이어폭스는 입력칸을 눌러도 달력이 안 열려서 직접 열어줍니다.
   function openPostponePicker(ev) {
     const el = document.getElementById('dm-pp-date');
-    if (!el || (ev && ev.target === el)) return;
-    try { if (el.showPicker) el.showPicker(); else el.focus(); } catch (e) { el.focus(); }
+    if (!el) return;
+    if (/firefox/i.test(navigator.userAgent)) {
+      try { if (el.showPicker) el.showPicker(); } catch (e) {}
+    }
   }
 
   function setPostponeDate(ymd) {
@@ -7352,9 +7369,11 @@ window.moveSelectedDown = moveSelectedDown;
     // 날짜 오른쪽 요일 표시 (일=빨강, 토=파랑)
     const dateEl = document.getElementById('dm-pp-date');
     const dowEl = document.getElementById('dm-pp-dow');
+    const txtEl = document.getElementById('dm-pp-datetext');
     if (dateEl && dowEl) {
       const dd = dateEl.value ? new Date(dateEl.value + 'T00:00:00') : null;
       const day = dd && !isNaN(dd) ? dd.getDay() : -1;
+      if (txtEl) txtEl.textContent = day >= 0 ? `${dd.getFullYear()}.${dd.getMonth() + 1}.${dd.getDate()}` : '날짜 선택';
       dowEl.textContent = day >= 0 ? ['일','월','화','수','목','금','토'][day] : '';
       dowEl.className = 'pay-dow' + (day === 0 ? ' sun' : day === 6 ? ' sat' : '');
     }
