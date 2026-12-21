@@ -900,6 +900,9 @@
   #view-datemanage .dm-add-area { display: flex; flex-direction: column; gap: 10px; background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 12px; padding: 10px 12px; }
   #view-datemanage .dm-add-area .pc-form-toggle-header { background: transparent; border: none; border-radius: 0; padding: 0; }
   #view-datemanage .dm-add-area .pc-form-toggle-header:active { background: transparent; }
+  /* 일정 목록 제목줄은 흰색으로 해서 안쪽 '항목 추가'(베이지)와 구분 */
+  #view-datemanage #dm-list-toggle { background: #fff; border-color: #e3ded5; }
+  #view-datemanage #dm-list-toggle:active { background: #f7f5f0; }
   #view-datemanage #dm-list-wrap { display: flex; flex-direction: column; gap: 10px; }
   #view-datemanage #dm-list-wrap.dm-collapsed { display: none; }
   /* 날짜관리: 달력 (만료일·교체일이 있는 날 표시, 날짜를 누르면 그날 일정 표시) */
@@ -972,6 +975,9 @@
   .dm-card-postpone { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; border: 1px solid #eee; background: #fff; color: #bbb; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
   .dm-card-postpone:hover { background: #fff7ed; border-color: #fed7aa; color: #ea580c; }
   /* 미루기 뱃지 */
+  /* 만료일 요일 색: 토=파랑, 일·공휴일=빨강 */
+  .dm-dow.sat { color: #2f6fd0; }
+  .dm-dow.sun { color: #d33; }
   .dm-pp-tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; white-space: nowrap; }
   .dm-pp-orig { text-decoration: line-through; color: #aaa; }
   /* 미루기 팝업 */
@@ -1237,6 +1243,8 @@
   #view-payroll .pay-cal-d.has.foreign { background: #fff; border: 1.5px dashed #e6d067; opacity: .75; }
   #view-payroll .pay-cal-d.has.foreign.mod { background: #fff; border: 1.5px dashed #9fd3a6; }
   #view-payroll .pay-cal-d.has.foreign .n { color: #86710f; } #view-payroll .pay-cal-d.has.foreign .h { color: #b09c40; }
+  /* 공휴일: 달력 날짜 빨간 글씨 */
+  #view-payroll .pay-cal-d.hol .n, #view-payroll .pay-cal-d.hol.has .n, #view-payroll .pay-cal-d.hol.has.mod .n, #view-payroll .pay-cal-d.hol.has.foreign .n { color: #d33; }
   #view-payroll .pay-cal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #2f6fd0; }
   #view-payroll .pay-cal-d.sel { box-shadow: 0 0 0 2px #1a1a1a; }
   #view-payroll .pay-cal-hint { margin-top: 8px; font-size: 11px; color: #999; line-height: 1.5; }
@@ -3176,7 +3184,7 @@
   <div id="view-datemanage" class="checklist-page datemanage-page" style="display:none;">
     <h1>날짜관리</h1>
     <div class="subtitle" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-      <span>교체/점검일을 등록하면 만료일과 남은 일수를 자동으로 계산해요</span>
+      <span>시작일과 주기를 등록하면 만료일과 남은 일수를 자동으로 계산해요</span>
     </div>
 
     <div class="dm-cal" id="dm-cal">
@@ -3211,11 +3219,11 @@
         </div>
         <div class="dm-form-row dm-form-row-inline">
           <div class="dm-field">
-            <label class="dm-field-label">교체(작업)일</label>
+            <label class="dm-field-label">시작일</label>
             <input type="date" id="dm-input-date" class="dm-input">
           </div>
           <div class="dm-field dm-field-period">
-            <label class="dm-field-label">교체 주기</label>
+            <label class="dm-field-label">주기</label>
             <div class="dm-period-inline">
               <input type="number" id="dm-input-period" class="dm-input dm-input-period" placeholder="6" min="0" step="0.5">
               <select id="dm-input-unit" class="dm-input dm-select">
@@ -6670,6 +6678,84 @@ window.moveSelectedDown = moveSelectedDown;
 
 <script>
 /* ============================================================
+   대한민국 공휴일 (날짜관리·급여문자 달력에서 빨간 글씨 표시용)
+   window.krHoliday('YYYY-MM-DD') → 공휴일 이름('설날', '대체공휴일' ...) 또는 ''
+   - 신정·삼일절·노동절·어린이날·현충일·제헌절·광복절·개천절·한글날·성탄절 (노동절·제헌절은 2026년부터)
+   - 설날·추석(3일 연휴)·부처님오신날은 음력으로 자동 계산
+   - 대체공휴일 자동 계산, 임시공휴일(선거일 등)은 아래 KR_TEMP_HOLIDAYS에 추가하면 됩니다.
+   ============================================================ */
+(function () {
+  var KR_TEMP_HOLIDAYS = {
+    '2024-04-10': '국회의원선거', '2024-10-01': '국군의 날(임시)', '2025-01-27': '임시공휴일',
+    '2025-06-03': '대통령선거', '2026-06-03': '지방선거', '2028-04-12': '국회의원선거', '2030-06-05': '지방선거'
+  };
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); return x; }
+
+  // 음력 월/일 → 양력 날짜 (브라우저 내장 음력 달력 사용, 윤달 제외)
+  function lunarToSolar(year, lm, ld) {
+    try {
+      var f = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric' });
+      for (var d = new Date(year, 0, 15); d.getFullYear() === year || (d.getFullYear() === year + 1 && d.getMonth() === 0 && d.getDate() < 25); d = addDays(d, 1)) {
+        var parts = f.formatToParts(d), m = '', dd = '';
+        for (var i = 0; i < parts.length; i++) { if (parts[i].type === 'month') m = parts[i].value; if (parts[i].type === 'day') dd = parts[i].value; }
+        if (m === String(lm) && dd === String(ld)) return d;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  var cache = {};
+  function build(year) {
+    var base = {}; // 날짜 → [{n:이름, sat:토요일이면 대체, sun:일요일이면 대체}]
+    function add(d, n, sat, sun) { if (!d) return; var k = ymd(d); (base[k] = base[k] || []).push({ n: n, sat: sat, sun: sun }); }
+    function fixed(m, d, n, sat, sun) { add(new Date(year, m - 1, d), n, sat, sun); }
+    fixed(1, 1, '신정', false, false);
+    fixed(3, 1, '삼일절', true, true);
+    if (year >= 2026) fixed(5, 1, '노동절', true, true);
+    fixed(5, 5, '어린이날', true, true);
+    fixed(6, 6, '현충일', false, false);
+    if (year >= 2026) fixed(7, 17, '제헌절', true, true);
+    fixed(8, 15, '광복절', true, true);
+    fixed(10, 3, '개천절', true, true);
+    fixed(10, 9, '한글날', true, true);
+    fixed(12, 25, '성탄절', true, true);
+    var s = lunarToSolar(year, 1, 1);
+    if (s) { add(addDays(s, -1), '설날 연휴', false, true); add(s, '설날', false, true); add(addDays(s, 1), '설날 연휴', false, true); }
+    var b = lunarToSolar(year, 4, 8); if (b) add(b, '부처님오신날', true, true);
+    var c = lunarToSolar(year, 8, 15);
+    if (c) { add(addDays(c, -1), '추석 연휴', false, true); add(c, '추석', false, true); add(addDays(c, 1), '추석 연휴', false, true); }
+    var res = {}, k;
+    for (k in base) res[k] = base[k][0].n;
+    for (k in KR_TEMP_HOLIDAYS) if (k.slice(0, 4) === String(year)) { res[k] = KR_TEMP_HOLIDAYS[k]; base[k] = base[k] || [{ n: KR_TEMP_HOLIDAYS[k], sat: false, sun: false }]; }
+    // 대체공휴일: 일요일(국경일은 토요일도)이거나 다른 공휴일과 겹치면 다음 첫 평일
+    Object.keys(base).sort().forEach(function (key) {
+      var list = base[key], dow = new Date(key + 'T00:00:00').getDay(), need = false, i;
+      for (i = 0; i < list.length; i++) {
+        if ((dow === 0 && list[i].sun) || (dow === 6 && list[i].sat)) need = true;
+      }
+      if (!need && list.length > 1) for (i = 0; i < list.length; i++) if (list[i].sat || list[i].sun) need = true;
+      if (!need) return;
+      var d = addDays(new Date(key + 'T00:00:00'), 1);
+      while (d.getDay() === 0 || d.getDay() === 6 || res[ymd(d)] || (base[ymd(d)] && ymd(d).slice(0,4) === String(year))) d = addDays(d, 1);
+      var kk = ymd(d);
+      if (!res[kk]) res[kk] = '대체공휴일';
+    });
+    return res;
+  }
+  // 연말 → 다음해 연휴로 대체공휴일이 넘어가는 경우를 위해 해당 연도 대체공휴일도 함께 확인
+  window.krHoliday = function (key) {
+    if (!key || key.length < 10) return '';
+    var y = +key.slice(0, 4);
+    if (!cache[y]) cache[y] = build(y);
+    return cache[y][key] || '';
+  };
+})();
+</script>
+
+<script>
+/* ============================================================
    날짜관리 탭 - 교체/점검일 등록 후 만료일·잔여일수 자동 계산
    localStorage 저장 (영구 저장, 새로고침해도 유지)
 ============================================================ */
@@ -6777,6 +6863,15 @@ window.moveSelectedDown = moveSelectedDown;
     return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} (${w})`;
   }
 
+  // 요일에 색을 입힌 날짜 글자: 토요일 파랑, 일요일·공휴일 빨강
+  function fmtDateHtml(d) {
+    const day = d.getDay();
+    const w = ['일','월','화','수','목','금','토'][day];
+    const hol = window.krHoliday ? window.krHoliday(toYmd(d)) : '';
+    const cls = (hol || day === 0) ? ' sun' : day === 6 ? ' sat' : '';
+    return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} (<span class="dm-dow${cls}"${hol ? ` title="${hol}"` : ''}>${w}</span>)`;
+  }
+
   function unitLabel(unit) {
     return unit === 'day' ? '일' : unit === 'year' ? '년' : '개월';
   }
@@ -6786,7 +6881,7 @@ window.moveSelectedDown = moveSelectedDown;
     const t = new Date();
     const day = t.getDay();
     const w = ['일','월','화','수','목','금','토'][day];
-    return `📆 오늘 ${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()} <span class="pay-dow${day === 0 ? ' sun' : day === 6 ? ' sat' : ''}">(${w})</span>`;
+    return `📆 오늘 ${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()} <span class="pay-dow${(day === 0 || (window.krHoliday && window.krHoliday(toYmd(t)))) ? ' sun' : day === 6 ? ' sat' : ''}">(${w})</span>`;
   }
   // 미루기 팝업용 오늘 날짜: 이모지·날짜 글자·요일을 각각 따로 만들어 세로 가운데로 맞춤
   // (이모지 글꼴이 기기마다 높이가 달라서 한 줄 글자로 두면 위아래가 틀어짐)
@@ -6794,7 +6889,7 @@ window.moveSelectedDown = moveSelectedDown;
     const t = new Date();
     const day = t.getDay();
     const w = ['일','월','화','수','목','금','토'][day];
-    return `<span class="dm-today-ico">📆</span><span>오늘 ${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()}</span><span class="pay-dow${day === 0 ? ' sun' : day === 6 ? ' sat' : ''}">(${w})</span>`;
+    return `<span class="dm-today-ico">📆</span><span>오늘 ${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()}</span><span class="pay-dow${(day === 0 || (window.krHoliday && window.krHoliday(toYmd(t)))) ? ' sun' : day === 6 ? ' sat' : ''}">(${w})</span>`;
   }
   function updateDmToday() {
     const el = document.getElementById('dmToday');
@@ -6836,12 +6931,13 @@ window.moveSelectedDown = moveSelectedDown;
       const key = toYmd(dt), dow = dt.getDay(), evs = byD[key] || [];
       const cls = ['dm-cal-d'];
       if (dt.getMonth() !== m) cls.push('out');
-      if (dow === 0) cls.push('sun'); else if (dow === 6) cls.push('sat');
+      const hol = window.krHoliday ? window.krHoliday(key) : '';
+      if (hol || dow === 0) cls.push('sun'); else if (dow === 6) cls.push('sat');
       if (evs.length) cls.push('has-due');
       if (key === todayKey) cls.push('today');
       if (key === dmCalSel) cls.push('sel');
       const label = evs.length > 1 ? evs.length + '건' : '';
-      h += '<button type="button" class="' + cls.join(' ') + '" data-d="' + key + '"><span class="n">' + dt.getDate() + '</span><span class="h">' + label + '</span></button>';
+      h += '<button type="button" class="' + cls.join(' ') + '" data-d="' + key + '"' + (hol ? ' title="' + hol + '"' : '') + '><span class="n">' + dt.getDate() + '</span><span class="h">' + label + '</span></button>';
     }
     h += '</div>';
 
@@ -6850,7 +6946,7 @@ window.moveSelectedDown = moveSelectedDown;
       const evs = byD[dmCalSel] || [];
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const diff = Math.round((dt - today) / 86400000);
-      h += '<div class="dm-cd"><div class="dm-cd-head"><span class="dm-cd-date">' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + DM_DOW[dt.getDay()] + ')</span>' +
+      h += '<div class="dm-cd"><div class="dm-cd-head"><span class="dm-cd-date"' + (window.krHoliday && window.krHoliday(dmCalSel) ? ' style="color:#d33"' : '') + '>' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + DM_DOW[dt.getDay()] + ')</span>' +
         '</div>';
       if (!evs.length) {
         h += '<div class="dm-cd-empty">이 날은 일정이 없어요</div>';
@@ -6950,13 +7046,11 @@ window.moveSelectedDown = moveSelectedDown;
       }
       const startD = item.startD;
       const activeCls = item.id === editingId ? ' dm-card-editing' : '';
-      const ddLabel = item.isFutureStart ? '<div class="dm-dday-label">교체예정</div>' : '';
-      const ppCount = item.postponeCount || 0;
-      const ppTag = ppCount >= 1 ? `<span class="dm-pp-tag">⏭ ${ppCount}회 미룸</span>` : '';
+      const ddLabel = item.isFutureStart ? '<div class="dm-dday-label">시작예정</div>' : '';
       const origDue = item.postponedTo ? calcDueDate(item.startDate, item.period, item.unit) : null;
       const dueHtml = origDue
-        ? `<span class="dm-pp-orig dm-nw">${fmtDate(origDue)}</span> → <b class="dm-nw">${fmtDate(item.due)}</b>`
-        : `<b class="dm-nw">${fmtDate(item.due)}</b>`;
+        ? `<span class="dm-pp-orig dm-nw">${fmtDateHtml(origDue)}</span> → <b class="dm-nw">${fmtDateHtml(item.due)}</b>`
+        : `<b class="dm-nw">${fmtDateHtml(item.due)}</b>`;
       const ppBtn = item.isFutureStart ? '' : `<button class="dm-card-postpone" onclick="postponeDateItem('${item.id}')" title="날짜 미루기">⏭</button>
         `;
       const actionBtns = `${ppBtn}<button class="dm-card-refresh" onclick="refreshDateItem('${item.id}')" title="오늘 날짜로 최신화">🔄</button>
@@ -6964,7 +7058,7 @@ window.moveSelectedDown = moveSelectedDown;
         <button class="dm-card-delete" onclick="deleteDateItem('${item.id}')" title="삭제">✕</button>`;
       return `<div class="dm-card${activeCls}">
         <div class="dm-card-main">
-          <div class="dm-card-name">${escapeHtml(item.name)}${ppTag}</div>
+          <div class="dm-card-name">${escapeHtml(item.name)}</div>
           <div class="dm-card-dates"><span class="dm-start"><span class="dm-nw">${fmtDate(startD)}</span> 시작 · 주기 <b>${item.period}${unitLabel(item.unit)}</b></span><span class="dm-due"><span class="dm-sep">· </span>만료 ${dueHtml}</span></div>
         </div>
         <div class="dm-card-footer">
@@ -7048,7 +7142,7 @@ window.moveSelectedDown = moveSelectedDown;
         const d = x.diffDays;
         const cls = d <= 0 ? 'over' : 'soon';
         const txt = d < 0 ? `${Math.abs(d)}일 지남` : d === 0 ? 'D-Day' : `D-${d}`;
-        const sub = (x.isFutureStart ? `교체예정 ${fmtDate(x.startD)}` : `만료 ${fmtDate(x.due)}`);
+        const sub = (x.isFutureStart ? `시작예정 ${fmtDate(x.startD)}` : `만료 ${fmtDateHtml(x.due)}`);
         return `<div class="dm-alert-item"><div><div class="dm-alert-name">${escapeHtml(x.item.name)}</div><div class="dm-alert-sub">${sub}</div></div><div class="dm-alert-dd ${cls}">${txt}</div></div>`;
       }).join('')}
       <button type="button" class="dm-alert-go" onclick="closeDateAlert(); switchTab('datemanage')">날짜관리 탭으로 이동</button>
@@ -7326,7 +7420,7 @@ window.moveSelectedDown = moveSelectedDown;
     ov.innerHTML = `<div class="dm-pp-panel" role="dialog" aria-label="날짜 미루기">
       <div class="dm-pp-title">⏭ "${escapeHtml(item.name)}" 미루기</div>
       <div class="dm-today dm-today-pp" style="margin-bottom:8px;">${todayLabelPopupHtml()}</div>
-      <div class="dm-pp-sub">현재 만료일 ${fmtDate(due)}</div>
+      <div class="dm-pp-sub">현재 만료일 ${fmtDateHtml(due)}</div>
       <div class="dm-pp-quick">
         <button type="button" class="dm-pp-chip" onclick="setPostponeDate('${toYmd(plus1)}')">+1일</button>
         <button type="button" class="dm-pp-chip" onclick="setPostponeDate('${toYmd(plus2)}')">+2일</button>
@@ -7375,7 +7469,8 @@ window.moveSelectedDown = moveSelectedDown;
       const day = dd && !isNaN(dd) ? dd.getDay() : -1;
       if (txtEl) txtEl.textContent = day >= 0 ? `${dd.getFullYear()}.${dd.getMonth() + 1}.${dd.getDate()}` : '날짜 선택';
       dowEl.textContent = day >= 0 ? ['일','월','화','수','목','금','토'][day] : '';
-      dowEl.className = 'pay-dow' + (day === 0 ? ' sun' : day === 6 ? ' sat' : '');
+      const isHol = day >= 0 && window.krHoliday && window.krHoliday(dateEl.value);
+      dowEl.className = 'pay-dow' + (isHol || day === 0 ? ' sun' : day === 6 ? ' sat' : '');
     }
     const item = dateItems.find(i => i.id === postponingId);
     const warn = document.getElementById('dm-pp-warn');
@@ -8707,7 +8802,8 @@ function downloadSource() {
     const lastMon = new Date(first); lastMon.setDate(first.getDate() - ((first.getDay() + 6) % 7));
     if ((p.hold || []).includes(ymd(lastMon))) first = lastMon; // 월이 바뀌는 주를 앞달 급여에 묶기로 한 경우(취소 선택) → 앞달(월요일이 속한 달) 급여로 표시
     const L = [];
-    L.push((p.name.trim() ? p.name.trim() + '님 ' : '') + (first.getMonth() + 1) + '월 급여 계산 상세 내역 보내드립니다.', '');
+    if (p.name.trim()) L.push(p.name.trim() + '님,');
+    L.push((first.getMonth() + 1) + '월 급여 계산 상세 내역 보내드립니다.', '');
     L.push('- 주별 근무내역');
     list.forEach(w => {
       L.push('  [' + w.label + ']');
@@ -8774,7 +8870,7 @@ function downloadSource() {
     const dowEl = el.querySelector('.pay-dow');
     const day = r.d ? parseDate(r.d).getDay() : -1;
     dowEl.textContent = day >= 0 ? DOW[day] : '';
-    dowEl.className = 'pay-dow' + (day === 0 ? ' sun' : day === 6 ? ' sat' : '');
+    dowEl.className = 'pay-dow' + ((day === 0 || (r.d && window.krHoliday && window.krHoliday(r.d))) ? ' sun' : day === 6 ? ' sat' : '');
     el.querySelector('.pay-h').textContent = h > 0 ? fmt(h) + 'h' : '';
   }
 
@@ -9059,19 +9155,20 @@ function downloadSource() {
       if (key === calSel) inGrid = true;
       const cls = ['pay-cal-d'];
       if (dt.getMonth() !== m - 1) cls.push('out');
-      if (dow === 0) cls.push('sun'); else if (dow === 6) cls.push('sat');
+      const hol = window.krHoliday ? window.krHoliday(key) : '';
+      if (hol) cls.push('hol'); else if (dow === 0) cls.push('sun'); else if (dow === 6) cls.push('sat');
       if (r) { cls.push('has'); if (r.mod) cls.push('mod'); if (payYm(p, key) !== ym) cls.push('foreign'); }
       if (key === todayKey) cls.push('today');
       if (key === calSel) cls.push('sel');
       const hh = r ? hoursOf(r) : 0;
-      h += '<button type="button" class="' + cls.join(' ') + '" data-d="' + key + '"><span class="n">' + dt.getDate() + '</span><span class="h">' + (hh > 0 ? fmt(hh) + 'h' : '') + '</span></button>';
+      h += '<button type="button" class="' + cls.join(' ') + '" data-d="' + key + '"' + (hol ? ' title="' + hol + '"' : '') + '><span class="n">' + dt.getDate() + '</span><span class="h">' + (hh > 0 ? fmt(hh) + 'h' : '') + '</span></button>';
     }
     h += '</div>';
     if (!inGrid) calSel = null;
     if (calSel) {
       const r = byD[calSel], dt = parseDate(calSel), t = r || state.bulk;
       h += '<div class="pay-cd">' +
-        '<div class="pay-cd-head"><span class="pay-cd-date">' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + DOW[dt.getDay()] + ')</span>' +
+        '<div class="pay-cd-head"><span class="pay-cd-date"' + (window.krHoliday && window.krHoliday(calSel) ? ' style="color:#d33"' : '') + '>' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + DOW[dt.getDay()] + ')</span>' +
         '<span class="pay-cd-badge' + (r ? ' on' : '') + (r && r.mod ? ' mod' : '') + '">' + (r ? (r.mod ? '수정됨' : '근무일') : '스케줄 없음') + '</span>' +
         '<button type="button" class="pay-cd-x" data-act="close" aria-label="닫기">✕</button></div>' +
         '<div class="pay-cd-grid">' +
