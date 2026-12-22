@@ -7427,7 +7427,7 @@ window.moveSelectedDown = moveSelectedDown;
       document.body.appendChild(ov);
     }
     ov.innerHTML = `<div class="dm-pp-panel" role="dialog" aria-label="만료일 변경">
-      <div class="dm-pp-title">📅 "${escapeHtml(item.name)}" 만료일 변경</div>
+      <div class="dm-pp-title">"${escapeHtml(item.name)}" 만료일 변경</div>
       <div class="dm-today dm-today-pp" style="margin-bottom:8px;">${todayLabelPopupHtml()}</div>
       <div class="dm-pp-sub">현재 만료일 ${fmtDateHtml(due)}</div>
       <div class="dm-pp-quick">
