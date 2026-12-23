@@ -507,7 +507,7 @@
   .tab-bar-wrap:not(.scrolled-end) .tab-scroll-next { opacity: 1; pointer-events: auto; }
   /* 레시피 검색 카테고리 칩 바 좌우 스크롤 화살표 */
   .chips-wrap {
-    position: relative;
+    position: relative; isolation: isolate; /* 화살표(z-index 62)가 상단 탭바 위로 올라오지 않게 */
     display: flex; align-items: stretch;
     margin-bottom: 1.5rem;
   }
@@ -814,8 +814,7 @@
   }
   .checklist-page .item-text::after { content: ''; display: table; clear: both; }
   .checklist-page .item-edit,
-  .checklist-page .item-delete,
-  .checklist-page .item-drag {
+  .checklist-page .item-delete {
     width: 26px; height: 26px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
     border-radius: 50%; border: none; background: transparent;
@@ -824,29 +823,17 @@
   }
   /* 버튼 자체 크기(=보이는 크기)는 그대로 두고, 터치 인식 영역만 보이지 않게 넓힙니다 */
   .checklist-page .item-edit::after,
-  .checklist-page .item-delete::after,
-  .checklist-page .item-drag::after {
+  .checklist-page .item-delete::after {
     content: ''; position: absolute; top: -9px; bottom: -9px; left: -4px; right: -4px;
   }
   .checklist-page .item-edit { font-size: 13px; }
   .checklist-page .item-edit:hover { background: #eef2ff; color: #4f46e5; }
   .checklist-page .item-delete:hover { background: #fee2e2; color: #ef4444; }
-  .checklist-page .item-drag {
-    font-size: 15px; cursor: grab; touch-action: none; user-select: none;
-  }
-  .checklist-page .item-drag:hover { background: #f0ede8; color: #555; }
-  .checklist-page .item-drag:active { cursor: grabbing; }
-  .checklist-page .item-drag.armed {
-    background: #e8e4dc; color: #333;
-    transform: scale(1.12); cursor: grabbing;
-  }
-  .checklist-page .item-drag.armed { background: #e8e4dc; color: #333; }
-  .checklist-page .item.dragging { opacity: 0.35; }
-  .item-drag-ghost {
-    position: fixed; z-index: 1000; pointer-events: none; margin: 0;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.18); border-radius: 12px;
-    background: #fff; opacity: 0.97;
-  }
+  /* 순서 변경 핸들: 운동플래너(.wk-grip)와 같은 방식, 항목 왼쪽 */
+  .checklist-page .item-grip { flex: 0 0 34px; align-self: stretch; min-height: 32px; margin: -4px -6px -4px -8px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 20px; line-height: 1; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .checklist-page .card.sorting .item { position: relative; transition: transform .15s; }
+  .checklist-page .card.sorting .item.drag { transition: none; z-index: 5; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  html.dark-mode .checklist-page .card.sorting .item.drag { background: #2c2c2c !important; }
 
   /* ── 날짜관리 탭 ── */
   .dm-form {
@@ -912,6 +899,9 @@
   #view-datemanage .dm-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   #view-datemanage .dm-cal-title { flex: 1; text-align: center; font-size: 14px; font-weight: 700; color: #333; cursor: pointer; user-select: none; }
   #view-datemanage .dm-cal-nav { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e3ded5; background: #fff; color: #666; cursor: pointer; font-size: 12px; padding: 0; font-family: inherit; }
+  .cal-today { height: 32px; padding: 0 12px; margin-left: auto; flex-shrink: 0; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #pay-cal-today { margin-right: 8px; }
+  html.dark-mode .cal-today { background: #2b2b2b; border-color: #555; color: #e5e5e5; }
   #view-datemanage .dm-cal-nav:active { background: #f1ede4; }
   #view-datemanage .dm-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   #view-datemanage .dm-cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: #888; padding: 2px 0 4px; }
@@ -1386,6 +1376,7 @@
   #view-workout .wk-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
   #view-workout .wk-parts { font-size: 24px; font-weight: 800; line-height: 1.3; color: #1a1a1a; margin: 8px 0 14px; text-align: center; word-break: keep-all; }
   #view-workout .wk-parts.rest { color: #999; }
+  #view-workout .wk-parts.off { color: #dc2626; }
   #view-workout .wk-chiplabel { font-size: 12px; font-weight: 700; color: #888; margin: 22px 0 6px; }
   #view-workout .wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   #view-workout .wk-chip { height: 34px; padding: 0 12px; border: 1px solid #ddd; border-radius: 17px; background: #fff; color: #333; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
@@ -3250,6 +3241,7 @@
         <button type="button" class="dm-cal-nav" id="dm-cal-prev" aria-label="이전 달">◀</button>
         <div class="dm-cal-title" id="dm-cal-title" title="오늘 날짜로 이동">📅 달력</div>
         <button type="button" class="dm-cal-nav" id="dm-cal-next" aria-label="다음 달">▶</button>
+        <button type="button" class="cal-today" id="dm-cal-today">오늘</button>
       </div>
       <div id="dm-cal-body"></div>
     </div>
@@ -3485,7 +3477,7 @@
         </div>
       </div>
       <div class="pay-cal" id="pay-cal">
-        <div class="pay-cal-title" id="pay-cal-toggle"><span id="pay-cal-title">📅 달력</span><span class="pc-form-toggle-icon" id="pay-cal-icon">▲ 접기</span></div>
+        <div class="pay-cal-title" id="pay-cal-toggle"><span id="pay-cal-title">📅 달력</span><button type="button" class="cal-today" id="pay-cal-today">오늘</button><span class="pc-form-toggle-icon" id="pay-cal-icon">▲ 접기</span></div>
         <div class="pay-cal-body" id="pay-cal-body"></div>
       </div>
       <div class="pay-bulk">
@@ -4660,11 +4652,13 @@ function renderChecklist(type) {
         ? `<div class="item-actions" id="cl-actions-${type}-${it.id}">
              <button class="item-edit" onclick="event.stopPropagation();edit${cap}Item('${it.id}')" title="수정">✎</button>
              <button class="item-delete" onclick="event.stopPropagation();delete${cap}Item('${it.id}')" title="삭제">×</button>
-             <span class="item-drag" title="드래그해서 순서 변경"
-               onpointerdown="startItemDrag(event,'${type}',${sIdx})" onclick="event.stopPropagation()">⠿</span>
            </div>`
         : '';
+      const grip = (type === 'opening' || type === 'closing')
+        ? `<span class="item-grip" data-type="${type}" data-sidx="${sIdx}" aria-label="끌어서 순서 바꾸기" onclick="event.stopPropagation()">☰</span>`
+        : '';
       return `<div class="item" id="cl-item-${type}-${it.id}" data-iidx="${it.iIdx}" onclick="toggleChecklistItem('${type}','${it.id}')">
+        ${grip}
         <div class="checkbox">${CHECK_ICON}</div>
         <div class="item-text"><span class="item-label" id="cl-label-${type}-${it.id}">${escapeHtml(it.label)}</span>${editableActions}</div>
       </div>`;
@@ -5283,236 +5277,84 @@ window.deleteClosingItem = deleteClosingItem;
    오픈/마감 공통: 체크리스트 항목 드래그 앤 드롭으로 순서 변경
    (같은 섹션 안에서만 이동 가능. 체크된 항목은 화면에 안 보이므로
    그 슬롯(인덱스)은 그대로 두고, 안 보이는 항목들끼리만 자리를 바꿉니다.)
-
-   스크롤 중 실수로 드래그가 시작되는 것을 막기 위해, 손가락을 일정 시간
-   (DRAG_HOLD_MS) 동안 가만히 누르고 있어야 실제 드래그가 시작됩니다.
-   그 전에 손가락이 일정 거리 이상 움직이면(=스크롤로 판단) 드래그를 취소하고
-   평범한 스크롤 동작을 그대로 허용합니다.
 ============================================================ */
-let dragState = null;
-const DRAG_HOLD_MS = 350;
-const DRAG_MOVE_CANCEL_PX = 10;
-let dragArm = null;
-let bodyScrollLockY = null;
-
-// 드래그 중 모바일 화면이 스크롤(또는 바운스)되는 것을 막기 위해 body를 그 자리에 고정합니다.
-function lockBodyScroll() {
-  if (bodyScrollLockY !== null) return; // 이미 잠겨 있으면 무시
-  bodyScrollLockY = window.scrollY || window.pageYOffset || 0;
-  document.body.style.position = 'fixed';
-  document.body.style.top = (-bodyScrollLockY) + 'px';
-  document.body.style.left = '0';
-  document.body.style.right = '0';
-  document.body.style.width = '100%';
-}
-
-function unlockBodyScroll() {
-  if (bodyScrollLockY === null) return;
-  const y = bodyScrollLockY;
-  bodyScrollLockY = null;
-  document.body.style.position = '';
-  document.body.style.top = '';
-  document.body.style.left = '';
-  document.body.style.right = '';
-  document.body.style.width = '';
-  window.scrollTo(0, y);
-}
-
-function startItemDrag(e, type, sIdx) {
-  if (e.pointerType === 'mouse' && e.button !== 0) return;
-  // 이동 핸들은 CSS에서 touch-action: none 으로 고정되어 있어서(아래 .item-drag 참고),
-  // 이 핸들을 누른 시점부터는 브라우저가 절대 자체적으로 화면을 스크롤하지 않는다.
-  // (touch-action은 손가락이 처음 닿는 순간의 값으로 제스처 내내 고정되기 때문에,
-  //  드래그가 실제로 시작된 뒤에 값을 바꾸는 방식은 모바일에서 이미 시작된 스크롤을
-  //  막지 못해 "화면이 움직이며 항목을 놓치는" 문제가 있었다. 처음부터 none으로 두고
-  //  아래 onArmMove의 이동거리 판정으로만 드래그 의도를 확인한다.)
-  if (e.pointerType !== 'touch') e.preventDefault();
-  e.stopPropagation();
-  cancelDragArm();
-
-  const handleEl = e.currentTarget; // setTimeout 안에서는 currentTarget이 null이 되므로 미리 저장
-  const startX = e.clientX, startY = e.clientY;
-  const pointerType = e.pointerType;
-
-  const onArmMove = (ev) => {
-    if (!dragArm) return;
-    const dx = Math.abs(ev.clientX - startX), dy = Math.abs(ev.clientY - startY);
-    if (dx > DRAG_MOVE_CANCEL_PX || dy > DRAG_MOVE_CANCEL_PX) {
-      cancelDragArm();
-      // 이동 버튼을 누르자마자(꾹 누르기 전에) 움직였다면 드래그가 아니라 스크롤을 하려던
-      // 것으로 본다. touch-action: none 때문에 브라우저가 이 손가락으로는 화면을 스크롤해
-      // 주지 않으므로, 남은 손가락 이동을 그대로 스크롤량으로 변환해서 직접 화면을 움직여준다.
-      if (pointerType === 'touch') followAsManualScroll(ev);
-    }
+// 운동플래너와 같은 방식: ☰ 를 길게 누르면(0.35초) 순서 바꾸기 모드가 되고, 그 상태에서 끌면 줄이 움직여요.
+// 그냥 손가락을 움직이면 평소처럼 화면이 스크롤돼요. (마우스는 누르자마자 바로 끌기)
+let itemDragActive = false;
+document.addEventListener('touchmove', ev => { if (itemDragActive && ev.cancelable) ev.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.item-grip')) e.preventDefault(); });
+document.addEventListener('pointerdown', e => {
+  const grip = e.target.closest && e.target.closest('.item-grip');
+  if (!grip || itemDragActive || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const row = grip.closest('.item');
+  const card = row.parentElement;
+  const rows = Array.from(card.querySelectorAll(':scope > .item'));
+  const k = rows.indexOf(row);
+  if (k < 0 || rows.length < 2) return;
+  const sx = e.clientX, sy = e.clientY;
+  let lastY = sy, y0 = sy, j = k, started = false, timer = null, rects = [], s0 = 0, raf = 0, moved = false;
+  const begin = () => {
+    if (!row.isConnected) return;
+    started = true; itemDragActive = true; y0 = lastY; s0 = window.scrollY;
+    raf = requestAnimationFrame(autoScroll);
+    rects = rows.map(r => r.getBoundingClientRect());
+    card.classList.add('sorting');
+    row.classList.add('drag');
+    try { grip.setPointerCapture(e.pointerId); } catch (x) {}
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) {} }
   };
-  const onArmRelease = () => cancelDragArm();
-
-  window.addEventListener('pointermove', onArmMove);
-  window.addEventListener('pointerup', onArmRelease);
-  window.addEventListener('pointercancel', onArmRelease);
-
-  const timer = setTimeout(() => {
-    window.removeEventListener('pointermove', onArmMove);
-    window.removeEventListener('pointerup', onArmRelease);
-    window.removeEventListener('pointercancel', onArmRelease);
-    handleEl.classList.remove('armed');
-    dragArm = null;
-    if (navigator.vibrate) { try { navigator.vibrate(6); } catch (_) {} }
-    beginItemDrag(handleEl, type, sIdx, startX, startY);
-  }, DRAG_HOLD_MS);
-
-  handleEl.classList.add('armed');
-  dragArm = { timer, onArmMove, onArmRelease };
-}
-
-// 이동 버튼 위에서 시작된 스크롤 제스처를 이어받아 직접 화면을 움직여줍니다.
-// (touch-action: none 때문에 브라우저가 이 손가락으로는 자동 스크롤을 해주지 않으므로 필요)
-// 손을 뗄 때는 마지막 속도로 서서히 감속하는 관성(모멘텀) 스크롤을 흉내내서
-// 네이티브 스크롤처럼 매끄럽게 멈추도록 합니다.
-function followAsManualScroll(initialEv) {
-  let lastY = initialEv.clientY;
-  let lastT = initialEv.timeStamp || performance.now();
-  let velocity = 0; // px/ms, 최근 이동 속도 (감속 시작 속도로 사용)
-  let momentumRAF = null;
-
-  const stopMomentum = () => {
-    if (momentumRAF !== null) {
-      cancelAnimationFrame(momentumRAF);
-      momentumRAF = null;
-    }
-  };
-
-  const onMove = (ev) => {
-    stopMomentum();
-    const now = ev.timeStamp || performance.now();
-    const dy = lastY - ev.clientY;
-    const dt = Math.max(1, now - lastT); // 0으로 나눔 방지
-    if (dy !== 0) window.scrollBy(0, dy);
-    // 순간 속도를 다음 프레임 값에 크게 흔들리지 않도록 이전 값과 살짝 섞어(smoothing) 계산
-    velocity = velocity * 0.3 + (dy / dt) * 0.7;
+  const move = ev => {
     lastY = ev.clientY;
-    lastT = now;
-  };
-
-  // 손을 뗀 시점의 속도로 시작해서 매 프레임 감속시키며 계속 스크롤합니다.
-  // (마찰계수 0.95 정도면 네이티브 iOS/안드로이드 관성 스크롤과 비슷한 감속 느낌)
-  const startMomentum = () => {
-    const FRICTION = 0.95;
-    const MIN_VELOCITY = 0.02; // 이보다 느려지면 멈춘 것으로 간주
-    let v = velocity;
-    let lastFrameT = performance.now();
-    const step = (now) => {
-      const dt = now - lastFrameT;
-      lastFrameT = now;
-      if (Math.abs(v) < MIN_VELOCITY) {
-        momentumRAF = null;
-        return;
-      }
-      window.scrollBy(0, v * dt);
-      v *= Math.pow(FRICTION, dt / 16.7); // 프레임 간격이 달라도 감속 속도가 일정하도록 보정
-      momentumRAF = requestAnimationFrame(step);
-    };
-    momentumRAF = requestAnimationFrame(step);
-  };
-
-  const onEnd = () => {
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onEnd);
-    window.removeEventListener('pointercancel', onEnd);
-    startMomentum();
-  };
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onEnd);
-  window.addEventListener('pointercancel', onEnd);
-}
-
-function cancelDragArm() {
-  if (!dragArm) return;
-  clearTimeout(dragArm.timer);
-  window.removeEventListener('pointermove', dragArm.onArmMove);
-  window.removeEventListener('pointerup', dragArm.onArmRelease);
-  window.removeEventListener('pointercancel', dragArm.onArmRelease);
-  document.querySelectorAll('.checklist-page .item-drag.armed').forEach(el => el.classList.remove('armed'));
-  dragArm = null;
-}
-
-function beginItemDrag(handleEl, type, sIdx, clientX, clientY) {
-  const itemEl = handleEl.closest('.item');
-  if (!itemEl) return;
-  const container = itemEl.parentElement;
-  const rect = itemEl.getBoundingClientRect();
-
-  const ghost = itemEl.cloneNode(true);
-  ghost.classList.add('item-drag-ghost');
-  ghost.style.width = rect.width + 'px';
-  ghost.style.margin = '0';
-  ghost.style.left = rect.left + 'px';
-  ghost.style.top = rect.top + 'px';
-  // .item 관련 스타일은 .checklist-page 하위에서만 적용되므로,
-  // ghost도 반드시 .checklist-page 안에 붙여야 스타일이 깨지지 않음
-  const pageEl = itemEl.closest('.checklist-page') || document.body;
-  pageEl.appendChild(ghost);
-
-  itemEl.classList.add('dragging');
-  // 이동 핸들은 CSS에서 항상 touch-action: none 이라 이미 스크롤이 막혀 있지만,
-  // 혹시 모를 기기별 예외 상황에 대비해 명시적으로도 한 번 더 막아준다.
-  handleEl.style.touchAction = 'none';
-  // 모바일에서는 touch-action을 이 시점에 바꿔도 이미 시작된 터치 제스처에는
-  // 적용되지 않아(브라우저가 touchstart 시점 값으로 고정) 드래그 중 화면이
-  // 계속 스크롤되어 버립니다. body를 강제로 고정시켜 확실히 막습니다.
-  lockBodyScroll();
-
-  dragState = {
-    type, sIdx: Number(sIdx), itemEl, container, ghost,
-    offsetX: clientX - rect.left,
-    offsetY: clientY - rect.top
-  };
-
-  window.addEventListener('pointermove', onItemDragMove);
-  window.addEventListener('pointerup', onItemDragEnd);
-  window.addEventListener('pointercancel', onItemDragEnd);
-}
-
-function onItemDragMove(e) {
-  if (!dragState) return;
-  e.preventDefault();
-  const { ghost, offsetX, offsetY, container, itemEl } = dragState;
-  ghost.style.left = (e.clientX - offsetX) + 'px';
-  ghost.style.top = (e.clientY - offsetY) + 'px';
-
-  const siblings = Array.from(container.querySelectorAll(':scope > .item')).filter(el => el !== itemEl);
-  const pointerY = e.clientY;
-  for (const sib of siblings) {
-    const r = sib.getBoundingClientRect();
-    const mid = r.top + r.height / 2;
-    const itemComesAfterSib = !!(sib.compareDocumentPosition(itemEl) & Node.DOCUMENT_POSITION_FOLLOWING);
-    if (pointerY < mid && itemComesAfterSib) {
-      container.insertBefore(itemEl, sib);
-      break;
-    } else if (pointerY > mid && !itemComesAfterSib) {
-      container.insertBefore(itemEl, sib.nextSibling);
-      break;
+    if (!started) { // 길게 누르기 전에 움직이면 스크롤로 보고 취소
+      if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) finish({ type: 'pointercancel' });
+      return;
     }
-  }
-}
-
-function onItemDragEnd() {
-  if (!dragState) return;
-  const { type, sIdx, itemEl, container, ghost } = dragState;
-  window.removeEventListener('pointermove', onItemDragMove);
-  window.removeEventListener('pointerup', onItemDragEnd);
-  window.removeEventListener('pointercancel', onItemDragEnd);
-  ghost.remove();
-  itemEl.classList.remove('dragging');
-  const handleEl = itemEl.querySelector('.item-drag');
-  if (handleEl) handleEl.style.touchAction = '';
-  unlockBodyScroll();
-
-  const newOrderIidx = Array.from(container.querySelectorAll(':scope > .item')).map(el => Number(el.dataset.iidx));
-  dragState = null;
-
-  applyItemReorder(type, sIdx, newOrderIidx);
-}
+    if (Math.abs(ev.clientY - y0) > 8) moved = true;
+    place();
+  };
+  // 끌고 있는 동안 화면 위·아래 끝에 가까이 가면 자동으로 스크롤해요. (끝에 가까울수록 빠르게)
+  const autoScroll = () => {
+    if (!row.isConnected) { finish({ type: 'pointercancel' }); return; }
+    const EDGE = 90, MAX = 14;
+    const box = card.getBoundingClientRect();
+    let v = 0;
+    if (lastY < EDGE && box.top < EDGE) v = -MAX * Math.min(1, (EDGE - lastY) / EDGE);
+    else if (lastY > window.innerHeight - EDGE && box.bottom > window.innerHeight - EDGE) v = MAX * Math.min(1, (lastY - window.innerHeight + EDGE) / EDGE);
+    if (moved && v) { window.scrollBy(0, v); place(); }
+    raf = requestAnimationFrame(autoScroll);
+  };
+  const place = () => {
+    const dy = lastY - y0 + window.scrollY - s0; // 스크롤된 거리까지 더해요
+    const h = rects[k].height; // 항목마다 높이가 달라서, 끄는 항목의 높이만큼 다른 항목을 밀어요
+    row.style.transform = 'translateY(' + dy + 'px)';
+    const mid = rects[k].top + h / 2 + dy;
+    j = rects.filter((r, m) => m !== k && mid > r.top + r.height / 2).length;
+    rows.forEach((r, m) => {
+      if (m === k) return;
+      r.style.transform = (k < j && m > k && m <= j) ? 'translateY(' + (-h) + 'px)' : (k > j && m >= j && m < k) ? 'translateY(' + h + 'px)' : '';
+    });
+  };
+  const finish = ev => {
+    clearTimeout(timer);
+    cancelAnimationFrame(raf);
+    grip.removeEventListener('pointermove', move);
+    grip.removeEventListener('pointerup', finish);
+    grip.removeEventListener('pointercancel', finish);
+    if (!started) return;
+    itemDragActive = false;
+    card.classList.remove('sorting');
+    rows.forEach(r => { r.style.transform = ''; r.classList.remove('drag'); });
+    if (ev.type !== 'pointercancel' && j !== k && row.isConnected) {
+      const order = rows.map(r => Number(r.dataset.iidx));
+      order.splice(j, 0, order.splice(k, 1)[0]);
+      applyItemReorder(grip.dataset.type, Number(grip.dataset.sidx), order);
+    }
+  };
+  grip.addEventListener('pointermove', move);
+  grip.addEventListener('pointerup', finish);
+  grip.addEventListener('pointercancel', finish);
+  if (e.pointerType === 'mouse') { e.preventDefault(); begin(); } else { timer = setTimeout(begin, 350); }
+});
 
 // 드래그로 정해진 새 순서를 실제 checklistData에 반영합니다.
 function applyItemReorder(type, sIdx, newOrderIidx) {
@@ -5537,7 +5379,6 @@ function applyItemReorder(type, sIdx, newOrderIidx) {
   renderChecklist(type);
 }
 
-window.startItemDrag = startItemDrag;
 
 (async function initChecklistState() {
   checklistState.opening[checklistActiveDay.opening] = await loadChecklistState('opening', checklistActiveDay.opening);
@@ -7065,6 +6906,7 @@ window.moveSelectedDown = moveSelectedDown;
     };
     document.getElementById('dm-cal-prev').addEventListener('click', () => moveMonth(-1));
     document.getElementById('dm-cal-next').addEventListener('click', () => moveMonth(1));
+    document.getElementById('dm-cal-today').addEventListener('click', () => document.getElementById('dm-cal-title').click());
     document.getElementById('dm-cal-title').addEventListener('click', () => {
       const t = new Date(); dmCalY = t.getFullYear(); dmCalM = t.getMonth(); dmCalSel = toYmd(t); renderDmCal();
     });
@@ -9298,6 +9140,11 @@ function downloadSource() {
     }
   }
   $('pay-cal-toggle').addEventListener('click', () => { state.calCollapsed = !state.calCollapsed; saveLocal(); renderCal(); });
+  $('pay-cal-today').addEventListener('click', e => {
+    e.stopPropagation(); // 달력 접기가 같이 눌리지 않게
+    const today = ymd(new Date());
+    state.ym = today.slice(0, 7); calSel = today; state.calCollapsed = false; saveLocal(); renderAll();
+  });
   $('pay-cal-body').addEventListener('click', e => {
     const act = e.target.closest('[data-act]'); if (act) { calAct(act.dataset.act); return; }
     const c = e.target.closest('.pay-cal-d'); if (!c) return;
@@ -9604,7 +9451,7 @@ function downloadSource() {
       + (sel === todayKey ? '<span class="wk-dbadge">오늘</span>' : '')
       + '<span class="wk-dday">' + (blank ? '플랜 없음' : 'Day ' + (i + 1) + ' · ' + esc(st.cycle[i].n)) + '</span>'
       + '<button type="button" class="wk-x" data-act="close" aria-label="닫기">✕</button></div>'
-      + (blank ? '<div class="wk-parts rest">플랜 없음</div>' : st.cycle[i].p ? '<div class="wk-parts">' + esc(st.cycle[i].p.split('/').join(' · ')) + '</div>' : '<div class="wk-parts rest">' + esc(st.cycle[i].n) + '</div>')
+      + (blank ? '<div class="wk-parts rest">플랜 없음</div>' : st.cycle[i].n.trim() === '휴식' ? '<div class="wk-parts off">' + esc(st.cycle[i].p ? st.cycle[i].p.split('/').join(' · ') : st.cycle[i].n) + '</div>' : st.cycle[i].p ? '<div class="wk-parts">' + esc(st.cycle[i].p.split('/').join(' · ')) + '</div>' : '<div class="wk-parts rest">' + esc(st.cycle[i].n) + '</div>')
       + '<div class="wk-chiplabel">' + (blank ? '✏️ 이 날부터 플랜 시작' : '✏️ 운동 수정') + '</div>'
       + '<div class="wk-chips">' + chips + '</div>'
       + '<input type="text" class="dm-input" id="wk-memo" maxlength="100" placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
