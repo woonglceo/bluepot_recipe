@@ -9421,7 +9421,9 @@ function downloadSource() {
   let swapOpen = false;
 
   const L = () => st.cycle.length;
+  const START = '2026-12-15'; // 운동 시작일. 이 전 날짜는 빈칸이고 기록도 지워요
   function base(s) {
+    if (s < START) return -1;
     const a = st.anchors;
     let pick = a[0];
     for (let k = 0; k < a.length; k++) { if (a[k].d <= s) pick = a[k]; }
@@ -9431,6 +9433,7 @@ function downloadSource() {
   }
   function idxOf(s) {
     const n = L();
+    if (s < START) return -1;
     const v = (st.ov[s] !== undefined) ? st.ov[s] : base(s);
     return v < 0 ? -1 : ((v % n) + n) % n;
   }
@@ -9438,6 +9441,7 @@ function downloadSource() {
     const n = L();
     st.anchors.sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0));
     st.anchors.forEach(a => { a.i = a.i < 0 ? -1 : ((a.i % n) + n) % n; });
+    [st.ov, st.nt].forEach(o => Object.keys(o).forEach(k => { if (k < START) delete o[k]; }));
     Object.keys(st.ov).forEach(k => {
       st.ov[k] = st.ov[k] < 0 ? -1 : ((st.ov[k] % n) + n) % n;
       if (st.ov[k] === base(k)) delete st.ov[k];
@@ -9497,7 +9501,7 @@ function downloadSource() {
   // ── 선택한 날 ──
   function renderDetail() {
     const box = document.getElementById('wk-detail');
-    if (!sel) { box.innerHTML = ''; return; }
+    if (!sel || sel < START) { box.innerHTML = ''; return; }
     const d = parse(sel);
     const i = idxOf(sel);
     const todayKey = ymd(new Date());
@@ -9632,7 +9636,7 @@ function downloadSource() {
       const under = document.elementFromPoint(x, y);
       const next = under && under.closest('#wk-grid .wk-d');
       if (target) target.classList.remove('drop');
-      target = next && next !== cell ? next : null;
+      target = next && next !== cell && next.dataset.date >= START ? next : null;
       if (target) target.classList.add('drop');
     };
     const begin = () => {
@@ -9698,7 +9702,7 @@ function downloadSource() {
       swapOpen = !swapOpen; renderDetail();
     } else if (act === 'swapgo') {
       const v = (document.getElementById('wk-swap-date') || {}).value;
-      if (!DATE_RE.test(v || '') || v === sel) { alert('바꿀 다른 날짜를 골라주세요.'); return; }
+      if (!DATE_RE.test(v || '') || v === sel || v < START) { alert('바꿀 다른 날짜를 골라주세요.'); return; }
       const a = idxOf(sel), b = idxOf(v);
       setDay(sel, b); setDay(v, a); swapOpen = false;
       const dd = parse(v); vy = dd.getFullYear(); vm = dd.getMonth();
