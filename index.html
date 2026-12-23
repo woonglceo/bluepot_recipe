@@ -904,7 +904,7 @@
   html:not(.auth-known) .auth-gate { display: none; }
   .auth-form { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 24px auto; text-align: center; }
   .auth-msg { font-size: 12px; color: #dc2626; }
-  .auth-logout { display: none; margin: 0 0 8px auto; border: none; background: transparent; color: #999; font-size: 12px; text-decoration: underline; cursor: pointer; }
+  .auth-logout { display: none; float: right; margin: 0 0 0 8px; padding: 0; line-height: 32px; border: none; background: transparent; color: #999; font-size: 12px; text-decoration: underline; cursor: pointer; }
   html.authed .auth-form { display: none; }
   html.authed .auth-logout { display: block; }
   .cal-today { height: 32px; padding: 0 12px; margin-left: auto; flex-shrink: 0; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
@@ -9615,7 +9615,7 @@ function downloadSource() {
   });
 
   // ── 달력 날짜 끌어 옮기기 ──
-  // 운동이 있는 날짜를 길게 눌러(0.8초) 다른 날짜에 놓으면: 빈 날이면 이동, 일정이 있으면 서로 교환. (메모는 날짜에 그대로)
+  // 운동이 있는 날짜를 길게 눌러(0.5초) 다른 날짜에 놓으면: 빈 날이면 이동, 일정이 있으면 서로 교환. (메모는 날짜에 그대로)
   let dayDrag = false, dayDragged = false;
   document.addEventListener('touchmove', ev => { if (dayDrag && ev.cancelable) ev.preventDefault(); }, { passive: false });
   view.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.wk-d')) e.preventDefault(); });
@@ -9647,7 +9647,7 @@ function downloadSource() {
       if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
       place();
     };
-    const timer = setTimeout(begin, 800);
+    const timer = setTimeout(begin, 500);
     const move = ev => {
       x = ev.clientX; y = ev.clientY;
       if (started) place();
