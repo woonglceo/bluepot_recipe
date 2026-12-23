@@ -1376,7 +1376,6 @@
   #view-workout .wk-d.sat .n { color: #2f6fd0; } #view-workout .wk-d.sun .n, #view-workout .wk-d.hol .n { color: #d33; }
   #view-workout .wk-d.out { opacity: .4; }
   #view-workout .wk-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #2f6fd0; }
-  #view-workout .wk-d.mod::before { content: ''; position: absolute; left: 5px; bottom: 4px; width: 14px; height: 2px; border-radius: 1px; background: #e67e22; }
   #view-workout .wk-d.sel { box-shadow: 0 0 0 2px #1a1a1a; }
   #view-workout .wk-detail { background: #fff; border: 1px solid #e3ded5; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
   #view-workout .wk-dh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -9743,4 +9742,81 @@ function downloadSource() {
 })();
 </script>
 
+<style>
+  .tab-bar .tab-item { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .tab-bar .tab-item.tab-moving { position: relative; z-index: 5; box-shadow: 0 6px 16px rgba(0,0,0,.28); opacity: .95; }
+</style>
+<script>
+/* ===== 상단 탭 순서 바꾸기: 1.5초 꾹 누르면 순서 변경 모드 (순서는 이 기기에 저장) ===== */
+(function () {
+  const bar = document.getElementById('mainTabBar');
+  if (!bar) return;
+  const KEY = 'main-tab-order', HOLD_MS = 1500;
+  try {
+    (JSON.parse(localStorage.getItem(KEY)) || []).forEach(id => {
+      const b = document.getElementById(id);
+      if (b && b.parentElement === bar) bar.appendChild(b);
+    });
+  } catch (e) {}
+
+  let btn = null, timer = null, raf = 0, active = false, justDragged = false;
+  let sx = 0, sy = 0, x = 0, grab = 0, tx = 0;
+  const shown = el => el && el.offsetWidth > 0;
+  const sibling = (el, dir) => { do { el = el[dir]; } while (el && !shown(el)); return el; };
+  const center = el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+
+  function place() {
+    let other;
+    while ((other = sibling(btn, 'nextElementSibling')) && x > center(other)) bar.insertBefore(other, btn);
+    while ((other = sibling(btn, 'previousElementSibling')) && x < center(other)) bar.insertBefore(other, btn.nextSibling);
+    const natural = btn.getBoundingClientRect().left - tx;
+    tx = x - grab - natural;
+    btn.style.transform = 'translateX(' + tx + 'px)';
+  }
+  function autoScroll() {
+    const r = bar.getBoundingClientRect(), EDGE = 50;
+    const v = x < r.left + EDGE ? -7 : x > r.right - EDGE ? 7 : 0;
+    if (v && Math.abs(x - sx) > 8) { bar.scrollLeft += v; place(); }
+    raf = requestAnimationFrame(autoScroll);
+  }
+  function end() {
+    clearTimeout(timer); cancelAnimationFrame(raf);
+    if (active) {
+      btn.style.transform = ''; btn.classList.remove('tab-moving');
+      try { localStorage.setItem(KEY, JSON.stringify(Array.from(bar.children).map(b => b.id))); } catch (e) {}
+      justDragged = true; setTimeout(() => { justDragged = false; }, 350); // 손 뗄 때 탭이 눌리지 않게
+    }
+    active = false; btn = null;
+  }
+
+  bar.addEventListener('pointerdown', e => {
+    const t = e.target.closest('.tab-item');
+    if (!t || btn || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (!checkAdmin()) return; // 순서 변경은 관리자모드에서만
+    btn = t; sx = x = e.clientX; sy = e.clientY;
+    timer = setTimeout(() => {
+      active = true; tx = 0;
+      grab = x - btn.getBoundingClientRect().left;
+      btn.classList.add('tab-moving');
+      if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+      raf = requestAnimationFrame(autoScroll);
+    }, HOLD_MS);
+  });
+  window.addEventListener('pointermove', e => {
+    if (!btn) return;
+    x = e.clientX;
+    if (active) place();
+    else if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) end(); // 움직이면 그냥 스크롤
+  });
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+  document.addEventListener('touchmove', e => { if (active && e.cancelable) e.preventDefault(); }, { passive: false });
+  window.addEventListener('mousemove', e => { if (active) e.stopPropagation(); }, true); // 마우스 드래그 스크롤과 겹치지 않게
+  window.addEventListener('click', e => {
+    if (justDragged && bar.contains(e.target)) { e.stopPropagation(); e.preventDefault(); justDragged = false; }
+  }, true);
+  bar.addEventListener('contextmenu', e => e.preventDefault());
+  bar.addEventListener('dragstart', e => e.preventDefault());
+})();
+</script>
 </body></html>
