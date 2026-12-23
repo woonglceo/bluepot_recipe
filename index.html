@@ -2088,7 +2088,7 @@
   html.dark-mode .tab-item.tab-secret { color: #341900; background: #ebc5a4; } /* 관리자탭 #5c3d22 */
   html.dark-mode .tab-item.tab-secret.active { color: #000000; background: #e69d5a; } /* 선택 #92561f */
   html.dark-mode .tab-item.tab-secret.active::after { background: #733400; }
-  html.dark-mode #view-workout .wk-d.work { background: #cae0ff !important; border-color: #80aeed !important; }
+  html.dark-mode #view-workout .wk-d.work { background: #adcbf5 !important; border-color: #80aeed !important; }
   html.dark-mode #view-payroll .pay-cal-d.has:not(.mod):not(.foreign) { background: #e7d599 !important; border-color: #774600 !important; }
   html.dark-mode #view-payroll .pay-cal-d.has.mod:not(.foreign) { background: #77c993 !important; border-color: #007618 !important; }
   html.dark-mode #view-payroll .pay-cal-d.has.foreign:not(.mod) { background: #dddddd !important; border-color: #774600 !important; }
@@ -2108,6 +2108,8 @@
   /* 라이트모드: 휴식은 연노랑, 빈 날은 회색 + 테두리 */
   html:not(.dark-mode) #view-workout .wk-d.rest { background: #fff6c4 !important; border-color: #f0df85 !important; }
   html:not(.dark-mode) #view-workout .wk-d:not(.work):not(.rest):not(.out), html:not(.dark-mode) #view-payroll .pay-cal-d:not(.has):not(.out), html:not(.dark-mode) #view-datemanage .dm-cal-d:not(.has-due):not(.out) { background: #e8e8e8 !important; border-color: #cccccc !important; }
+  /* 다크모드 오늘 표시: 눈에 띄는 빨간 점 (화면 전체 반전 고려) */
+  html.dark-mode #view-workout .wk-d.today::after, html.dark-mode #view-payroll .pay-cal-d.today::after, html.dark-mode #view-datemanage .dm-cal-d.today::after { background: #c40000; }
   /* 일정 없는 날: 밝은 회색 칸 + 테두리 */
   html.dark-mode #view-workout .wk-d:not(.work):not(.rest), html.dark-mode #view-payroll .pay-cal-d:not(.has), html.dark-mode #view-datemanage .dm-cal-d:not(.has-due) { background: #e0e0e0 !important; border-color: #8e8e8e !important; }
 </style>
