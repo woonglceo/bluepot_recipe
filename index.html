@@ -9724,7 +9724,7 @@ function downloadSource() {
   if (REF) {
     adminReady.then(() => REF.get()).then(snapDoc => {
       loaded = true; knownStamp = stampOf(snapDoc);
-      if (snapDoc.exists) applyCloud(snapDoc.data()); else { norm(); renderAll(); refreshDirty(); } // 처음에는 기본 사이클이 "적용 대기" 상태로 보임
+      if (snapDoc.exists) applyCloud(snapDoc.data()); else { norm(); lastSynced = snap(); renderAll(); refreshDirty(); } // 저장한 적이 없어도, 직접 고치기 전에는 '미저장'으로 보지 않음
     }).catch(e => {
       console.error('운동플래너 불러오기 실패:', e);
       const bar = document.getElementById('pendingSync-workout');
