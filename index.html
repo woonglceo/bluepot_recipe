@@ -1360,6 +1360,49 @@
     .inventory-page .grid-item-label { font-size: 10.5px; }
     .inventory-page .grid-input { font-size: 10px; padding: 3px 2px; }
   }
+  /* ===== 운동플래너 탭 ===== */
+  #view-workout { max-width: 100%; overflow-x: clip; }
+  #view-workout .wk-cal { background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 10px 12px; margin-bottom: 12px; }
+  #view-workout .wk-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  #view-workout .wk-title { flex: 1; text-align: center; font-size: 15px; font-weight: 800; color: #1a1a1a; }
+  #view-workout .wk-nav { width: 34px; height: 34px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; font-size: 13px; cursor: pointer; padding: 0; }
+  #view-workout .wk-today { height: 34px; padding: 0 12px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; font-size: 12px; font-weight: 700; cursor: pointer; }
+  #view-workout .wk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  #view-workout .wk-dow { text-align: center; font-size: 11px; font-weight: 700; color: #888; padding: 2px 0 4px; }
+  #view-workout .wk-dow.sat { color: #2f6fd0; } #view-workout .wk-dow.sun { color: #d33; }
+  #view-workout .wk-d { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 52px; min-width: 0; padding: 0 2px; margin: 0; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-family: inherit; color: #1a1a1a; }
+  #view-workout .wk-d .n { font-size: 13px; font-weight: 700; line-height: 1; }
+  #view-workout .wk-d .l { max-width: 100%; font-size: 10.5px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #333; }
+  #view-workout .wk-d.sat .n { color: #2f6fd0; } #view-workout .wk-d.sun .n, #view-workout .wk-d.hol .n { color: #d33; }
+  #view-workout .wk-d.out { opacity: .4; }
+  #view-workout .wk-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: #2f6fd0; }
+  #view-workout .wk-d.mod::before { content: ''; position: absolute; left: 5px; bottom: 4px; width: 14px; height: 2px; border-radius: 1px; background: #e67e22; }
+  #view-workout .wk-d.sel { box-shadow: 0 0 0 2px #1a1a1a; }
+  #view-workout .wk-detail { background: #fff; border: 1px solid #e3ded5; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  #view-workout .wk-dh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  #view-workout .wk-ddate { font-size: 15px; font-weight: 800; color: #1a1a1a; }
+  #view-workout .wk-dbadge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e6efff; color: #2f6fd0; }
+  #view-workout .wk-dday { font-size: 12px; font-weight: 700; color: #777; }
+  #view-workout .wk-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
+  #view-workout .wk-parts { font-size: 13px; color: #555; margin: 2px 0 10px; min-height: 18px; }
+  #view-workout .wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  #view-workout .wk-chip { height: 34px; padding: 0 12px; border: 1px solid #ddd; border-radius: 17px; background: #fff; color: #333; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  #view-workout .wk-chip.on { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  #view-workout .wk-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  #view-workout .wk-act button { flex: 1 1 0; min-width: 0; height: 38px; padding: 0 8px; white-space: nowrap; font-size: 12.5px; }
+  #view-workout .wk-swap { display: flex; gap: 6px; margin-top: 8px; }
+  #view-workout .wk-swap .dm-input { flex: 1 1 auto; height: 38px; padding-top: 0; padding-bottom: 0; }
+  #view-workout .wk-swap button { flex: 0 0 64px; height: 38px; }
+  #view-workout .wk-hint { margin-top: 8px; font-size: 11px; color: #999; line-height: 1.5; }
+  #view-workout .wk-cycle { margin-bottom: 12px; }
+  #view-workout .wk-cbody { margin-top: 8px; }
+  #view-workout .wk-cycle.collapsed .wk-cbody { display: none; }
+  #view-workout .wk-crow { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  #view-workout .wk-cno { flex: 0 0 44px; font-size: 12px; font-weight: 700; color: #888; }
+  #view-workout .wk-crow .dm-input { height: 38px; padding-top: 0; padding-bottom: 0; min-width: 0; }
+  #view-workout .wk-crow .wk-cn { flex: 0 0 76px; }
+  #view-workout .wk-crow .wk-cp { flex: 1 1 auto; }
+  #view-workout .wk-cdel { flex: 0 0 30px; height: 38px; border: none; background: transparent; color: #c0392b; font-size: 15px; cursor: pointer; }
 </style>
 
 <style>
@@ -2017,6 +2060,7 @@
     <button class="tab-item tab-secret" id="tab-datemanage" style="display:none;" onclick="switchTab('datemanage')"><span class="tab-icon">📅</span>날짜관리</button>
     <button class="tab-item tab-secret" id="tab-pricecompare" style="display:none;" onclick="switchTab('pricecompare')"><span class="tab-icon">💰</span>가격비교</button>
     <button class="tab-item tab-secret" id="tab-payroll" style="display:none;" onclick="switchTab('payroll')"><span class="tab-icon">💬</span>급여문자</button>
+    <button class="tab-item tab-secret" id="tab-workout" style="display:none;" onclick="switchTab('workout')"><span class="tab-icon">🏋️</span>운동플래너</button>
     <button class="tab-item active" id="tab-recipe" onclick="switchTab('recipe')"><span class="tab-icon">🔍</span>레시피 검색</button>
     <button class="tab-item" id="tab-training" onclick="switchTab('training')"><span class="tab-icon">🎓</span>POS 트레이닝</button>
     <button class="tab-item" id="tab-opening" onclick="switchTab(window.lastChecklistTab || 'opening')"><span class="tab-icon">✅</span>오픈/마감 체크리스트</button>
@@ -3487,6 +3531,32 @@
       </div>
     </div>
   </div>
+
+  <div id="view-workout" class="checklist-page workout-page" style="display:none;">
+    <h1>운동플래너</h1>
+    <div class="subtitle">밀기 → 하체 → 당기기 → 휴식이 계속 반복돼요. 계획이 바뀌면 날짜를 눌러 고치세요</div>
+    <div class="pending-sync-bar" id="pendingSync-workout">
+      <span>⚠️ 변경사항이 아직 저장되지 않았어요</span>
+      <div class="pending-sync-actions">
+        <button class="pending-sync-btn" onclick="applyWorkout()">변경사항 적용</button>
+        <button class="pending-sync-cancel-btn" onclick="cancelWorkout()">취소</button>
+      </div>
+    </div>
+    <div class="wk-cal">
+      <div class="wk-head">
+        <button type="button" class="wk-nav" data-act="prev" aria-label="이전 달">◀</button>
+        <div class="wk-title" id="wk-title"></div>
+        <button type="button" class="wk-nav" data-act="next" aria-label="다음 달">▶</button>
+        <button type="button" class="wk-today" data-act="today">오늘</button>
+      </div>
+      <div class="wk-grid" id="wk-grid"></div>
+    </div>
+    <div id="wk-detail"></div>
+    <div class="wk-cycle collapsed" id="wk-cycle">
+      <div class="pc-form-toggle-header" id="wk-cycle-toggle"><span>🔁 운동 사이클 편집</span><span class="pc-form-toggle-icon" id="wk-cycle-icon">▼ 펼치기</span></div>
+      <div class="wk-cbody" id="wk-cbody"></div>
+    </div>
+  </div>
 </div>
 
 <!-- 체크리스트 클라우드 저장용 Firebase (Firestore) -->
@@ -3507,7 +3577,7 @@ const checklistDb = firebase.firestore();
 
 // 체크리스트 구성(항목 텍스트)/날짜관리처럼 "적용" 버튼을 눌러야만 파이어베이스에 반영되는
 // 화면들을 위한 공통 상태 표시 헬퍼입니다. type: 'opening' | 'closing' | 'datemanage'
-const pendingSyncState = { opening: false, closing: false, datemanage: false, recipes: false, pricecompare: false, payroll: false };
+const pendingSyncState = { opening: false, closing: false, datemanage: false, recipes: false, pricecompare: false, payroll: false, workout: false };
 function updatePendingSyncUI(type, isDirty) {
   pendingSyncState[type] = isDirty;
   const bar = document.getElementById('pendingSync-' + type);
@@ -3532,7 +3602,7 @@ window.reloadFromBrand = function () {
   }
 
   const hasPending = pendingSyncState.opening || pendingSyncState.closing || pendingSyncState.datemanage
-    || pendingSyncState.recipes || pendingSyncState.pricecompare || pendingSyncState.payroll;
+    || pendingSyncState.recipes || pendingSyncState.pricecompare || pendingSyncState.payroll || pendingSyncState.workout;
   if (isEditingRecipe || isEditingDateItem || isEditingPriceItem || hasPending) {
     if (!confirm('수정 중이거나 저장하지 않은 내용이 있어요. 저장하지 않고 새로고침할까요?')) return;
   }
@@ -3544,7 +3614,7 @@ window.addEventListener('beforeunload', function (e) {
   const isEditingRecipe = typeof editingRecipeId !== 'undefined' && editingRecipeId !== null;
   const isEditingDateItem = typeof window.isDateManageEditing === 'function' && window.isDateManageEditing();
   const isEditingPriceItem = typeof window.isPriceCompareEditing === 'function' && window.isPriceCompareEditing();
-  if (pendingSyncState.opening || pendingSyncState.closing || pendingSyncState.datemanage || pendingSyncState.recipes || pendingSyncState.pricecompare || pendingSyncState.payroll
+  if (pendingSyncState.opening || pendingSyncState.closing || pendingSyncState.datemanage || pendingSyncState.recipes || pendingSyncState.pricecompare || pendingSyncState.payroll || pendingSyncState.workout
       || isEditingRecipe || isEditingDateItem || isEditingPriceItem) {
     e.preventDefault();
     e.returnValue = '';
@@ -5691,7 +5761,7 @@ renderInventory();
 // 레시피 탭에서만 우하단 FAB 버튼 그룹을 표시합니다.
 // ── 관리자모드 확인: 관리자 탭(날짜관리·가격비교·급여문자)의 진입/수정/저장 때마다 호출 ──
 // ?pc=1 로 켠 관리자모드가 지금도 유지되고 있는지(다른 탭에서 ?pc=0 으로 껐을 수도 있음) 매번 다시 확인합니다.
-const ADMIN_TAB_KEYS = ['datemanage', 'pricecompare', 'payroll'];
+const ADMIN_TAB_KEYS = ['datemanage', 'pricecompare', 'payroll', 'workout'];
 function checkAdmin() {
   try {
     return isAdminMode === true && localStorage.getItem('showPriceTab') === '1';
@@ -5729,7 +5799,7 @@ window.requireAdmin = requireAdmin;
 ['click', 'input', 'change', 'keydown'].forEach(evt => {
   document.addEventListener(evt, e => {
     const t = e.target;
-    if (!t || !t.closest || !t.closest('#view-datemanage, #view-pricecompare, #view-payroll, #dmPostponeOverlay')) return;
+    if (!t || !t.closest || !t.closest('#view-datemanage, #view-pricecompare, #view-payroll, #view-workout, #dmPostponeOverlay')) return;
     if (checkAdmin()) return;
     e.stopImmediatePropagation();
     e.preventDefault();
@@ -5739,7 +5809,7 @@ window.requireAdmin = requireAdmin;
 
 function switchTab(tab) {
   if (ADMIN_TAB_KEYS.includes(tab) && !requireAdmin()) return; // 관리자 탭 진입 시 확인
-  const ALL_VIEWS = ['recipe', 'opening', 'closing', 'inventory', 'training', 'datemanage', 'pricecompare', 'payroll'];
+  const ALL_VIEWS = ['recipe', 'opening', 'closing', 'inventory', 'training', 'datemanage', 'pricecompare', 'payroll', 'workout'];
   // 오픈/마감은 탭 버튼 하나를 같이 쓰므로, 현재 탭은 보이는 화면 기준으로 판단합니다.
   const currentTab = ALL_VIEWS.find(t => { const v = document.getElementById('view-' + t); return v && v.style.display !== 'none'; }) || null;
   if (tab === currentTab) return; // 이미 보고 있는 탭이면 아무 것도 하지 않음
@@ -5774,7 +5844,7 @@ function switchTab(tab) {
 // 숨김탭(날짜관리·가격비교·급여문자)은 기본 숨김.
 // 주소 뒤에 ?pc=1 을 붙여 한 번 접속하면 숨김 탭이 이 기기(브라우저)에서만 계속 보임. ?pc=0 이면 다시 숨김.
 (function () {
-  const HIDDEN_TAB_IDS = ['tab-datemanage', 'tab-pricecompare', 'tab-payroll'];
+  const HIDDEN_TAB_IDS = ['tab-datemanage', 'tab-pricecompare', 'tab-payroll', 'tab-workout'];
   try {
     const p = new URLSearchParams(location.search).get('pc');
     if (p === '1') localStorage.setItem('showPriceTab', '1');
@@ -9390,6 +9460,288 @@ function downloadSource() {
   }
 
   renderAll(); revealActiveChip(); setTimeout(updateChipsFade, 100);
+})();
+</script>
+
+
+<script>
+/* ===== 운동플래너 탭 (관리자 전용) =====
+   Day1~4 사이클이 무한 반복되고, 날짜별로 바꾼 내용만 따로 기록합니다.
+   - anchors: "이 날은 Day N" 기준점. 날짜가 기준점보다 뒤면 거기서부터 사이클대로 계산
+   - ov: 그 날만 바꾼 운동 (사이클 번호)
+   - nt: 날짜별 메모
+   "변경사항 적용"을 눌러야 Firestore(workout/plan)에 저장되어 기기 간 공유됩니다. */
+(function () {
+  const view = document.getElementById('view-workout');
+  if (!view) return;
+  const REF = (typeof checklistDb !== 'undefined') ? checklistDb.collection('workout').doc('plan') : null;
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const PAL = [['#dbeafe', '#a9c8f5'], ['#dcfce7', '#9fdcb0'], ['#ede9fe', '#c4b5f0'], ['#eeeeee', '#d0d0d0'],
+               ['#ffedd5', '#f5c898'], ['#fce7f3', '#f2b3d4'], ['#fef9c3', '#e6d86a'], ['#cffafe', '#85dde8']];
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = s => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+  const dayNum = s => Math.round(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 86400000);
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const sortObj = o => Object.keys(o).sort().reduce((r, k) => { r[k] = o[k]; return r; }, {});
+
+  function defaults() {
+    return {
+      cycle: [
+        { n: '밀기', p: '가슴/어깨/삼두' },
+        { n: '하체', p: '하체/복근' },
+        { n: '당기기', p: '등/후면어깨/이두' },
+        { n: '휴식', p: '' }
+      ],
+      // 12/22 = Day 2(하체). 12/23은 원래 Day 3(당기기)였는데 Day 4(휴식)와 맞바꿈 → 12/23 휴식, 12/24 당기기, 12/25부터 다시 Day 1
+      anchors: [{ d: '2026-12-22', i: 1 }],
+      ov: { '2026-12-23': 3, '2026-12-24': 2 },
+      nt: {}
+    };
+  }
+  let st = defaults();
+  let lastSynced = '';
+  let loaded = false;
+  let knownStamp = 0;
+  let sel = ymd(new Date());
+  let vy = new Date().getFullYear(), vm = new Date().getMonth();
+  let swapOpen = false;
+
+  const L = () => st.cycle.length;
+  function base(s) {
+    const a = st.anchors;
+    let pick = a[0];
+    for (let k = 0; k < a.length; k++) { if (a[k].d <= s) pick = a[k]; }
+    const n = L();
+    return (((pick.i + dayNum(s) - dayNum(pick.d)) % n) + n) % n;
+  }
+  function idxOf(s) {
+    const n = L();
+    const v = (st.ov[s] !== undefined) ? st.ov[s] : base(s);
+    return ((v % n) + n) % n;
+  }
+  function norm() {
+    const n = L();
+    st.anchors.sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0));
+    st.anchors.forEach(a => { a.i = ((a.i % n) + n) % n; });
+    Object.keys(st.ov).forEach(k => {
+      st.ov[k] = ((st.ov[k] % n) + n) % n;
+      if (st.ov[k] === base(k)) delete st.ov[k];
+    });
+    Object.keys(st.nt).forEach(k => { if (!st.nt[k]) delete st.nt[k]; });
+  }
+  const snap = () => JSON.stringify({ cycle: st.cycle, anchors: st.anchors, ov: sortObj(st.ov), nt: sortObj(st.nt) });
+  function refreshDirty() {
+    if (!loaded) return;
+    updatePendingSyncUI('workout', snap() !== lastSynced);
+  }
+  function changed() { norm(); renderAll(); refreshDirty(); }
+
+  function sanitize(d) {
+    const out = defaults();
+    if (Array.isArray(d.cycle) && d.cycle.length >= 1 && d.cycle.length <= 10) {
+      out.cycle = d.cycle.map(x => ({ n: String((x && x.n) || '').slice(0, 8), p: String((x && x.p) || '').slice(0, 40) }));
+    }
+    const an = Array.isArray(d.anchors) ? d.anchors.filter(a => a && DATE_RE.test(a.d) && Number.isInteger(a.i) && a.i >= 0).map(a => ({ d: a.d, i: a.i })) : [];
+    out.anchors = an.length ? an : out.anchors;
+    out.ov = {};
+    if (d.ov && typeof d.ov === 'object') Object.keys(d.ov).forEach(k => { if (DATE_RE.test(k) && Number.isInteger(d.ov[k]) && d.ov[k] >= 0) out.ov[k] = d.ov[k]; });
+    out.nt = {};
+    if (d.nt && typeof d.nt === 'object') Object.keys(d.nt).forEach(k => { if (DATE_RE.test(k) && typeof d.nt[k] === 'string') out.nt[k] = d.nt[k].slice(0, 100); });
+    return out;
+  }
+
+  // ── 달력 ──
+  function renderCal() {
+    const todayKey = ymd(new Date());
+    document.getElementById('wk-title').textContent = vy + '년 ' + (vm + 1) + '월';
+    const first = new Date(vy, vm, 1);
+    const off = first.getDay();
+    const dim = new Date(vy, vm + 1, 0).getDate();
+    const cells = Math.ceil((off + dim) / 7) * 7;
+    let h = DOW.map((w, k) => '<div class="wk-dow' + (k === 0 ? ' sun' : k === 6 ? ' sat' : '') + '">' + w + '</div>').join('');
+    for (let c = 0; c < cells; c++) {
+      const d = new Date(vy, vm, 1 - off + c);
+      const key = ymd(d);
+      const i = idxOf(key);
+      const col = PAL[i % PAL.length];
+      const dw = d.getDay();
+      const hol = window.krHoliday && window.krHoliday(key);
+      const cls = ['wk-d'];
+      if (d.getMonth() !== vm) cls.push('out');
+      if (dw === 0) cls.push('sun'); else if (dw === 6) cls.push('sat');
+      if (hol) cls.push('hol');
+      if (key === todayKey) cls.push('today');
+      if (st.ov[key] !== undefined) cls.push('mod');
+      if (key === sel) cls.push('sel');
+      h += '<button type="button" class="' + cls.join(' ') + '" data-date="' + key + '" style="background:' + col[0] + ';border-color:' + col[1] + ';">'
+        + '<span class="n">' + d.getDate() + '</span><span class="l">' + esc(st.cycle[i].n) + '</span></button>';
+    }
+    document.getElementById('wk-grid').innerHTML = h;
+  }
+
+  // ── 선택한 날 ──
+  function renderDetail() {
+    const box = document.getElementById('wk-detail');
+    if (!sel) { box.innerHTML = ''; return; }
+    const d = parse(sel);
+    const i = idxOf(sel);
+    const todayKey = ymd(new Date());
+    const restIdx = st.cycle.findIndex(c => c.n.trim() === '휴식');
+    const chips = st.cycle.map((c, k) => '<button type="button" class="wk-chip' + (k === i ? ' on' : '') + '" data-act="setday" data-i="' + k + '">Day ' + (k + 1) + ' ' + esc(c.n) + '</button>').join('');
+    box.innerHTML = '<div class="wk-detail">'
+      + '<div class="wk-dh"><span class="wk-ddate">' + (d.getMonth() + 1) + '/' + d.getDate() + ' (' + DOW[d.getDay()] + ')</span>'
+      + (sel === todayKey ? '<span class="wk-dbadge">오늘</span>' : '')
+      + '<span class="wk-dday">Day ' + (i + 1) + ' · ' + esc(st.cycle[i].n) + '</span>'
+      + '<button type="button" class="wk-x" data-act="close" aria-label="닫기">✕</button></div>'
+      + '<div class="wk-parts">' + (st.cycle[i].p ? esc(st.cycle[i].p.split('/').join(' · ')) : '') + '</div>'
+      + '<div class="wk-chips">' + chips + '</div>'
+      + '<input type="text" class="dm-input" id="wk-memo" maxlength="100" placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
+      + '<div class="wk-act">'
+      + '<button type="button" class="dm-cancel-btn" data-act="swap">다른 날과 교환</button>'
+      + (restIdx >= 0 ? '<button type="button" class="dm-cancel-btn" data-act="delay">하루 미루기</button>' : '')
+      + '<button type="button" class="dm-cancel-btn" data-act="restart">여기부터 이어가기</button></div>'
+      + (swapOpen ? '<div class="wk-swap"><input type="date" class="dm-input" id="wk-swap-date" value="' + addDays(sel, 1) + '"><button type="button" class="dm-add-btn" data-act="swapgo">교환</button></div>' : '')
+      + '<div class="wk-hint">위 버튼은 이 날만 바꿔요 · 하루 미루기: 이 날을 휴식으로 두고 이후를 하루씩 밀어요 · 여기부터 이어가기: 이 날 운동을 기준으로 이후를 다시 반복해요</div>'
+      + '</div>';
+  }
+
+  // ── 사이클 편집 ──
+  function renderCycle() {
+    const n = L();
+    document.getElementById('wk-cbody').innerHTML = st.cycle.map((c, k) =>
+      '<div class="wk-crow"><span class="wk-cno">Day ' + (k + 1) + '</span>'
+      + '<input type="text" class="dm-input wk-cn" data-k="' + k + '" maxlength="8" placeholder="이름" value="' + esc(c.n) + '" autocomplete="off">'
+      + '<input type="text" class="dm-input wk-cp" data-k="' + k + '" maxlength="40" placeholder="부위 (가슴/어깨/삼두)" value="' + esc(c.p) + '" autocomplete="off">'
+      + (n > 1 ? '<button type="button" class="wk-cdel" data-act="cdel" data-k="' + k + '" aria-label="삭제">✕</button>' : '<span class="wk-cdel"></span>') + '</div>'
+    ).join('') + (n < 8 ? '<div class="dm-form-actions" style="margin-top:8px;"><button type="button" class="dm-add-btn" data-act="cadd">+ 하루 추가</button></div>' : '');
+  }
+  function renderAll() { renderCal(); renderDetail(); renderCycle(); }
+
+  // ── 동작 ──
+  function setDay(s, i) { st.ov[s] = i; }
+  function addAnchor(s, i) {
+    st.anchors = st.anchors.filter(a => a.d < s);
+    st.anchors.push({ d: s, i: i });
+  }
+  function clearOvFrom(s) { Object.keys(st.ov).forEach(k => { if (k >= s) delete st.ov[k]; }); }
+
+  view.addEventListener('click', e => {
+    const cell = e.target.closest('.wk-d');
+    if (cell) {
+      sel = cell.dataset.date; swapOpen = false;
+      const d = parse(sel);
+      if (d.getMonth() !== vm || d.getFullYear() !== vy) { vy = d.getFullYear(); vm = d.getMonth(); }
+      renderAll();
+      return;
+    }
+    const t = e.target.closest('[data-act]');
+    if (!t) { if (e.target.closest('#wk-cycle-toggle')) toggleCycle(); return; }
+    const act = t.dataset.act;
+    if (act === 'prev' || act === 'next') {
+      const d = new Date(vy, vm + (act === 'next' ? 1 : -1), 1); vy = d.getFullYear(); vm = d.getMonth(); renderCal();
+    } else if (act === 'today') {
+      const n = new Date(); sel = ymd(n); vy = n.getFullYear(); vm = n.getMonth(); swapOpen = false; renderAll();
+    } else if (act === 'close') {
+      sel = null; swapOpen = false; renderAll();
+    } else if (act === 'setday') {
+      setDay(sel, +t.dataset.i); changed();
+    } else if (act === 'swap') {
+      swapOpen = !swapOpen; renderDetail();
+    } else if (act === 'swapgo') {
+      const v = (document.getElementById('wk-swap-date') || {}).value;
+      if (!DATE_RE.test(v || '') || v === sel) { alert('바꿀 다른 날짜를 골라주세요.'); return; }
+      const a = idxOf(sel), b = idxOf(v);
+      setDay(sel, b); setDay(v, a); swapOpen = false;
+      const dd = parse(v); vy = dd.getFullYear(); vm = dd.getMonth();
+      changed();
+    } else if (act === 'delay') {
+      const rest = st.cycle.findIndex(c => c.n.trim() === '휴식');
+      if (rest < 0) return;
+      const cur = idxOf(sel);
+      const next = addDays(sel, 1);
+      if (!confirm('이 날을 휴식으로 바꾸고, ' + next.slice(5).replace('-', '/') + '부터는 원래 순서를 하루씩 뒤로 밀까요?\n(이후에 따로 바꾼 날은 초기화돼요)')) return;
+      clearOvFrom(next); addAnchor(next, cur); setDay(sel, rest); changed();
+    } else if (act === 'restart') {
+      const cur = idxOf(sel);
+      if (!confirm('이 날의 운동(' + st.cycle[cur].n + ')을 기준으로 이후를 다시 반복할까요?\n(이 날 이후에 따로 바꾼 날은 초기화돼요)')) return;
+      clearOvFrom(sel); addAnchor(sel, cur); changed();
+    } else if (act === 'cadd') {
+      st.cycle.push({ n: '새 운동', p: '' }); changed();
+    } else if (act === 'cdel') {
+      const k = +t.dataset.k;
+      if (L() <= 1) return;
+      if (!confirm('Day ' + (k + 1) + ' (' + st.cycle[k].n + ')을 삭제할까요?\n달력에서 이 번호로 지정한 날은 다른 운동으로 바뀔 수 있어요.')) return;
+      const n2 = L() - 1;
+      const fix = v => (v > k ? v - 1 : (v === k ? k % n2 : v));
+      st.cycle.splice(k, 1);
+      st.anchors.forEach(a => { a.i = fix(a.i); });
+      Object.keys(st.ov).forEach(s => { st.ov[s] = fix(st.ov[s]); });
+      changed();
+    }
+  });
+  view.addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'wk-memo') { if (t.value.trim()) st.nt[sel] = t.value; else delete st.nt[sel]; refreshDirty(); return; }
+    if (t.classList.contains('wk-cn') || t.classList.contains('wk-cp')) {
+      const c = st.cycle[+t.dataset.k]; if (!c) return;
+      if (t.classList.contains('wk-cn')) c.n = t.value; else c.p = t.value;
+      renderCal(); refreshDirty();
+    }
+  });
+  view.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('wk-cn')) renderDetail(); });
+  function toggleCycle() {
+    const box = document.getElementById('wk-cycle');
+    const c = box.classList.toggle('collapsed');
+    document.getElementById('wk-cycle-icon').textContent = c ? '▼ 펼치기' : '▲ 접기';
+  }
+
+  // ── 클라우드 저장 (다른 관리자 탭과 같은 방식: 입력은 이 기기에, "변경사항 적용"을 눌러야 저장) ──
+  const stampOf = s => (s && s.exists && s.data().updatedAt && s.data().updatedAt.toMillis) ? s.data().updatedAt.toMillis() : 0;
+  function applyCloud(d) { st = sanitize(d); norm(); lastSynced = snap(); renderAll(); updatePendingSyncUI('workout', false); }
+  window.applyWorkout = async function () {
+    if (!requireAdmin()) return;
+    if (!REF || !loaded) { alert('아직 클라우드에서 불러오는 중이에요. 잠시 후 다시 눌러주세요.'); return; }
+    const btn = document.querySelector('#pendingSync-workout .pending-sync-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const cur = await REF.get({ source: 'server' });
+      const stamp = stampOf(cur);
+      if (stamp !== knownStamp) {
+        if (cur.exists && confirm('다른 기기에서 먼저 수정된 내용이 있어요.\n최신 내용으로 바꿀까요?\n\n확인: 최신 내용으로 바꾸기 (방금 수정한 내용은 사라져요)\n취소: 저장하지 않고 그대로 두기')) {
+          knownStamp = stamp; applyCloud(cur.data());
+        }
+        return;
+      }
+      norm();
+      await REF.set({ cycle: st.cycle, anchors: st.anchors, ov: st.ov, nt: st.nt, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      const after = await REF.get({ source: 'server' });
+      knownStamp = stampOf(after);
+      lastSynced = snap();
+      updatePendingSyncUI('workout', false);
+    } catch (e) {
+      console.error('운동플래너 저장 실패:', e);
+      alert('저장에 실패했어요. 인터넷 연결을 확인하고 다시 눌러주세요.');
+    } finally { if (btn) btn.disabled = false; }
+  };
+  window.cancelWorkout = function () {
+    if (!confirm('저장하지 않은 수정 내용을 모두 버리고\n마지막으로 저장된 상태로 되돌릴까요?')) return;
+    try { st = lastSynced ? sanitize(JSON.parse(lastSynced)) : defaults(); } catch (e) { st = defaults(); }
+    norm(); renderAll(); refreshDirty();
+  };
+  if (REF) {
+    REF.get().then(snapDoc => {
+      loaded = true; knownStamp = stampOf(snapDoc);
+      if (snapDoc.exists) applyCloud(snapDoc.data()); else { norm(); renderAll(); refreshDirty(); } // 처음에는 기본 사이클이 "적용 대기" 상태로 보임
+    }).catch(e => console.error('운동플래너 불러오기 실패:', e));
+  }
+  const tabBtn = document.getElementById('tab-workout');
+  if (tabBtn) tabBtn.addEventListener('click', () => setTimeout(() => {
+    const n = new Date(); sel = ymd(n); vy = n.getFullYear(); vm = n.getMonth(); swapOpen = false; renderAll();
+  }, 0));
+  norm(); renderAll();
 })();
 </script>
 
