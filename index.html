@@ -9633,7 +9633,7 @@ function downloadSource() {
   });
 
   // ── 달력 날짜 끌어 옮기기 ──
-  // 운동이 있는 날짜를 길게 눌러(0.5초) 다른 날짜에 놓으면: 빈 날이면 이동, 일정이 있으면 서로 교환. (메모는 날짜에 그대로)
+  // 운동이 있는 날짜를 길게 눌러(0.5초) 다른 날짜에 놓으면: 빈 날이면 이동, 일정이 있으면 서로 교환. (메모가 있으면 같이 옮길지 물어봄)
   let dayDrag = false, dayDragged = false;
   document.addEventListener('touchmove', ev => { if (dayDrag && ev.cancelable) ev.preventDefault(); }, { passive: false });
   view.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.wk-d')) e.preventDefault(); });
@@ -9682,7 +9682,17 @@ function downloadSource() {
       dayDragged = true; setTimeout(() => { dayDragged = false; }, 350); // 손 뗄 때 날짜가 눌리지 않게
       if (ev.type !== 'pointercancel' && target) {
         const to = target.dataset.date, a = idxOf(from), b = idxOf(to);
-        setDay(from, b); setDay(to, a); changed();
+        setTimeout(() => { // 손 떼는 동작이 끝난 뒤에 물어봐요
+          setDay(from, b); setDay(to, a);
+          const m1 = st.nt[from], m2 = st.nt[to];
+          const md = s => +s.slice(5, 7) + '/' + +s.slice(8, 10);
+          if ((m1 || m2) && confirm('메모도 같이 옮길까요?\n'
+              + (m1 ? '\n' + md(from) + ' 메모: ' + m1 : '') + (m2 ? '\n' + md(to) + ' 메모: ' + m2 : '')
+              + '\n\n확인: 메모도 같이 ' + (m1 && m2 ? '서로 바꾸기' : '옮기기') + '\n취소: 운동만 옮기기')) {
+            st.nt[from] = m2 || ''; st.nt[to] = m1 || ''; // 빈 메모는 norm()에서 지워져요
+          }
+          changed();
+        }, 50);
       }
     };
     window.addEventListener('pointermove', move);
