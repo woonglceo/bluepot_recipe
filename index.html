@@ -2106,10 +2106,16 @@
   /* 이전/다음 달 휴식일도 플랜 없는 날과 같게 */
   html.dark-mode #view-workout .wk-d.rest { background: #e7d599 !important; border-color: #774600 !important; }
   /* 라이트모드: 휴식은 연노랑, 빈 날은 회색 + 테두리 */
-  html:not(.dark-mode) #view-workout .wk-d.rest { background: #fff6c4 !important; border-color: #f0df85 !important; }
+  html:not(.dark-mode) #view-workout .wk-d.rest { background: #fff6c4 !important; border-color: #cfae2e !important; }
   html:not(.dark-mode) #view-workout .wk-d:not(.work):not(.rest):not(.out), html:not(.dark-mode) #view-payroll .pay-cal-d:not(.has):not(.out), html:not(.dark-mode) #view-datemanage .dm-cal-d:not(.has-due):not(.out) { background: #e8e8e8 !important; border-color: #cccccc !important; }
   /* 다크모드 오늘 표시: 눈에 띄는 빨간 점 (화면 전체 반전 고려) */
   html.dark-mode #view-workout .wk-d.today::after, html.dark-mode #view-payroll .pay-cal-d.today::after, html.dark-mode #view-datemanage .dm-cal-d.today::after { background: #c40000; }
+  /* 운동 목록 */
+  .wk-exgroup { margin-bottom: 14px; }
+  .wk-exhead { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 6px; }
+  .wk-exrow { display: grid; grid-template-columns: minmax(0, 1fr) 52px 46px 46px 28px; gap: 4px; margin-bottom: 4px; align-items: center; }
+  #view-workout .wk-exrow input.wk-ex { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; padding: 8px 4px; font-size: 16px; text-align: center; }
+  .wk-exlabel { font-size: 11px; opacity: .6; text-align: center; margin-bottom: 2px; }
   /* 일정 없는 날: 밝은 회색 칸 + 테두리 */
   html.dark-mode #view-workout .wk-d:not(.work):not(.rest), html.dark-mode #view-payroll .pay-cal-d:not(.has), html.dark-mode #view-datemanage .dm-cal-d:not(.has-due) { background: #e0e0e0 !important; border-color: #8e8e8e !important; }
 </style>
@@ -9507,7 +9513,8 @@ function downloadSource() {
       // 12/22 = Day 2(하체). 12/23은 원래 Day 3(당기기)였는데 Day 4(휴식)와 맞바꿈 → 12/23 휴식, 12/24 당기기, 12/25부터 다시 Day 1
       anchors: [{ d: '2026-12-22', i: 1 }],
       ov: { '2026-12-23': 3, '2026-12-24': 2 },
-      nt: {}
+      nt: {},
+      ex: {} // 날짜별 운동 목록: { t: 운동일 이름, list: [{ b: 부위, n: 종목, kg, s: 세트, r: 횟수 }] }
     };
   }
   let st = defaults();
@@ -9539,14 +9546,14 @@ function downloadSource() {
     const n = L();
     st.anchors.sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0));
     st.anchors.forEach(a => { a.i = a.i < 0 ? -1 : ((a.i % n) + n) % n; });
-    [st.ov, st.nt].forEach(o => Object.keys(o).forEach(k => { if (k < START) delete o[k]; }));
+    [st.ov, st.nt, st.ex].forEach(o => Object.keys(o).forEach(k => { if (k < START) delete o[k]; }));
     Object.keys(st.ov).forEach(k => {
       st.ov[k] = st.ov[k] < 0 ? -1 : ((st.ov[k] % n) + n) % n;
       if (st.ov[k] === base(k)) delete st.ov[k];
     });
     Object.keys(st.nt).forEach(k => { if (!st.nt[k]) delete st.nt[k]; });
   }
-  const snap = () => JSON.stringify({ cycle: st.cycle, anchors: st.anchors, ov: sortObj(st.ov), nt: sortObj(st.nt) });
+  const snap = () => JSON.stringify({ cycle: st.cycle, anchors: st.anchors, ov: sortObj(st.ov), nt: sortObj(st.nt), ex: sortObj(st.ex) });
   function refreshDirty() {
     if (!loaded) return;
     updatePendingSyncUI('workout', snap() !== lastSynced);
@@ -9564,6 +9571,12 @@ function downloadSource() {
     if (d.ov && typeof d.ov === 'object') Object.keys(d.ov).forEach(k => { if (DATE_RE.test(k) && Number.isInteger(d.ov[k]) && d.ov[k] >= -1) out.ov[k] = d.ov[k]; });
     out.nt = {};
     if (d.nt && typeof d.nt === 'object') Object.keys(d.nt).forEach(k => { if (DATE_RE.test(k) && typeof d.nt[k] === 'string') out.nt[k] = d.nt[k].slice(0, 100); });
+    out.ex = {};
+    const cut = v => String(v == null ? '' : v).slice(0, 30);
+    if (d.ex && typeof d.ex === 'object') Object.keys(d.ex).forEach(k => {
+      const x = d.ex[k];
+      if (DATE_RE.test(k) && x && Array.isArray(x.list)) out.ex[k] = { t: cut(x.t), list: x.list.slice(0, 40).map(e => ({ b: cut(e && e.b), n: cut(e && e.n), kg: cut(e && e.kg), s: cut(e && e.s), r: cut(e && e.r) })) };
+    });
     return out;
   }
 
@@ -9597,6 +9610,36 @@ function downloadSource() {
     document.getElementById('wk-grid').innerHTML = h;
   }
 
+  // ── 운동 목록 ──
+  // 그 날 기록이 없으면 같은 운동일의 가장 최근 기록을 불러오고, 고치는 순간 그 날 기록으로 따로 저장돼요
+  const typeOf = s => { const i = idxOf(s); return i < 0 ? '' : st.cycle[i].n.trim(); };
+  function exList(s) {
+    const t = typeOf(s);
+    if (st.ex[s] && st.ex[s].t === t) return st.ex[s].list;
+    const prev = Object.keys(st.ex).filter(k => k < s && st.ex[k].t === t).sort().pop();
+    return prev ? st.ex[prev].list : [];
+  }
+  function ownList(s) {
+    const t = typeOf(s);
+    if (!st.ex[s] || st.ex[s].t !== t) st.ex[s] = { t: t, list: exList(s).map(e => Object.assign({}, e)) };
+    return st.ex[s].list;
+  }
+  function renderEx(i) {
+    const list = exList(sel);
+    const parts = st.cycle[i].p.split('/').map(x => x.trim()).filter(Boolean);
+    if (!parts.length) parts.push('');
+    if (list.some(e => parts.indexOf(e.b) < 0)) parts.push(null); // 부위 이름이 바뀐 종목
+    const field = (e, k, f, label, mode) => '<input type="text" class="dm-input wk-ex" data-k="' + k + '" data-f="' + f + '" maxlength="30" inputmode="' + mode + '" aria-label="' + label + '" placeholder="' + label + '" value="' + esc(e[f]) + '" autocomplete="off">';
+    return parts.map(b => {
+      const rows = list.map((e, k) => (b === null ? parts.indexOf(e.b) < 0 : e.b === b) ? '<div class="wk-exrow">'
+        + field(e, k, 'n', '종목', 'text') + field(e, k, 'kg', 'kg', 'decimal') + field(e, k, 's', '세트', 'numeric') + field(e, k, 'r', '회', 'numeric')
+        + '<button type="button" class="wk-cdel" data-act="exdel" data-k="' + k + '" aria-label="삭제">✕</button></div>' : '').join('');
+      return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span>'
+        + (b === null ? '' : '<button type="button" class="wk-chip" data-act="exadd" data-b="' + esc(b) + '">+ 추가</button>') + '</div>'
+        + (rows ? '<div class="wk-exrow wk-exlabel"><span>종목</span><span>kg</span><span>세트</span><span>회</span><span></span></div>' + rows : '') + '</div>';
+    }).join('');
+  }
+
   // ── 선택한 날 ──
   function renderDetail() {
     const box = document.getElementById('wk-detail');
@@ -9613,6 +9656,7 @@ function downloadSource() {
       + '<span class="wk-dday">' + (blank ? '플랜 없음' : 'Day ' + (i + 1) + ' · ' + esc(st.cycle[i].n)) + '</span>'
       + '<button type="button" class="wk-x" data-act="close" aria-label="닫기">✕</button></div>'
       + (blank ? '<div class="wk-parts rest">플랜 없음</div>' : st.cycle[i].n.trim() === '휴식' ? '<div class="wk-parts off">' + esc(st.cycle[i].p ? st.cycle[i].p.split('/').join(' · ') : st.cycle[i].n) + '</div>' : st.cycle[i].p ? '<div class="wk-parts">' + esc(st.cycle[i].p.split('/').join(' · ')) + '</div>' : '<div class="wk-parts rest">' + esc(st.cycle[i].n) + '</div>')
+      + (blank || st.cycle[i].n.trim() === '휴식' ? '' : renderEx(i))
       + '<div class="wk-chiplabel">' + (base(sel) < 0 && blank ? '✏️ 이 날부터 플랜 시작' : '✏️ 운동 수정') + '</div>'
       + '<div class="wk-chips">' + chips + '<button type="button" class="wk-chip' + (blank ? ' on' : '') + '" data-act="dayoff">✕ 없음</button></div>'
       + '<input type="text" class="dm-input" id="wk-memo" maxlength="100" placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
@@ -9835,6 +9879,10 @@ function downloadSource() {
       clearOvFrom(sel); addAnchor(sel, -1);
       Object.keys(st.nt).forEach(k => { if (k >= sel) delete st.nt[k]; });
       swapOpen = false; changed();
+    } else if (act === 'exadd') {
+      ownList(sel).push({ b: t.dataset.b, n: '', kg: '', s: '', r: '' }); renderDetail(); refreshDirty();
+    } else if (act === 'exdel') {
+      ownList(sel).splice(+t.dataset.k, 1); renderDetail(); refreshDirty();
     } else if (act === 'cadd') {
       st.cycle.push({ n: '새 운동', p: '' }); changed();
     } else if (act === 'cdel') {
@@ -9851,6 +9899,7 @@ function downloadSource() {
   });
   view.addEventListener('input', e => {
     const t = e.target;
+    if (t.classList.contains('wk-ex')) { const x = ownList(sel)[+t.dataset.k]; if (x) { x[t.dataset.f] = t.value; refreshDirty(); } return; }
     if (t.id === 'wk-memo') { if (t.value.trim()) st.nt[sel] = t.value; else delete st.nt[sel]; refreshDirty(); return; }
     if (t.classList.contains('wk-cn') || t.classList.contains('wk-cp')) {
       const c = st.cycle[+t.dataset.k]; if (!c) return;
@@ -9883,7 +9932,7 @@ function downloadSource() {
         return;
       }
       norm();
-      await REF.set({ cycle: st.cycle, anchors: st.anchors, ov: st.ov, nt: st.nt, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await REF.set({ cycle: st.cycle, anchors: st.anchors, ov: st.ov, nt: st.nt, ex: st.ex, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
       const after = await REF.get({ source: 'server' });
       knownStamp = stampOf(after);
       lastSynced = snap();
