@@ -3,6 +3,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bluepot 레시피 검색</title>
+<meta name="theme-color" content="#ffffff">
+<script>
+(function () {
+  var root = document.documentElement;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  function sync() { meta.content = root.classList.contains('dark-mode') ? '#2a2a2a' : '#ffffff'; }
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
+  sync();
+})();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -87,7 +97,7 @@
   .top-action-btn .fs-icon { display: block; width: 18px; height: 18px; }
   @media (max-width: 500px) { .top-action-btn .fs-icon { width: 16px; height: 16px; } }
   html.dark-mode {
-    filter: invert(1) hue-rotate(180deg) contrast(0.92);
+    filter: invert(1) hue-rotate(180deg) contrast(0.82);
   }
   /* 반전 후 순검정에 가깝지 않도록, 반전 전 원본 배경색만 밝은 회색으로 조정 */
   html.dark-mode body { background: #e8e8e8 !important; }
@@ -2046,6 +2056,19 @@
 }
 </style>
 
+<style>
+  /* 날짜관리 다크모드 보정: 달력은 전체 반전 대상이라 반전 전 색(밝은 색)을 지정 */
+  html.dark-mode #view-datemanage .dm-cal .cal-today { background: #fff; border-color: #ccc; color: #222; }
+  html.dark-mode #view-datemanage .dm-cal-title { color: #1a1a1a !important; }
+  /* 일정 카드는 반전이 취소되므로 어두운 색을 그대로 지정 */
+  html.dark-mode #view-datemanage .dm-card .dm-card-postpone { background: #2a2a2a !important; border-color: #444 !important; color: #eee !important; }
+</style>
+<style>
+  /* 다크모드 달력: 순검정 대신 진회색 (반전 전 색) */
+  html.dark-mode #view-datemanage .dm-cal { background: #e0e0e0; border-color: #ccc; }
+  html.dark-mode #view-datemanage .dm-cal-d:not(.has-due):not(.out) { background: #d8d8d8; border-color: #c4c4c4; }
+  html.dark-mode #view-datemanage .dm-cal-nav { background: #d8d8d8; border-color: #c4c4c4; }
+</style>
 </head>
 <body>
 <div class="section-nav-toggle hidden" id="sectionNavToggle" onclick="toggleSectionNav()">≡</div>
