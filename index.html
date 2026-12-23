@@ -1384,7 +1384,9 @@
   #view-workout .wk-dbadge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e6efff; color: #2f6fd0; }
   #view-workout .wk-dday { font-size: 12px; font-weight: 700; color: #777; }
   #view-workout .wk-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
-  #view-workout .wk-parts { font-size: 13px; color: #555; margin: 2px 0 10px; min-height: 18px; }
+  #view-workout .wk-parts { font-size: 24px; font-weight: 800; line-height: 1.3; color: #1a1a1a; margin: 6px 0 14px; word-break: keep-all; }
+  #view-workout .wk-parts.rest { color: #999; }
+  #view-workout .wk-chiplabel { font-size: 12px; font-weight: 700; color: #888; margin-bottom: 6px; }
   #view-workout .wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   #view-workout .wk-chip { height: 34px; padding: 0 12px; border: 1px solid #ddd; border-radius: 17px; background: #fff; color: #333; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
   #view-workout .wk-chip.on { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
@@ -1402,6 +1404,9 @@
   #view-workout .wk-crow .dm-input { height: 38px; padding-top: 0; padding-bottom: 0; min-width: 0; }
   #view-workout .wk-crow .wk-cn { flex: 0 0 76px; }
   #view-workout .wk-crow .wk-cp { flex: 1 1 auto; }
+  #view-workout .wk-mv { flex: 0 0 26px; display: flex; flex-direction: column; gap: 0; }
+  #view-workout .wk-mv button { flex: 1 1 0; height: 19px; padding: 0; border: none; background: transparent; color: #666; font-size: 11px; line-height: 1; cursor: pointer; }
+  #view-workout .wk-mv button:disabled { opacity: .25; cursor: default; }
   #view-workout .wk-cdel { flex: 0 0 30px; height: 38px; border: none; background: transparent; color: #c0392b; font-size: 15px; cursor: pointer; }
 </style>
 
@@ -9566,7 +9571,7 @@ function downloadSource() {
       const d = new Date(vy, vm, 1 - off + c);
       const key = ymd(d);
       const i = idxOf(key);
-      const col = PAL[i % PAL.length];
+      const col = st.cycle[i].n.trim() === '휴식' ? PAL[3] : PAL[0]; // 운동하는 날은 모두 파랑, 휴식은 회색
       const dw = d.getDay();
       const hol = window.krHoliday && window.krHoliday(key);
       const cls = ['wk-d'];
@@ -9596,7 +9601,8 @@ function downloadSource() {
       + (sel === todayKey ? '<span class="wk-dbadge">오늘</span>' : '')
       + '<span class="wk-dday">Day ' + (i + 1) + ' · ' + esc(st.cycle[i].n) + '</span>'
       + '<button type="button" class="wk-x" data-act="close" aria-label="닫기">✕</button></div>'
-      + '<div class="wk-parts">' + (st.cycle[i].p ? esc(st.cycle[i].p.split('/').join(' · ')) : '') + '</div>'
+      + (st.cycle[i].p ? '<div class="wk-parts">' + esc(st.cycle[i].p.split('/').join(' · ')) + '</div>' : '<div class="wk-parts rest">' + esc(st.cycle[i].n) + '</div>')
+      + '<div class="wk-chiplabel">✏️ 운동 수정</div>'
       + '<div class="wk-chips">' + chips + '</div>'
       + '<input type="text" class="dm-input" id="wk-memo" maxlength="100" placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
       + '<div class="wk-act">'
@@ -9615,6 +9621,7 @@ function downloadSource() {
       '<div class="wk-crow"><span class="wk-cno">Day ' + (k + 1) + '</span>'
       + '<input type="text" class="dm-input wk-cn" data-k="' + k + '" maxlength="8" placeholder="이름" value="' + esc(c.n) + '" autocomplete="off">'
       + '<input type="text" class="dm-input wk-cp" data-k="' + k + '" maxlength="40" placeholder="부위 (가슴/어깨/삼두)" value="' + esc(c.p) + '" autocomplete="off">'
+      + '<span class="wk-mv"><button type="button" data-act="cup" data-k="' + k + '" aria-label="위로"' + (k === 0 ? ' disabled' : '') + '>▲</button><button type="button" data-act="cdn" data-k="' + k + '" aria-label="아래로"' + (k === n - 1 ? ' disabled' : '') + '>▼</button></span>'
       + (n > 1 ? '<button type="button" class="wk-cdel" data-act="cdel" data-k="' + k + '" aria-label="삭제">✕</button>' : '<span class="wk-cdel"></span>') + '</div>'
     ).join('') + (n < 8 ? '<div class="dm-form-actions" style="margin-top:8px;"><button type="button" class="dm-add-btn" data-act="cadd">+ 하루 추가</button></div>' : '');
   }
@@ -9627,6 +9634,23 @@ function downloadSource() {
     st.anchors.push({ d: s, i: i });
   }
   function clearOvFrom(s) { Object.keys(st.ov).forEach(k => { if (k >= s) delete st.ov[k]; }); }
+
+  // 사이클 순서 바꾸기: 지나간 날짜는 그대로 두고, 오늘 운동을 기준으로 앞으로의 반복 순서만 새 순서로 바뀝니다.
+  function moveDay(k, j) {
+    const perm = v => (v === k ? j : v === j ? k : v);
+    const today = ymd(new Date());
+    if (Object.keys(st.ov).some(x => x > today) && !confirm('순서를 바꾸면 오늘 이후에 따로 바꿔둔 날은 초기화되고,\n오늘 운동 다음부터 새 순서로 반복돼요. 계속할까요?')) return;
+    const past = {};
+    for (let d = addDays(today, -90); d < today; d = addDays(d, 1)) past[d] = perm(idxOf(d)); // 최근 90일은 그대로 유지
+    const todayIdx = perm(idxOf(today));
+    const tmp = st.cycle[k]; st.cycle[k] = st.cycle[j]; st.cycle[j] = tmp;
+    st.anchors.forEach(a => { a.i = perm(a.i); });
+    Object.keys(st.ov).forEach(s2 => { if (s2 > today) delete st.ov[s2]; else st.ov[s2] = perm(st.ov[s2]); });
+    st.anchors = st.anchors.filter(a => a.d < today);
+    st.anchors.push({ d: today, i: todayIdx });
+    Object.keys(past).forEach(s2 => { st.ov[s2] = past[s2]; });
+    changed();
+  }
 
   view.addEventListener('click', e => {
     const cell = e.target.closest('.wk-d');
@@ -9670,6 +9694,10 @@ function downloadSource() {
       clearOvFrom(sel); addAnchor(sel, cur); changed();
     } else if (act === 'cadd') {
       st.cycle.push({ n: '새 운동', p: '' }); changed();
+    } else if (act === 'cup' || act === 'cdn') {
+      const k = +t.dataset.k, j = k + (act === 'cup' ? -1 : 1);
+      if (j < 0 || j >= L()) return;
+      moveDay(k, j);
     } else if (act === 'cdel') {
       const k = +t.dataset.k;
       if (L() <= 1) return;
