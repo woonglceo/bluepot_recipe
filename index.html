@@ -100,10 +100,14 @@
     filter: invert(1) hue-rotate(180deg) contrast(0.82);
   }
   /* 반전 후 순검정에 가깝지 않도록, 반전 전 원본 배경색만 밝은 회색으로 조정 */
-  html.dark-mode body { background: #e8e8e8 !important; }
+  /* 안드로이드 설치앱 하단바: 크롬은 필터(반전) 적용 전의 html 배경색을 읽으므로 실제 어두운 색을 지정하고,
+     화면에 보이는 배경은 반전되는 고정 레이어(body::before)가 덮음 */
+  html.dark-mode { background: #2a2a2a; }
+  html.dark-mode body { background: transparent !important; }
+  html.dark-mode body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #e8e8e8; pointer-events: none; }
+  html.dark-mode.dm-overdue-bg body::before { background: #e8d4d8; }
   /* 관리자모드: 날짜가 지난(D+1 이후) 항목이 있을 때만 사이트 전체 배경을 옅은 빨강으로 (눈 안 아프게 톤다운) */
   html.dm-overdue-bg body { background: #FBE4E6; }
-  html.dark-mode.dm-overdue-bg body { background: #e8d4d8 !important; }
   /* 상단 탭바·스티키 헤더·스크롤 버튼은 자기 배경색이 따로 있어서 같이 바꿔줌 */
   html.dm-overdue-bg { --od-bg: #FBE4E6; }
   html.dark-mode.dm-overdue-bg { --od-bg: #e8d4d8; }
