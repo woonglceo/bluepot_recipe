@@ -2083,6 +2083,30 @@
   html.dark-mode .checklist-page .cl-mode-btn.active,
   html.dark-mode .checklist-page .day-tab.active { background: #34507a !important; border-color: #5b7cad !important; color: #fff !important; }
 </style>
+<style>
+  /* 다크모드 가독성: 값은 반전 필터 적용 전 색 (주석은 화면에 보이는 색) */
+  html.dark-mode .tab-item { color: #1d1d1d; } /* 일반탭 글씨 #d0d0d0 */
+  html.dark-mode .tab-item.active { color: #000000; }
+  html.dark-mode .tab-item.active::after { background: #000000; }
+  html.dark-mode .tab-item.tab-secret { color: #341900; background: #ebc5a4; } /* 관리자탭 #5c3d22 */
+  html.dark-mode .tab-item.tab-secret.active { color: #000000; background: #e69d5a; } /* 선택 #92561f */
+  html.dark-mode .tab-item.tab-secret.active::after { background: #733400; }
+  html.dark-mode #view-workout .wk-d.work { background: #88beff !important; border-color: #2670ce !important; }
+  html.dark-mode #view-payroll .pay-cal-d.has:not(.mod):not(.foreign) { background: #ccb063 !important; border-color: #774600 !important; }
+  html.dark-mode #view-payroll .pay-cal-d.has.mod:not(.foreign) { background: #77c993 !important; border-color: #007618 !important; }
+  html.dark-mode #view-payroll .pay-cal-d.has.foreign:not(.mod) { background: #dddddd !important; border-color: #774600 !important; }
+  html.dark-mode #view-payroll .pay-cal-d.has.foreign.mod { background: #dddddd !important; border-color: #007618 !important; }
+  html.dark-mode #view-datemanage .dm-cal-d.has-due { background: #ffafb9 !important; border-color: #e5535c !important; }
+  html.dark-mode #view-workout .wk-d.work .n, html.dark-mode #view-workout .wk-d.work .h, html.dark-mode #view-workout .wk-d.work .l { color: #000000 !important; }
+  html.dark-mode #view-workout .wk-d.work.sat .n { color: #001926 !important; }
+  html.dark-mode #view-workout .wk-d.work.sun .n, html.dark-mode #view-workout .wk-d.work.hol .n { color: #451919 !important; }
+  html.dark-mode #view-payroll .pay-cal-d.has .n, html.dark-mode #view-payroll .pay-cal-d.has .h, html.dark-mode #view-payroll .pay-cal-d.has .l { color: #000000 !important; }
+  html.dark-mode #view-payroll .pay-cal-d.has.sat .n { color: #001926 !important; }
+  html.dark-mode #view-payroll .pay-cal-d.has.sun .n, html.dark-mode #view-payroll .pay-cal-d.has.hol .n { color: #451919 !important; }
+  html.dark-mode #view-datemanage .dm-cal-d.has-due .n, html.dark-mode #view-datemanage .dm-cal-d.has-due .h, html.dark-mode #view-datemanage .dm-cal-d.has-due .l { color: #000000 !important; }
+  html.dark-mode #view-datemanage .dm-cal-d.has-due.sat .n { color: #001926 !important; }
+  html.dark-mode #view-datemanage .dm-cal-d.has-due.sun .n, html.dark-mode #view-datemanage .dm-cal-d.has-due.hol .n { color: #451919 !important; }
+</style>
 </head>
 <body>
 <div class="section-nav-toggle hidden" id="sectionNavToggle" onclick="toggleSectionNav()">≡</div>
@@ -9546,6 +9570,7 @@ function downloadSource() {
       if (hol) cls.push('hol');
       if (key === todayKey) cls.push('today');
       if (st.ov[key] !== undefined) cls.push('mod');
+      if (col) cls.push(col === PAL[3] ? 'rest' : 'work');
       if (key === sel) cls.push('sel');
       h += '<button type="button" class="' + cls.join(' ') + '" data-date="' + key + '"' + (col ? ' style="background:' + col[0] + ';border-color:' + col[1] + ';"' : '') + '>'
         + '<span class="n">' + d.getDate() + '</span><span class="l">' + (i < 0 ? '' : esc(st.cycle[i].n)) + '</span></button>';
