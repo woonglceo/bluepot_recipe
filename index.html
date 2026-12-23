@@ -1252,7 +1252,7 @@
   /* 급여문자: 달력 (근무한 날 표시, 날짜를 누르면 상세 보기/수정/추가) */
   #view-payroll .pay-cal { background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 10px 12px; margin-bottom: 12px; }
   #view-payroll .pay-cal-title { font-size: 15px; font-weight: 800; color: #1a1a1a; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
-  #view-payroll .pay-cal-body { margin-top: 10px; }
+  #view-payroll .pay-cal-body { margin-top: 8px; }
   #view-payroll .pay-cal.collapsed .pay-cal-body { display: none; }
   #view-payroll .pay-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   #view-payroll .pay-cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: #888; padding: 2px 0 4px; }
@@ -2089,7 +2089,7 @@
   html.dark-mode .tab-item.tab-secret.active { color: #000000; background: #e69d5a; } /* 선택 #92561f */
   html.dark-mode .tab-item.tab-secret.active::after { background: #733400; }
   html.dark-mode #view-workout .wk-d.work { background: #cae0ff !important; border-color: #80aeed !important; }
-  html.dark-mode #view-payroll .pay-cal-d.has:not(.mod):not(.foreign) { background: #ccb063 !important; border-color: #774600 !important; }
+  html.dark-mode #view-payroll .pay-cal-d.has:not(.mod):not(.foreign) { background: #b09751 !important; border-color: #774600 !important; }
   html.dark-mode #view-payroll .pay-cal-d.has.mod:not(.foreign) { background: #77c993 !important; border-color: #007618 !important; }
   html.dark-mode #view-payroll .pay-cal-d.has.foreign:not(.mod) { background: #dddddd !important; border-color: #774600 !important; }
   html.dark-mode #view-payroll .pay-cal-d.has.foreign.mod { background: #dddddd !important; border-color: #007618 !important; }
@@ -2104,11 +2104,12 @@
   html.dark-mode #view-datemanage .dm-cal-d.has-due.sat .n { color: #001926 !important; }
   html.dark-mode #view-datemanage .dm-cal-d.has-due.sun .n, html.dark-mode #view-datemanage .dm-cal-d.has-due.hol .n { color: #451919 !important; }
   /* 이전/다음 달 휴식일도 플랜 없는 날과 같게 */
-  html.dark-mode #view-workout .wk-d.rest.out { background: buttonface !important; border-color: transparent !important; }
+  html.dark-mode #view-workout .wk-d.rest { background: #c4e3c4 !important; border-color: #828282 !important; }
   /* 일정 없는 날: 밝은 회색 칸 + 테두리 */
-  html.dark-mode #view-workout .wk-d:not(.work):not(.out), html.dark-mode #view-payroll .pay-cal-d:not(.has):not(.out), html.dark-mode #view-datemanage .dm-cal-d:not(.has-due):not(.out) { background: #d1d1d1 !important; border-color: #8e8e8e !important; }
+  html.dark-mode #view-workout .wk-d:not(.work):not(.rest):not(.out), html.dark-mode #view-payroll .pay-cal-d:not(.has):not(.out), html.dark-mode #view-datemanage .dm-cal-d:not(.has-due):not(.out) { background: #bcbcbc !important; border-color: #828282 !important; }
 </style>
 <style>
+  #view-datemanage .dm-cal-d .h:empty, #view-payroll .pay-cal-d .h:empty, #view-workout .wk-d .l:empty { display: none; }
   /* 모바일: 달력 칸을 살짝 낮게 */
   @media (max-width: 599px) {
     #view-datemanage .dm-cal-d, #view-payroll .pay-cal-d, #view-workout .wk-d { height: 46px; }
@@ -7032,7 +7033,7 @@ window.moveSelectedDown = moveSelectedDown;
       }
       h += '</div>';
     } else {
-      h += '<div class="dm-cal-hint">빨간 날 = 만료일 · 날짜를 누르면 그날 일정을 보여줘요</div>';
+      /* 안내문구 없음 */
     }
     box.innerHTML = h;
   }
@@ -9257,7 +9258,7 @@ function downloadSource() {
         '<span class="pay-cd-hrs" id="pay-cd-hrs"></span></div></div>' +
         '<div class="pay-cd-act">' + (r ? '<button type="button" class="pay-cd-del" data-act="del">이 날 스케줄 삭제</button>' : '<button type="button" class="pay-cd-save" data-act="save">이 일정 추가</button>') + '</div></div>';
     } else {
-      h += '<div class="pay-cal-hint">노란색 = 근무일 · 초록색 = 수정된 날 · 점선 칸 = 다른 달 급여에 포함된 날 · 날짜를 누르면 보기/수정/추가</div>';
+      /* 안내문구 없음 */
     }
     box.innerHTML = h;
     calHours();
