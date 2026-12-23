@@ -2105,8 +2105,11 @@
   html.dark-mode #view-datemanage .dm-cal-d.has-due.sun .n, html.dark-mode #view-datemanage .dm-cal-d.has-due.hol .n { color: #451919 !important; }
   /* 이전/다음 달 휴식일도 플랜 없는 날과 같게 */
   html.dark-mode #view-workout .wk-d.rest { background: #ebdfa3 !important; border-color: #828282 !important; }
+  /* 라이트모드: 휴식은 연노랑, 빈 날은 회색 + 테두리 */
+  html:not(.dark-mode) #view-workout .wk-d.rest { background: #fbeeb0 !important; border-color: #e3cf74 !important; }
+  html:not(.dark-mode) #view-workout .wk-d:not(.work):not(.rest):not(.out), html:not(.dark-mode) #view-payroll .pay-cal-d:not(.has):not(.out), html:not(.dark-mode) #view-datemanage .dm-cal-d:not(.has-due):not(.out) { background: #dedede !important; border-color: #bdbdbd !important; }
   /* 일정 없는 날: 밝은 회색 칸 + 테두리 */
-  html.dark-mode #view-workout .wk-d:not(.work):not(.rest):not(.out), html.dark-mode #view-payroll .pay-cal-d:not(.has):not(.out), html.dark-mode #view-datemanage .dm-cal-d:not(.has-due):not(.out) { background: #b3b3b3 !important; border-color: #7b7b7b !important; }
+  html.dark-mode #view-workout .wk-d:not(.work):not(.rest), html.dark-mode #view-payroll .pay-cal-d:not(.has), html.dark-mode #view-datemanage .dm-cal-d:not(.has-due) { background: #a8a8a8 !important; border-color: #747474 !important; }
 </style>
 <style>
   #view-datemanage .dm-cal-d .h:empty, #view-payroll .pay-cal-d .h:empty, #view-workout .wk-d .l:empty { display: none; }
