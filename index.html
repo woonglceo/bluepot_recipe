@@ -897,10 +897,20 @@
   /* 날짜관리: 달력 (만료일·교체일이 있는 날 표시, 날짜를 누르면 그날 일정 표시) */
   #view-datemanage .dm-cal { background: #fff; border: 1px solid #e3ded5; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
   #view-datemanage .dm-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-  #view-datemanage .dm-cal-title { flex: 1; text-align: center; font-size: 14px; font-weight: 700; color: #333; cursor: pointer; user-select: none; }
+  #view-datemanage .dm-cal-title { flex: 1; text-align: center; font-size: 15px; font-weight: 800; color: #1a1a1a; cursor: pointer; user-select: none; }
   #view-datemanage .dm-cal-nav { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e3ded5; background: #fff; color: #666; cursor: pointer; font-size: 12px; padding: 0; font-family: inherit; }
+  /* 로그인 전에는 관리자 탭 내용을 숨김 */
+  html:not(.authed) :is(#view-datemanage, #view-pricecompare, #view-payroll, #view-workout) > :not(.auth-gate) { display: none !important; }
+  html:not(.auth-known) .auth-gate { display: none; }
+  .auth-form { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 24px auto; text-align: center; }
+  .auth-msg { font-size: 12px; color: #dc2626; }
+  .auth-logout { display: none; margin: 0 0 8px auto; border: none; background: transparent; color: #999; font-size: 12px; text-decoration: underline; cursor: pointer; }
+  html.authed .auth-form { display: none; }
+  html.authed .auth-logout { display: block; }
   .cal-today { height: 32px; padding: 0 12px; margin-left: auto; flex-shrink: 0; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
   #pay-cal-today { margin-right: 8px; }
+  .pay-cal.collapsed #pay-cal-today { display: none; }
+  html.dark-mode #view-datemanage .dm-cal-title, html.dark-mode #view-payroll .pay-cal-title, html.dark-mode #view-workout .wk-title { color: #e5e5e5 !important; }
   html.dark-mode .cal-today { background: #2b2b2b; border-color: #555; color: #e5e5e5; }
   #view-datemanage .dm-cal-nav:active { background: #f1ede4; }
   #view-datemanage .dm-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
@@ -1218,7 +1228,7 @@
   #view-payroll .pay-reset-all:hover { background: #fdeceb; }
   /* 급여문자: 달력 (근무한 날 표시, 날짜를 누르면 상세 보기/수정/추가) */
   #view-payroll .pay-cal { background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
-  #view-payroll .pay-cal-title { font-size: 13px; font-weight: 700; color: #555; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  #view-payroll .pay-cal-title { font-size: 15px; font-weight: 800; color: #1a1a1a; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
   #view-payroll .pay-cal-body { margin-top: 10px; }
   #view-payroll .pay-cal.collapsed .pay-cal-body { display: none; }
   #view-payroll .pay-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
@@ -3239,7 +3249,7 @@
     <div class="dm-cal" id="dm-cal">
       <div class="dm-cal-head">
         <button type="button" class="dm-cal-nav" id="dm-cal-prev" aria-label="이전 달">◀</button>
-        <div class="dm-cal-title" id="dm-cal-title" title="오늘 날짜로 이동">📅 달력</div>
+        <div class="dm-cal-title" id="dm-cal-title" title="오늘 날짜로 이동">달력</div>
         <button type="button" class="dm-cal-nav" id="dm-cal-next" aria-label="다음 달">▶</button>
         <button type="button" class="cal-today" id="dm-cal-today">오늘</button>
       </div>
@@ -3477,7 +3487,7 @@
         </div>
       </div>
       <div class="pay-cal" id="pay-cal">
-        <div class="pay-cal-title" id="pay-cal-toggle"><span id="pay-cal-title">📅 달력</span><button type="button" class="cal-today" id="pay-cal-today">오늘</button><span class="pc-form-toggle-icon" id="pay-cal-icon">▲ 접기</span></div>
+        <div class="pay-cal-title" id="pay-cal-toggle"><span id="pay-cal-title">달력</span><button type="button" class="cal-today" id="pay-cal-today">오늘</button><span class="pc-form-toggle-icon" id="pay-cal-icon">▲ 접기</span></div>
         <div class="pay-cal-body" id="pay-cal-body"></div>
       </div>
       <div class="pay-bulk">
@@ -3560,6 +3570,7 @@
 <!-- 체크리스트 클라우드 저장용 Firebase (Firestore) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 // Firebase 초기화 — 오픈/마감 체크리스트 체크 상태를 기기 간 공유하기 위해 사용합니다.
 const firebaseConfig = {
@@ -3572,6 +3583,48 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const checklistDb = firebase.firestore();
+
+/* ===== 관리자 탭 로그인 (Firebase Authentication) =====
+   실제 잠금은 Firestore 보안 규칙이 해요. 여기서는 로그인 화면을 보여주고,
+   로그인이 확인된 뒤에 관리자 데이터를 불러와요. 로그인은 로그아웃하기 전까지 이 기기에 유지돼요. */
+const adminAuth = firebase.auth();
+let adminAuthReady;
+const adminReady = new Promise(resolve => { adminAuthReady = resolve; });
+['datemanage', 'pricecompare', 'payroll', 'workout'].forEach(k => {
+  const gate = document.createElement('div');
+  gate.className = 'auth-gate';
+  gate.innerHTML = '<form class="auth-form"><b>🔒 관리자 로그인</b>'
+    + '<input type="email" class="dm-input" name="email" placeholder="이메일" autocomplete="username" required>'
+    + '<input type="password" class="dm-input" name="pw" placeholder="비밀번호" autocomplete="current-password" required>'
+    + '<button type="submit" class="pending-sync-btn">로그인</button><span class="auth-msg"></span></form>'
+    + '<button type="button" class="auth-logout">로그아웃</button>';
+  document.getElementById('view-' + k).prepend(gate);
+  const form = gate.querySelector('form'), msg = gate.querySelector('.auth-msg');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    msg.textContent = '확인 중…';
+    try {
+      await adminAuth.signInWithEmailAndPassword(form.email.value.trim(), form.pw.value);
+      msg.textContent = ''; form.pw.value = '';
+    } catch (err) {
+      msg.textContent = err.code === 'auth/network-request-failed' ? '인터넷 연결을 확인해 주세요.'
+        : err.code === 'auth/operation-not-allowed' ? 'Firebase에서 이메일/비밀번호 로그인을 켜주세요.'
+        : err.code === 'auth/too-many-requests' ? '시도가 많았어요. 잠시 후 다시 해주세요.'
+        : '로그인 실패: 이메일과 비밀번호를 확인해 주세요. (' + err.code + ')';
+    }
+  });
+  gate.querySelector('.auth-logout').addEventListener('click', async () => {
+    if (!confirm('로그아웃할까요?')) return;
+    await adminAuth.signOut();
+    location.reload(); // 화면에 남은 관리자 데이터를 지워요
+  });
+});
+adminAuth.onAuthStateChanged(user => {
+  document.documentElement.classList.add('auth-known');
+  document.documentElement.classList.toggle('authed', !!user);
+  if (user) adminAuthReady();
+  document.dispatchEvent(new Event('visibilitychange')); // 상단 ❗ 알림 갱신
+});
 
 // 체크리스트 구성(항목 텍스트)/날짜관리처럼 "적용" 버튼을 눌러야만 파이어베이스에 반영되는
 // 화면들을 위한 공통 상태 표시 헬퍼입니다. type: 'opening' | 'closing' | 'datemanage'
@@ -6703,7 +6756,7 @@ window.moveSelectedDown = moveSelectedDown;
   // 한 기기에서 추가/수정/삭제하면 다른 기기에도 그대로 반영됩니다.
   const DM_DOC_REF = checklistDb.collection('dateManage').doc('items');
   async function loadDateItemsCloud() {
-    const docSnap = await DM_DOC_REF.get();
+    const docSnap = await adminReady.then(() => DM_DOC_REF.get());
     if (docSnap.exists && Array.isArray(docSnap.data().items)) {
       return docSnap.data().items;
     }
@@ -6848,7 +6901,7 @@ window.moveSelectedDown = moveSelectedDown;
     const todayKey = toYmd(new Date());
     let monthCnt = 0;
     for (let d = 1; d <= last.getDate(); d++) monthCnt += (byD[toYmd(new Date(y, m, d))] || []).length;
-    document.getElementById('dm-cal-title').textContent = '📅 ' + y + '년 ' + (m + 1) + '월' + (monthCnt ? ' (' + monthCnt + '건)' : '');
+    document.getElementById('dm-cal-title').textContent = y + '년 ' + (m + 1) + '월' + (monthCnt ? ' (' + monthCnt + '건)' : '');
 
     let h = '<div class="dm-cal-grid">';
     DM_DOW.forEach((d, k) => { h += '<div class="dm-cal-dow' + (k === 6 ? ' sat' : k === 0 ? ' sun' : '') + '">' + d + '</div>'; });
@@ -7039,7 +7092,7 @@ window.moveSelectedDown = moveSelectedDown;
     const btn = document.getElementById('dmAlertBtn');
     if (!btn) return;
     const badge = document.getElementById('adminBadge');
-    const adminOn = typeof isAdminMode !== 'undefined' && isAdminMode && badge && badge.style.display !== 'none';
+    const adminOn = typeof isAdminMode !== 'undefined' && isAdminMode && badge && badge.style.display !== 'none' && document.documentElement.classList.contains('authed');
     const urgent = adminOn ? getUrgentDateItems() : [];
     const n = urgent.length;
     document.documentElement.classList.toggle('dm-overdue-bg', adminOn && urgent.some(x => x.diffDays < 0)); // D-Day 당일은 제외, 지난 것만
@@ -7492,7 +7545,7 @@ window.moveSelectedDown = moveSelectedDown;
   // Firestore에서 가격비교 항목 전체를 불러옵니다. 매장의 모든 기기가 같은 문서를 봅니다.
   const PC_DOC_REF = checklistDb.collection('priceCompare').doc('items');
   async function loadPriceItemsCloud() {
-    const docSnap = await PC_DOC_REF.get();
+    const docSnap = await adminReady.then(() => PC_DOC_REF.get());
     if (docSnap.exists && Array.isArray(docSnap.data().items)) return docSnap.data().items;
     return null; // 클라우드에 아직 데이터가 없음 (최초 실행)
   }
@@ -8415,7 +8468,7 @@ function downloadSource() {
 <script>
 // ── Firebase(Firestore) 데이터 백업 / 복원 (관리자모드에서만 버튼 표시) ──
 (function () {
-  const BACKUP_COLLECTIONS = ['recipes', 'checklistState', 'checklistStructure', 'dateManage', 'priceCompare', 'payroll'];
+  const BACKUP_COLLECTIONS = ['recipes', 'checklistState', 'checklistStructure', 'dateManage', 'priceCompare', 'payroll', 'workout'];
 
   const badge = document.getElementById('adminBadge');
   const btn = document.getElementById('backupBtn');
@@ -8511,6 +8564,7 @@ function downloadSource() {
   }
 
   window.backupFirebaseData = async function () {
+    if (!adminAuth.currentUser) { alert('먼저 관리자 탭에서 로그인해 주세요.'); return; }
     if (!btn || btn.disabled) return;
     const origText = btn.textContent;
     btn.disabled = true;
@@ -8553,6 +8607,7 @@ function downloadSource() {
   }
 
   window.restoreFirebaseData = async function (input) {
+    if (!adminAuth.currentUser) { alert('먼저 관리자 탭에서 로그인해 주세요.'); return; }
     const file = input && input.files && input.files[0];
     if (input) input.value = ''; // 같은 파일을 다시 골라도 동작하도록 초기화
     if (!file || !rbtn || rbtn.disabled) return;
@@ -9071,7 +9126,7 @@ function downloadSource() {
     const byD = {}; p.rows.forEach(r => { if (r.d) byD[r.d] = r; });
     const todayKey = ymd(new Date());
     const cnt = monthRows(p, ym).length;
-    $('pay-cal-title').textContent = '📅 ' + m + '월 달력 (' + cnt + '일)';
+    $('pay-cal-title').textContent = m + '월 달력 (' + cnt + '일)';
     $('pay-cal-icon').textContent = state.calCollapsed ? '▼ 펼치기' : '▲ 접기';
     $('pay-cal').classList.toggle('collapsed', !!state.calCollapsed);
     if (state.calCollapsed) { box.innerHTML = ''; return; }
@@ -9304,7 +9359,7 @@ function downloadSource() {
     updatePendingSyncUI('payroll', false);
   };
   if (STAFF_REF) {
-    STAFF_REF.get().then(snap => {
+    adminReady.then(() => STAFF_REF.get()).then(snap => {
       staffLoaded = true;
       knownStamp = stampOf(snap);
       if (!snap.exists) return;
@@ -9667,10 +9722,16 @@ function downloadSource() {
     norm(); renderAll(); refreshDirty();
   };
   if (REF) {
-    REF.get().then(snapDoc => {
+    adminReady.then(() => REF.get()).then(snapDoc => {
       loaded = true; knownStamp = stampOf(snapDoc);
       if (snapDoc.exists) applyCloud(snapDoc.data()); else { norm(); renderAll(); refreshDirty(); } // 처음에는 기본 사이클이 "적용 대기" 상태로 보임
-    }).catch(e => console.error('운동플래너 불러오기 실패:', e));
+    }).catch(e => {
+      console.error('운동플래너 불러오기 실패:', e);
+      const bar = document.getElementById('pendingSync-workout');
+      bar.querySelector('span').textContent = '⚠️ 클라우드에서 불러오지 못해 저장할 수 없어요 (' + (e.code || e.message) + ')';
+      bar.querySelector('.pending-sync-actions').style.display = 'none';
+      bar.classList.add('show');
+    });
   }
   const tabBtn = document.getElementById('tab-workout');
   if (tabBtn) tabBtn.addEventListener('click', () => setTimeout(() => {
