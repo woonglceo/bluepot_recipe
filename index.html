@@ -1384,14 +1384,15 @@
   #view-workout .wk-dbadge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e6efff; color: #2f6fd0; }
   #view-workout .wk-dday { font-size: 12px; font-weight: 700; color: #777; }
   #view-workout .wk-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
-  #view-workout .wk-parts { font-size: 24px; font-weight: 800; line-height: 1.3; color: #1a1a1a; margin: 6px 0 14px; word-break: keep-all; }
+  #view-workout .wk-parts { font-size: 24px; font-weight: 800; line-height: 1.3; color: #1a1a1a; margin: 8px 0 14px; text-align: center; word-break: keep-all; }
   #view-workout .wk-parts.rest { color: #999; }
-  #view-workout .wk-chiplabel { font-size: 12px; font-weight: 700; color: #888; margin-bottom: 6px; }
+  #view-workout .wk-chiplabel { font-size: 12px; font-weight: 700; color: #888; margin: 22px 0 6px; }
   #view-workout .wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   #view-workout .wk-chip { height: 34px; padding: 0 12px; border: 1px solid #ddd; border-radius: 17px; background: #fff; color: #333; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
   #view-workout .wk-chip.on { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
-  #view-workout .wk-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  #view-workout .wk-act button { flex: 1 1 0; min-width: 0; height: 38px; padding: 0 8px; white-space: nowrap; font-size: 12.5px; }
+  #view-workout .wk-act { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+  #view-workout .wk-act button { min-width: 0; min-height: 38px; padding: 6px 8px; white-space: normal; word-break: keep-all; line-height: 1.25; font-size: 12.5px; }
+  #view-workout .wk-act button.wk-del { color: #c0392b; border-color: #ecc9c4; background: #fff7f6; }
   #view-workout .wk-swap { display: flex; gap: 6px; margin-top: 8px; }
   #view-workout .wk-swap .dm-input { flex: 1 1 auto; height: 38px; padding-top: 0; padding-bottom: 0; }
   #view-workout .wk-swap button { flex: 0 0 64px; height: 38px; }
@@ -1400,13 +1401,13 @@
   #view-workout .wk-cbody { margin-top: 8px; }
   #view-workout .wk-cycle.collapsed .wk-cbody { display: none; }
   #view-workout .wk-crow { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-  #view-workout .wk-cno { flex: 0 0 44px; font-size: 12px; font-weight: 700; color: #888; }
+  #view-workout .wk-cno { flex: 0 0 38px; font-size: 12px; font-weight: 700; color: #888; }
   #view-workout .wk-crow .dm-input { height: 38px; padding-top: 0; padding-bottom: 0; min-width: 0; }
-  #view-workout .wk-crow .wk-cn { flex: 0 0 76px; }
+  #view-workout .wk-crow .wk-cn { flex: 0 0 72px; }
   #view-workout .wk-crow .wk-cp { flex: 1 1 auto; }
-  #view-workout .wk-mv { flex: 0 0 26px; display: flex; flex-direction: column; gap: 0; }
-  #view-workout .wk-mv button { flex: 1 1 0; height: 19px; padding: 0; border: none; background: transparent; color: #666; font-size: 11px; line-height: 1; cursor: pointer; }
-  #view-workout .wk-mv button:disabled { opacity: .25; cursor: default; }
+  #view-workout .wk-crow { position: relative; transition: transform .15s; }
+  #view-workout .wk-crow.drag { transition: none; z-index: 5; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  #view-workout .wk-grip { flex: 0 0 34px; height: 38px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 20px; line-height: 1; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #view-workout .wk-cdel { flex: 0 0 30px; height: 38px; border: none; background: transparent; color: #c0392b; font-size: 15px; cursor: pointer; }
 </style>
 
@@ -9520,19 +9521,20 @@ function downloadSource() {
     let pick = a[0];
     for (let k = 0; k < a.length; k++) { if (a[k].d <= s) pick = a[k]; }
     const n = L();
+    if (pick.i < 0) return -1; // 여기부터 삭제된 구간
     return (((pick.i + dayNum(s) - dayNum(pick.d)) % n) + n) % n;
   }
   function idxOf(s) {
     const n = L();
     const v = (st.ov[s] !== undefined) ? st.ov[s] : base(s);
-    return ((v % n) + n) % n;
+    return v < 0 ? -1 : ((v % n) + n) % n;
   }
   function norm() {
     const n = L();
     st.anchors.sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0));
-    st.anchors.forEach(a => { a.i = ((a.i % n) + n) % n; });
+    st.anchors.forEach(a => { a.i = a.i < 0 ? -1 : ((a.i % n) + n) % n; });
     Object.keys(st.ov).forEach(k => {
-      st.ov[k] = ((st.ov[k] % n) + n) % n;
+      st.ov[k] = st.ov[k] < 0 ? -1 : ((st.ov[k] % n) + n) % n;
       if (st.ov[k] === base(k)) delete st.ov[k];
     });
     Object.keys(st.nt).forEach(k => { if (!st.nt[k]) delete st.nt[k]; });
@@ -9549,10 +9551,10 @@ function downloadSource() {
     if (Array.isArray(d.cycle) && d.cycle.length >= 1 && d.cycle.length <= 10) {
       out.cycle = d.cycle.map(x => ({ n: String((x && x.n) || '').slice(0, 8), p: String((x && x.p) || '').slice(0, 40) }));
     }
-    const an = Array.isArray(d.anchors) ? d.anchors.filter(a => a && DATE_RE.test(a.d) && Number.isInteger(a.i) && a.i >= 0).map(a => ({ d: a.d, i: a.i })) : [];
+    const an = Array.isArray(d.anchors) ? d.anchors.filter(a => a && DATE_RE.test(a.d) && Number.isInteger(a.i) && a.i >= -1).map(a => ({ d: a.d, i: a.i })) : [];
     out.anchors = an.length ? an : out.anchors;
     out.ov = {};
-    if (d.ov && typeof d.ov === 'object') Object.keys(d.ov).forEach(k => { if (DATE_RE.test(k) && Number.isInteger(d.ov[k]) && d.ov[k] >= 0) out.ov[k] = d.ov[k]; });
+    if (d.ov && typeof d.ov === 'object') Object.keys(d.ov).forEach(k => { if (DATE_RE.test(k) && Number.isInteger(d.ov[k]) && d.ov[k] >= -1) out.ov[k] = d.ov[k]; });
     out.nt = {};
     if (d.nt && typeof d.nt === 'object') Object.keys(d.nt).forEach(k => { if (DATE_RE.test(k) && typeof d.nt[k] === 'string') out.nt[k] = d.nt[k].slice(0, 100); });
     return out;
@@ -9571,7 +9573,7 @@ function downloadSource() {
       const d = new Date(vy, vm, 1 - off + c);
       const key = ymd(d);
       const i = idxOf(key);
-      const col = st.cycle[i].n.trim() === '휴식' ? PAL[3] : PAL[0]; // 운동하는 날은 모두 파랑, 휴식은 회색
+      const col = i < 0 ? null : (st.cycle[i].n.trim() === '휴식' ? PAL[3] : PAL[0]); // 운동하는 날은 모두 파랑, 휴식은 회색, 플랜 없는 날은 빈칸
       const dw = d.getDay();
       const hol = window.krHoliday && window.krHoliday(key);
       const cls = ['wk-d'];
@@ -9581,8 +9583,8 @@ function downloadSource() {
       if (key === todayKey) cls.push('today');
       if (st.ov[key] !== undefined) cls.push('mod');
       if (key === sel) cls.push('sel');
-      h += '<button type="button" class="' + cls.join(' ') + '" data-date="' + key + '" style="background:' + col[0] + ';border-color:' + col[1] + ';">'
-        + '<span class="n">' + d.getDate() + '</span><span class="l">' + esc(st.cycle[i].n) + '</span></button>';
+      h += '<button type="button" class="' + cls.join(' ') + '" data-date="' + key + '"' + (col ? ' style="background:' + col[0] + ';border-color:' + col[1] + ';"' : '') + '>'
+        + '<span class="n">' + d.getDate() + '</span><span class="l">' + (i < 0 ? '' : esc(st.cycle[i].n)) + '</span></button>';
     }
     document.getElementById('wk-grid').innerHTML = h;
   }
@@ -9595,22 +9597,24 @@ function downloadSource() {
     const i = idxOf(sel);
     const todayKey = ymd(new Date());
     const restIdx = st.cycle.findIndex(c => c.n.trim() === '휴식');
+    const blank = i < 0;
     const chips = st.cycle.map((c, k) => '<button type="button" class="wk-chip' + (k === i ? ' on' : '') + '" data-act="setday" data-i="' + k + '">Day ' + (k + 1) + ' ' + esc(c.n) + '</button>').join('');
     box.innerHTML = '<div class="wk-detail">'
       + '<div class="wk-dh"><span class="wk-ddate">' + (d.getMonth() + 1) + '/' + d.getDate() + ' (' + DOW[d.getDay()] + ')</span>'
       + (sel === todayKey ? '<span class="wk-dbadge">오늘</span>' : '')
-      + '<span class="wk-dday">Day ' + (i + 1) + ' · ' + esc(st.cycle[i].n) + '</span>'
+      + '<span class="wk-dday">' + (blank ? '플랜 없음' : 'Day ' + (i + 1) + ' · ' + esc(st.cycle[i].n)) + '</span>'
       + '<button type="button" class="wk-x" data-act="close" aria-label="닫기">✕</button></div>'
-      + (st.cycle[i].p ? '<div class="wk-parts">' + esc(st.cycle[i].p.split('/').join(' · ')) + '</div>' : '<div class="wk-parts rest">' + esc(st.cycle[i].n) + '</div>')
-      + '<div class="wk-chiplabel">✏️ 운동 수정</div>'
+      + (blank ? '<div class="wk-parts rest">플랜 없음</div>' : st.cycle[i].p ? '<div class="wk-parts">' + esc(st.cycle[i].p.split('/').join(' · ')) + '</div>' : '<div class="wk-parts rest">' + esc(st.cycle[i].n) + '</div>')
+      + '<div class="wk-chiplabel">' + (blank ? '✏️ 이 날부터 플랜 시작' : '✏️ 운동 수정') + '</div>'
       + '<div class="wk-chips">' + chips + '</div>'
       + '<input type="text" class="dm-input" id="wk-memo" maxlength="100" placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
-      + '<div class="wk-act">'
+      + (blank ? '' : '<div class="wk-act">'
       + '<button type="button" class="dm-cancel-btn" data-act="swap">다른 날과 교환</button>'
       + (restIdx >= 0 ? '<button type="button" class="dm-cancel-btn" data-act="delay">하루 미루기</button>' : '')
-      + '<button type="button" class="dm-cancel-btn" data-act="restart">여기부터 이어가기</button></div>'
+      + '<button type="button" class="dm-cancel-btn" data-act="restart">여기부터 이어가기</button>'
+      + '<button type="button" class="dm-cancel-btn wk-del" data-act="wipe">여기부터 삭제</button></div>')
       + (swapOpen ? '<div class="wk-swap"><input type="date" class="dm-input" id="wk-swap-date" value="' + addDays(sel, 1) + '"><button type="button" class="dm-add-btn" data-act="swapgo">교환</button></div>' : '')
-      + '<div class="wk-hint">위 버튼은 이 날만 바꿔요 · 하루 미루기: 이 날을 휴식으로 두고 이후를 하루씩 밀어요 · 여기부터 이어가기: 이 날 운동을 기준으로 이후를 다시 반복해요</div>'
+      + '<div class="wk-hint">' + (blank ? 'Day를 누르면 이 날부터 플랜이 다시 시작돼요' : '위 Day 버튼은 이 날만 바꿔요 · 하루 미루기: 이 날을 휴식으로 두고 이후를 하루씩 밀어요 · 여기부터 이어가기: 이 날 운동을 기준으로 이후를 다시 반복해요 · 여기부터 삭제: 이 날 포함 이후 플랜을 모두 지워요') + '</div>'
       + '</div>';
   }
 
@@ -9618,10 +9622,9 @@ function downloadSource() {
   function renderCycle() {
     const n = L();
     document.getElementById('wk-cbody').innerHTML = st.cycle.map((c, k) =>
-      '<div class="wk-crow"><span class="wk-cno">Day ' + (k + 1) + '</span>'
+      '<div class="wk-crow"><span class="wk-grip" aria-label="끌어서 순서 바꾸기">☰</span><span class="wk-cno">Day ' + (k + 1) + '</span>'
       + '<input type="text" class="dm-input wk-cn" data-k="' + k + '" maxlength="8" placeholder="이름" value="' + esc(c.n) + '" autocomplete="off">'
       + '<input type="text" class="dm-input wk-cp" data-k="' + k + '" maxlength="40" placeholder="부위 (가슴/어깨/삼두)" value="' + esc(c.p) + '" autocomplete="off">'
-      + '<span class="wk-mv"><button type="button" data-act="cup" data-k="' + k + '" aria-label="위로"' + (k === 0 ? ' disabled' : '') + '>▲</button><button type="button" data-act="cdn" data-k="' + k + '" aria-label="아래로"' + (k === n - 1 ? ' disabled' : '') + '>▼</button></span>'
       + (n > 1 ? '<button type="button" class="wk-cdel" data-act="cdel" data-k="' + k + '" aria-label="삭제">✕</button>' : '<span class="wk-cdel"></span>') + '</div>'
     ).join('') + (n < 8 ? '<div class="dm-form-actions" style="margin-top:8px;"><button type="button" class="dm-add-btn" data-act="cadd">+ 하루 추가</button></div>' : '');
   }
@@ -9637,13 +9640,13 @@ function downloadSource() {
 
   // 사이클 순서 바꾸기: 지나간 날짜는 그대로 두고, 오늘 운동을 기준으로 앞으로의 반복 순서만 새 순서로 바뀝니다.
   function moveDay(k, j) {
-    const perm = v => (v === k ? j : v === j ? k : v);
+    const perm = v => (v === k ? j : (k < j && v > k && v <= j) ? v - 1 : (k > j && v >= j && v < k) ? v + 1 : v);
     const today = ymd(new Date());
-    if (Object.keys(st.ov).some(x => x > today) && !confirm('순서를 바꾸면 오늘 이후에 따로 바꿔둔 날은 초기화되고,\n오늘 운동 다음부터 새 순서로 반복돼요. 계속할까요?')) return;
+    if ((Object.keys(st.ov).some(x => x > today) || st.anchors.some(x => x.d > today)) && !confirm('순서를 바꾸면 오늘 이후에 따로 바꿔둔 날은 초기화되고,\n오늘 운동 다음부터 새 순서로 반복돼요. 계속할까요?')) return;
     const past = {};
     for (let d = addDays(today, -90); d < today; d = addDays(d, 1)) past[d] = perm(idxOf(d)); // 최근 90일은 그대로 유지
     const todayIdx = perm(idxOf(today));
-    const tmp = st.cycle[k]; st.cycle[k] = st.cycle[j]; st.cycle[j] = tmp;
+    st.cycle.splice(j, 0, st.cycle.splice(k, 1)[0]);
     st.anchors.forEach(a => { a.i = perm(a.i); });
     Object.keys(st.ov).forEach(s2 => { if (s2 > today) delete st.ov[s2]; else st.ov[s2] = perm(st.ov[s2]); });
     st.anchors = st.anchors.filter(a => a.d < today);
@@ -9651,6 +9654,60 @@ function downloadSource() {
     Object.keys(past).forEach(s2 => { st.ov[s2] = past[s2]; });
     changed();
   }
+
+  // 줄 왼쪽 ☰ 를 길게 누르면(0.35초) 순서 바꾸기 모드가 되고, 그 상태에서 끌면 줄이 움직여요.
+  // 그냥 손가락을 움직이면 평소처럼 화면이 스크롤돼요. (마우스는 누르자마자 바로 끌기)
+  let dragActive = false;
+  document.addEventListener('touchmove', ev => { if (dragActive && ev.cancelable) ev.preventDefault(); }, { passive: false });
+  view.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.wk-grip')) e.preventDefault(); });
+  view.addEventListener('pointerdown', e => {
+    const grip = e.target.closest && e.target.closest('.wk-grip');
+    if (!grip) return;
+    const row = grip.closest('.wk-crow');
+    const rows = Array.from(document.querySelectorAll('#wk-cbody .wk-crow'));
+    const k = rows.indexOf(row);
+    if (k < 0 || rows.length < 2) return;
+    const sx = e.clientX, sy = e.clientY;
+    let lastY = sy, y0 = sy, j = k, started = false, timer = null, rects = [], pitch = 0;
+    const begin = () => {
+      started = true; dragActive = true; y0 = lastY;
+      rects = rows.map(r => r.getBoundingClientRect());
+      pitch = rows.length > 1 ? rects[1].top - rects[0].top : rects[0].height;
+      row.classList.add('drag');
+      try { grip.setPointerCapture(e.pointerId); } catch (x) {}
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) {} }
+    };
+    const finish = ev => {
+      clearTimeout(timer);
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', finish);
+      grip.removeEventListener('pointercancel', finish);
+      dragActive = false;
+      if (!started) return;
+      rows.forEach(r => { r.style.transform = ''; r.classList.remove('drag'); });
+      if (ev.type !== 'pointercancel' && j !== k) moveDay(k, j);
+    };
+    const move = ev => {
+      lastY = ev.clientY;
+      if (!started) { // 길게 누르기 전에 움직이면 스크롤로 보고 취소
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) finish({ type: 'pointercancel' });
+        return;
+      }
+      const dy = ev.clientY - y0;
+      row.style.transform = 'translateY(' + dy + 'px)';
+      const mid = rects[k].top + rects[k].height / 2 + dy;
+      j = 0;
+      for (let m = 0; m < rects.length; m++) { if (mid > rects[m].top + rects[m].height / 2) j = m; }
+      rows.forEach((r, m) => {
+        if (m === k) return;
+        r.style.transform = (k < j && m > k && m <= j) ? 'translateY(' + (-pitch) + 'px)' : (k > j && m >= j && m < k) ? 'translateY(' + pitch + 'px)' : '';
+      });
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', finish);
+    grip.addEventListener('pointercancel', finish);
+    if (e.pointerType === 'mouse') { e.preventDefault(); begin(); } else { timer = setTimeout(begin, 350); }
+  });
 
   view.addEventListener('click', e => {
     const cell = e.target.closest('.wk-d');
@@ -9671,7 +9728,8 @@ function downloadSource() {
     } else if (act === 'close') {
       sel = null; swapOpen = false; renderAll();
     } else if (act === 'setday') {
-      setDay(sel, +t.dataset.i); changed();
+      if (idxOf(sel) < 0) { clearOvFrom(sel); addAnchor(sel, +t.dataset.i); } else setDay(sel, +t.dataset.i);
+      changed();
     } else if (act === 'swap') {
       swapOpen = !swapOpen; renderDetail();
     } else if (act === 'swapgo') {
@@ -9692,12 +9750,14 @@ function downloadSource() {
       const cur = idxOf(sel);
       if (!confirm('이 날의 운동(' + st.cycle[cur].n + ')을 기준으로 이후를 다시 반복할까요?\n(이 날 이후에 따로 바꾼 날은 초기화돼요)')) return;
       clearOvFrom(sel); addAnchor(sel, cur); changed();
+    } else if (act === 'wipe') {
+      const dd = parse(sel);
+      if (!confirm((dd.getMonth() + 1) + '/' + dd.getDate() + '부터 이후 플랜을 모두 지울까요? (이 날 포함)\n지운 날은 빈칸이 되고, 그 날에 적은 메모도 같이 지워져요.')) return;
+      clearOvFrom(sel); addAnchor(sel, -1);
+      Object.keys(st.nt).forEach(k => { if (k >= sel) delete st.nt[k]; });
+      swapOpen = false; changed();
     } else if (act === 'cadd') {
       st.cycle.push({ n: '새 운동', p: '' }); changed();
-    } else if (act === 'cup' || act === 'cdn') {
-      const k = +t.dataset.k, j = k + (act === 'cup' ? -1 : 1);
-      if (j < 0 || j >= L()) return;
-      moveDay(k, j);
     } else if (act === 'cdel') {
       const k = +t.dataset.k;
       if (L() <= 1) return;
