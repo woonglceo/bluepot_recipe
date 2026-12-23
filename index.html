@@ -2091,7 +2091,7 @@
   html.dark-mode .tab-item.tab-secret { color: #341900; background: #ebc5a4; } /* 관리자탭 #5c3d22 */
   html.dark-mode .tab-item.tab-secret.active { color: #000000; background: #e69d5a; } /* 선택 #92561f */
   html.dark-mode .tab-item.tab-secret.active::after { background: #733400; }
-  html.dark-mode #view-workout .wk-d.work { background: #88beff !important; border-color: #2670ce !important; }
+  html.dark-mode #view-workout .wk-d.work { background: #cae0ff !important; border-color: #80aeed !important; }
   html.dark-mode #view-payroll .pay-cal-d.has:not(.mod):not(.foreign) { background: #ccb063 !important; border-color: #774600 !important; }
   html.dark-mode #view-payroll .pay-cal-d.has.mod:not(.foreign) { background: #77c993 !important; border-color: #007618 !important; }
   html.dark-mode #view-payroll .pay-cal-d.has.foreign:not(.mod) { background: #dddddd !important; border-color: #774600 !important; }
@@ -2106,6 +2106,16 @@
   html.dark-mode #view-datemanage .dm-cal-d.has-due .n, html.dark-mode #view-datemanage .dm-cal-d.has-due .h, html.dark-mode #view-datemanage .dm-cal-d.has-due .l { color: #000000 !important; }
   html.dark-mode #view-datemanage .dm-cal-d.has-due.sat .n { color: #001926 !important; }
   html.dark-mode #view-datemanage .dm-cal-d.has-due.sun .n, html.dark-mode #view-datemanage .dm-cal-d.has-due.hol .n { color: #451919 !important; }
+  /* 일정 없는 날: 밝은 회색 칸 + 테두리 */
+  html.dark-mode #view-workout .wk-d:not(.work):not(.rest):not(.out), html.dark-mode #view-payroll .pay-cal-d:not(.has):not(.out) { background: #d1d1d1 !important; border-color: #8e8e8e !important; }
+</style>
+<style>
+  /* 태블릿 세로: 달력 칸을 높게 */
+  @media (min-width: 600px) and (orientation: portrait) {
+    #view-datemanage .dm-cal-d, #view-payroll .pay-cal-d, #view-workout .wk-d { height: clamp(76px, 7.5vh, 104px); }
+    #view-datemanage .dm-cal-d .n, #view-payroll .pay-cal-d .n, #view-workout .wk-d .n { font-size: 17px; }
+    #view-datemanage .dm-cal-d .h, #view-payroll .pay-cal-d .h, #view-workout .wk-d .l { font-size: 13px; height: auto; }
+  }
 </style>
 </head>
 <body>
