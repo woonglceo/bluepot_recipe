@@ -918,10 +918,10 @@
   #view-datemanage #dm-list-wrap { display: flex; flex-direction: column; gap: 10px; }
   #view-datemanage #dm-list-wrap.dm-collapsed { display: none; }
   /* 날짜관리: 달력 (만료일·교체일이 있는 날 표시, 날짜를 누르면 그날 일정 표시) */
-  #view-datemanage .dm-cal { background: #fff; border: 1px solid #e3ded5; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-  #view-datemanage .dm-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  #view-datemanage .dm-cal { background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 10px 12px; margin-bottom: 12px; }
+  #view-datemanage .dm-cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
   #view-datemanage .dm-cal-title { flex: 1; text-align: center; font-size: 15px; font-weight: 800; color: #1a1a1a; cursor: pointer; user-select: none; }
-  #view-datemanage .dm-cal-nav { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e3ded5; background: #fff; color: #666; cursor: pointer; font-size: 12px; padding: 0; font-family: inherit; }
+  #view-datemanage .dm-cal-nav { width: 34px; height: 34px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; font-size: 13px; cursor: pointer; padding: 0; }
   /* 로그인 전에는 관리자 탭 내용을 숨김 */
   html:not(.authed) :is(#view-datemanage, #view-pricecompare, #view-payroll, #view-workout) > :not(.auth-gate) { display: none !important; }
   html:not(.auth-known) .auth-gate { display: none; }
@@ -930,7 +930,7 @@
   .auth-logout { display: none; float: right; margin: 0 0 0 8px; padding: 0; line-height: 32px; border: none; background: transparent; color: #999; font-size: 12px; text-decoration: underline; cursor: pointer; }
   html.authed .auth-form { display: none; }
   html.authed .auth-logout { display: block; }
-  .cal-today { height: 32px; padding: 0 12px; margin-left: auto; flex-shrink: 0; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .cal-today { height: 34px; padding: 0 12px; margin-left: auto; flex-shrink: 0; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #333; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
   #pay-cal-today { margin-right: 8px; }
   .pay-cal.collapsed #pay-cal-today { display: none; }
   html.dark-mode #view-datemanage .dm-cal-title, html.dark-mode #view-payroll .pay-cal-title, html.dark-mode #view-workout .wk-title { color: #1a1a1a !important; }
@@ -939,11 +939,11 @@
   #view-datemanage .dm-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   #view-datemanage .dm-cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: #888; padding: 2px 0 4px; }
   #view-datemanage .dm-cal-dow.sat { color: #2f6fd0; } #view-datemanage .dm-cal-dow.sun { color: #d33; }
-  #view-datemanage .dm-cal-d { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 46px; padding: 0; margin: 0; border: 1px solid #e3ded5; border-radius: 10px; background: #fff; color: #222; cursor: pointer; font-family: inherit; }
-  #view-datemanage .dm-cal-d .n { font-size: 14px; font-weight: 700; line-height: 1.1; }
-  #view-datemanage .dm-cal-d .h { font-size: 10px; font-weight: 600; line-height: 1; color: #888; height: 10px; white-space: nowrap; }
+  #view-datemanage .dm-cal-d { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 52px; min-width: 0; padding: 0 2px; margin: 0; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-family: inherit; background: buttonface; color: #1a1a1a; }
+  #view-datemanage .dm-cal-d .n { font-size: 13px; font-weight: 700; line-height: 1; }
+  #view-datemanage .dm-cal-d .h { max-width: 100%; font-size: 10.5px; font-weight: 700; line-height: 1.1; height: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #333; }
   #view-datemanage .dm-cal-d.sat .n { color: #2f6fd0; } #view-datemanage .dm-cal-d.sun .n { color: #d33; }
-  #view-datemanage .dm-cal-d.out { background: transparent; border-color: transparent; opacity: .45; }
+  #view-datemanage .dm-cal-d.out { opacity: .4; }
   #view-datemanage .dm-cal-d.has-due { background: #fde0e0; border-color: #f3b0b0; }
   /* 만료일 칸 글자는 검정 (공휴일·일요일 빨강, 토요일 파랑은 그대로) */
   #view-datemanage .dm-cal-d.has-due .n { color: #1a1a1a; }
@@ -1250,18 +1250,18 @@
   #view-payroll .pay-reset-all { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 30px; line-height: 1; padding: 0 12px; border: 1px solid #ecc9c4; border-radius: 14px; background: #fff7f6; color: #c0392b; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s; }
   #view-payroll .pay-reset-all:hover { background: #fdeceb; }
   /* 급여문자: 달력 (근무한 날 표시, 날짜를 누르면 상세 보기/수정/추가) */
-  #view-payroll .pay-cal { background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+  #view-payroll .pay-cal { background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 10px 12px; margin-bottom: 12px; }
   #view-payroll .pay-cal-title { font-size: 15px; font-weight: 800; color: #1a1a1a; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
   #view-payroll .pay-cal-body { margin-top: 10px; }
   #view-payroll .pay-cal.collapsed .pay-cal-body { display: none; }
   #view-payroll .pay-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   #view-payroll .pay-cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: #888; padding: 2px 0 4px; }
   #view-payroll .pay-cal-dow.sat { color: #2f6fd0; } #view-payroll .pay-cal-dow.sun { color: #d33; }
-  #view-payroll .pay-cal-d { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 46px; padding: 0; margin: 0; border: 1px solid #e3ded5; border-radius: 10px; background: #fff; color: #222; cursor: pointer; font-family: inherit; }
-  #view-payroll .pay-cal-d .n { font-size: 14px; font-weight: 700; line-height: 1.1; }
-  #view-payroll .pay-cal-d .h { font-size: 10px; font-weight: 600; line-height: 1; color: #888; height: 10px; }
+  #view-payroll .pay-cal-d { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 52px; min-width: 0; padding: 0 2px; margin: 0; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-family: inherit; background: buttonface; color: #1a1a1a; }
+  #view-payroll .pay-cal-d .n { font-size: 13px; font-weight: 700; line-height: 1; }
+  #view-payroll .pay-cal-d .h { max-width: 100%; font-size: 10.5px; font-weight: 700; line-height: 1.1; height: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #333; }
   #view-payroll .pay-cal-d.sat .n { color: #2f6fd0; } #view-payroll .pay-cal-d.sun .n { color: #d33; }
-  #view-payroll .pay-cal-d.out { background: transparent; border-color: transparent; opacity: .45; }
+  #view-payroll .pay-cal-d.out { opacity: .4; }
   #view-payroll .pay-cal-d.has { background: #fff6c4; border-color: #f0df85; color: #1a1a1a; }
   #view-payroll .pay-cal-d.has .n { color: #1a1a1a; }
   #view-payroll .pay-cal-d.has .h { color: #333; }
@@ -1410,7 +1410,7 @@
   #view-workout .wk-dbadge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e6efff; color: #2f6fd0; }
   #view-workout .wk-dday { font-size: 12px; font-weight: 700; color: #777; }
   #view-workout .wk-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
-  #view-workout .wk-parts { font-size: 24px; font-weight: 800; line-height: 1.3; color: #1a1a1a; margin: 8px 0 14px; text-align: center; word-break: keep-all; }
+  #view-workout .wk-parts { font-size: 24px; font-weight: 800; line-height: 1.3; color: #1a1a1a; margin: 18px 0 22px; text-align: center; word-break: keep-all; }
   #view-workout .wk-parts.rest { color: #999; }
   #view-workout .wk-parts.off { color: #dc2626; }
   #view-workout .wk-chiplabel { font-size: 12px; font-weight: 700; color: #888; margin: 22px 0 6px; }
@@ -2069,9 +2069,6 @@
 </style>
 <style>
   /* 다크모드 달력: 순검정 대신 진회색 (반전 전 색) */
-  html.dark-mode #view-datemanage .dm-cal { background: #e0e0e0; border-color: #ccc; }
-  html.dark-mode #view-datemanage .dm-cal-d:not(.has-due):not(.out) { background: #d8d8d8; border-color: #c4c4c4; }
-  html.dark-mode #view-datemanage .dm-cal-nav { background: #d8d8d8; border-color: #c4c4c4; }
 </style>
 <style>
   /* 다크모드 선택 버튼: 흰색 대신 차분한 파란색 */
@@ -2106,10 +2103,16 @@
   html.dark-mode #view-datemanage .dm-cal-d.has-due .n, html.dark-mode #view-datemanage .dm-cal-d.has-due .h, html.dark-mode #view-datemanage .dm-cal-d.has-due .l { color: #000000 !important; }
   html.dark-mode #view-datemanage .dm-cal-d.has-due.sat .n { color: #001926 !important; }
   html.dark-mode #view-datemanage .dm-cal-d.has-due.sun .n, html.dark-mode #view-datemanage .dm-cal-d.has-due.hol .n { color: #451919 !important; }
+  /* 이전/다음 달 휴식일도 플랜 없는 날과 같게 */
+  html.dark-mode #view-workout .wk-d.rest.out { background: buttonface !important; border-color: transparent !important; }
   /* 일정 없는 날: 밝은 회색 칸 + 테두리 */
-  html.dark-mode #view-workout .wk-d:not(.work):not(.rest):not(.out), html.dark-mode #view-payroll .pay-cal-d:not(.has):not(.out) { background: #d1d1d1 !important; border-color: #8e8e8e !important; }
+  html.dark-mode #view-workout .wk-d:not(.work):not(.out), html.dark-mode #view-payroll .pay-cal-d:not(.has):not(.out), html.dark-mode #view-datemanage .dm-cal-d:not(.has-due):not(.out) { background: #d1d1d1 !important; border-color: #8e8e8e !important; }
 </style>
 <style>
+  /* 모바일: 달력 칸을 살짝 낮게 */
+  @media (max-width: 599px) {
+    #view-datemanage .dm-cal-d, #view-payroll .pay-cal-d, #view-workout .wk-d { height: 46px; }
+  }
   /* 태블릿 세로: 달력 칸을 높게 */
   @media (min-width: 600px) and (orientation: portrait) {
     #view-datemanage .dm-cal-d, #view-payroll .pay-cal-d, #view-workout .wk-d { height: clamp(76px, 7.5vh, 104px); }
