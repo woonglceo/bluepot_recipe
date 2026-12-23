@@ -812,7 +812,12 @@
     display: inline-flex; align-items: center; gap: 2px;
     float: right; margin: -2px 0 2px 8px;
   }
-  .checklist-page .item-text::after { content: ''; display: table; clear: both; }
+  /* 오픈/마감 항목: 핸들·체크박스·글자·버튼을 위아래 가운데 정렬, 줄바꿈은 단어 단위 */
+  .checklist-page .item.cl-row { align-items: center; }
+  .checklist-page .item.cl-row .checkbox { margin-top: 0; }
+  .checklist-page .item.cl-row .item-text { padding-top: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .checklist-page .item.cl-row .item-actions { float: none; flex-shrink: 0; margin: 0; }
+  html:not(.cl-editing) .checklist-page .item.cl-row .item-actions { display: none; }
   .checklist-page .item-edit,
   .checklist-page .item-delete {
     width: 26px; height: 26px; flex-shrink: 0;
@@ -2421,6 +2426,7 @@
     </div>
     <div class="top-actions">
       <button class="reset-btn" id="openingResetBtn" onclick="resetChecklist('opening')">↺ 체크 초기화</button>
+      <button type="button" class="reset-btn cl-edit-toggle" onclick="toggleChecklistEdit()">✎ 편집</button>
       <button type="button" class="trash-toggle-btn" id="openingTrashToggleBtn" onclick="toggleOpeningTrash()" style="display:none;">🗑 삭제된 항목 (<span id="openingTrashCount">0</span>)</button>
     </div>
     <div class="trash-panel" id="openingTrashPanel"></div>
@@ -2459,6 +2465,7 @@
     </div>
     <div class="top-actions">
       <button class="reset-btn" id="closingResetBtn" onclick="resetChecklist('closing')">↺ 체크 초기화</button>
+      <button type="button" class="reset-btn cl-edit-toggle" onclick="toggleChecklistEdit()">✎ 편집</button>
       <button type="button" class="trash-toggle-btn" id="closingTrashToggleBtn" onclick="toggleClosingTrash()" style="display:none;">🗑 삭제된 항목 (<span id="closingTrashCount">0</span>)</button>
     </div>
     <div class="trash-panel" id="closingTrashPanel"></div>
@@ -4668,6 +4675,12 @@ function escapeHtml(str) {
   return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+// 편집 버튼: 누를 때만 항목의 수정/삭제 버튼을 보여줘요 (저장하지 않아서 새로 열면 꺼져 있어요)
+function toggleChecklistEdit() {
+  const on = document.documentElement.classList.toggle('cl-editing');
+  document.querySelectorAll('.cl-edit-toggle').forEach(b => { b.textContent = on ? '✓ 편집 완료' : '✎ 편집'; });
+}
+
 function renderChecklist(type) {
   const day = checklistActiveDay[type];
   const wrap = document.getElementById('sections-' + type);
@@ -4713,10 +4726,11 @@ function renderChecklist(type) {
       const grip = (type === 'opening' || type === 'closing')
         ? `<span class="item-grip" data-type="${type}" data-sidx="${sIdx}" aria-label="끌어서 순서 바꾸기" onclick="event.stopPropagation()">☰</span>`
         : '';
-      return `<div class="item" id="cl-item-${type}-${it.id}" data-iidx="${it.iIdx}" onclick="toggleChecklistItem('${type}','${it.id}')">
+      return `<div class="item cl-row" id="cl-item-${type}-${it.id}" data-iidx="${it.iIdx}" onclick="toggleChecklistItem('${type}','${it.id}')">
         ${grip}
         <div class="checkbox">${CHECK_ICON}</div>
-        <div class="item-text"><span class="item-label" id="cl-label-${type}-${it.id}">${escapeHtml(it.label)}</span>${editableActions}</div>
+        <div class="item-text"><span class="item-label" id="cl-label-${type}-${it.id}">${escapeHtml(it.label)}</span></div>
+        ${editableActions}
       </div>`;
     }).join('');
 
