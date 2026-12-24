@@ -1205,6 +1205,7 @@
   .pay-dow.sat { color: #2f6fd0; }
   .pay-in { grid-area: i; }
   .pay-tilde { grid-area: t; color: #aaa; font-size: 13px; text-align: center; }
+  #view-workout .wk-exsort input[data-f="n"] { text-align: left; padding: 0 8px; font-size: 14px; }
   .pay-out { grid-area: o; }
   .pay-brk { grid-area: b; }
   .pay-h { font-size: 18px; font-weight: 700; color: #666; white-space: nowrap; }
@@ -2123,12 +2124,23 @@
   .wk-exgroup { margin-bottom: 14px; }
   .wk-exhead { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 6px; background: #eeeeee; border-radius: 10px; padding: 6px 6px 6px 10px; min-height: 30px; }
   .wk-exrow { display: grid; grid-template-columns: minmax(0, 1fr) 46px 40px 40px 44px 24px; gap: 4px; margin-bottom: 4px; align-items: center; }
-  #view-workout .wk-exrow input.wk-ex { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; padding: 8px 4px; font-size: 16px; text-align: center; }
+  #view-workout .wk-exrow input.wk-ex { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; height: 30px; padding: 0 2px; border-radius: 6px; font-size: 13px; text-align: center; }
   .wk-exadd { display: flex; justify-content: center; margin-top: 6px; }
   .wk-memoview { font-size: 14px; margin: 8px 0; text-align: center; word-break: keep-all; }
   .wk-memobar { margin-top: 6px; }
   .wk-exbar { display: flex; justify-content: flex-end; margin-bottom: 6px; }
   .wk-exempty { text-align: center; font-size: 13px; opacity: .6; margin-bottom: 14px; }
+  /* 수정 화면은 두 줄: 윗줄 종목명, 아랫줄 kg·세트·회·좌석 */
+  .wk-exrow.wk-exsort, .wk-exrow.wk-exeditlabel { grid-template-columns: 22px repeat(4, minmax(0, 1fr)) 24px; }
+  .wk-exrow.wk-exsort { margin: 0; padding: 6px 0; border-bottom: 1px solid #eee; }
+  .wk-exsort > .wk-exgrip { grid-area: 1 / 1 / 3 / 2; align-self: stretch; }
+  .wk-exsort > :nth-child(2) { grid-area: 1 / 2 / 2 / 6; }
+  .wk-exsort > :nth-child(7) { grid-area: 1 / 6 / 2 / 7; }
+  .wk-exeditlabel > :nth-child(-n+2), .wk-exeditlabel > :nth-child(7) { display: none; }
+  .wk-exeditlabel > :nth-child(3) { grid-column: 2; }
+  #view-workout .wk-exsort { position: relative; transition: transform .15s; }
+  #view-workout .wk-exsort.drag { transition: none; z-index: 5; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  #view-workout .wk-exgrip { min-height: 30px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 17px; line-height: 1; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .wk-exview { text-align: center; font-size: 14px; padding: 4px 0; word-break: keep-all; }
   .wk-exlabel { font-size: 11px; opacity: .6; text-align: center; margin-bottom: 2px; }
   /* 일정 없는 날: 밝은 회색 칸 + 테두리 */
@@ -5457,13 +5469,13 @@ window.deleteClosingItem = deleteClosingItem;
 // 그냥 손가락을 움직이면 평소처럼 화면이 스크롤돼요. (마우스는 누르자마자 바로 끌기)
 let itemDragActive = false;
 document.addEventListener('touchmove', ev => { if (itemDragActive && ev.cancelable) ev.preventDefault(); }, { passive: false });
-document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.item-grip')) e.preventDefault(); });
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.item-grip, .wk-exgrip')) e.preventDefault(); });
 document.addEventListener('pointerdown', e => {
-  const grip = e.target.closest && e.target.closest('.item-grip');
+  const grip = e.target.closest && e.target.closest('.item-grip, .wk-exgrip');
   if (!grip || itemDragActive || (e.pointerType === 'mouse' && e.button !== 0)) return;
-  const row = grip.closest('.item');
+  const row = grip.closest('.item, .wk-exsort');
   const card = row.parentElement;
-  const rows = Array.from(card.querySelectorAll(':scope > .item'));
+  const rows = Array.from(card.querySelectorAll(row.matches('.wk-exsort') ? ':scope > .wk-exsort' : ':scope > .item'));
   const k = rows.indexOf(row);
   if (k < 0 || rows.length < 2) return;
   const sx = e.clientX, sy = e.clientY;
@@ -5520,9 +5532,10 @@ document.addEventListener('pointerdown', e => {
     card.classList.remove('sorting');
     rows.forEach(r => { r.style.transform = ''; r.classList.remove('drag'); });
     if (ev.type !== 'pointercancel' && j !== k && row.isConnected) {
-      const order = rows.map(r => Number(r.dataset.iidx));
+      const order = rows.map(r => Number(r.matches('.wk-exsort') ? r.dataset.k : r.dataset.iidx));
       order.splice(j, 0, order.splice(k, 1)[0]);
-      applyItemReorder(grip.dataset.type, Number(grip.dataset.sidx), order);
+      if (row.matches('.wk-exsort')) row.dispatchEvent(new CustomEvent('exreorder', { bubbles: true, detail: order }));
+      else applyItemReorder(grip.dataset.type, Number(grip.dataset.sidx), order);
     }
   };
   grip.addEventListener('pointermove', move);
@@ -9670,14 +9683,22 @@ function downloadSource() {
       }).join('');
     }
     return parts.map(b => {
-      const rows = list.map((e, k) => (b === null ? parts.indexOf(e.b) < 0 : e.b === b) ? '<div class="wk-exrow">'
+      const rows = list.map((e, k) => (b === null ? parts.indexOf(e.b) < 0 : e.b === b) ? '<div class="wk-exrow wk-exsort" data-k="' + k + '"><span class="wk-exgrip" aria-label="끌어서 순서 바꾸기">☰</span>'
         + field(e, k, 'n', '종목', 'text') + field(e, k, 'kg', 'kg', 'decimal') + field(e, k, 's', '세트', 'numeric') + field(e, k, 'r', '회', 'numeric') + field(e, k, 'm', '좌석', 'text')
         + '<button type="button" class="wk-cdel" data-act="exdel" data-k="' + k + '" aria-label="삭제">✕</button></div>' : '').join('');
       return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span>' + '</div>'
-        + (rows ? '<div class="wk-exrow wk-exlabel"><span>종목</span><span>kg</span><span>세트</span><span>회</span><span>좌석</span><span></span></div>' + rows : '')
+        + (rows ? '<div class="wk-exrow wk-exlabel wk-exeditlabel"><span></span><span>종목</span><span>kg</span><span>세트</span><span>회</span><span>좌석</span><span></span></div>' + rows : '')
         + (b === null ? '' : '<div class="wk-exadd"><button type="button" class="wk-chip" data-act="exadd" data-b="' + esc(b) + '">+ 추가</button></div>') + '</div>';
     }).join('');
   }
+
+  // 종목 순서 바꾸기 (같은 부위 안에서)
+  view.addEventListener('exreorder', e => {
+    const list = ownList(sel), order = e.detail;
+    const slots = order.slice().sort((a, b) => a - b), moved = order.map(k => list[k]);
+    slots.forEach((slot, n) => { list[slot] = moved[n]; });
+    renderDetail(); refreshDirty();
+  });
 
   // ── 선택한 날 ──
   function renderDetail() {
@@ -9709,7 +9730,7 @@ function downloadSource() {
         + '</div>'
       + (blank || st.cycle[i].n.trim() === '휴식' ? '' : '<div class="wk-secrow"><span class="wk-chiplabel">🏋️ 종목</span><button type="button" class="wk-chip' + (exEdit === sel ? ' on' : '') + '" data-act="exedit">' + (exEdit === sel ? '완료' : '✏️ 종목 수정') + '</button></div>' + renderEx(i))
       + '<div class="wk-secrow"><span class="wk-chiplabel">📝 메모</span><button type="button" class="wk-chip' + (memoEdit === sel ? ' on' : '') + '" data-act="memoedit">' + (memoEdit === sel ? '완료' : '✏️ 메모 편집') + '</button></div>'
-      + '<input type="text" class="dm-input" id="wk-memo" maxlength="100"' + (memoEdit === sel ? '' : ' readonly tabindex="-1"') + ' placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
+      + '<input type="text" class="dm-input" id="wk-memo" maxlength="100"' + (memoEdit === sel ? '' : ' readonly tabindex="-1"') + ' ' + (memoEdit === sel ? ' placeholder="메모를 적어주세요"' : '') + ' value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
       + '</div>';
   }
 
