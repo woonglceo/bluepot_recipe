@@ -1409,6 +1409,12 @@
   #view-workout .wk-ddate { font-size: 15px; font-weight: 800; color: #1a1a1a; }
   #view-workout .wk-dbadge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e6efff; color: #2f6fd0; }
   #view-workout .wk-dday { font-size: 12px; font-weight: 700; color: #777; }
+  #view-workout .wk-daypick { margin-top: 8px; padding-bottom: 2px; border-bottom: 1px solid #e3ded5; }
+  #view-workout .wk-daypick .wk-chiplabel { margin-top: 0; }
+  #view-workout .wk-chip:disabled { cursor: default; opacity: .5; }
+  #view-workout .wk-chip.on:disabled { opacity: 1; }
+  #view-workout #wk-memo { width: 100%; box-sizing: border-box; margin-top: 10px; }
+  #view-workout #wk-memo[readonly] { background: #f1efea; color: #555; }
   #view-workout .wk-x { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; color: #aaa; font-size: 16px; cursor: pointer; }
   #view-workout .wk-parts { font-size: 24px; font-weight: 800; line-height: 1.3; color: #1a1a1a; margin: 18px 0 22px; text-align: center; word-break: keep-all; }
   #view-workout .wk-parts.rest { color: #999; }
@@ -9645,7 +9651,7 @@ function downloadSource() {
     if (!st.ex[s] || st.ex[s].t !== t) st.ex[s] = { t: t, list: exList(s).map(e => Object.assign({}, e)) };
     return st.ex[s].list;
   }
-  let exEdit = null, memoEdit = null; // '편집'을 누른 날짜 (운동 / 메모 따로)
+  let exEdit = null, memoEdit = null, dayEdit = null; // '편집'을 누른 날짜 (운동 / 메모 따로)
   function renderEx(i) {
     const list = exList(sel);
     const editing = exEdit === sel;
@@ -9679,19 +9685,20 @@ function downloadSource() {
     const todayKey = ymd(new Date());
     const restIdx = st.cycle.findIndex(c => c.n.trim() === '휴식');
     const blank = i < 0;
-    const chips = st.cycle.map((c, k) => '<button type="button" class="wk-chip' + (k === i ? ' on' : '') + '" data-act="setday" data-i="' + k + '">Day ' + (k + 1) + ' ' + esc(c.n) + '</button>').join('');
+    const chips = st.cycle.map((c, k) => '<button type="button"' + (dayEdit === sel ? '' : ' disabled') + ' class="wk-chip' + (k === i ? ' on' : '') + '" data-act="setday" data-i="' + k + '">Day ' + (k + 1) + ' ' + esc(c.n) + '</button>').join('');
     box.innerHTML = '<div class="wk-detail">'
       + '<div class="wk-dh"><span class="wk-ddate">' + (d.getMonth() + 1) + '/' + d.getDate() + ' (' + DOW[d.getDay()] + ')</span>'
       + (sel === todayKey ? '<span class="wk-dbadge">오늘</span>' : '')
       + '<span class="wk-dday">' + (blank ? '플랜 없음' : 'Day ' + (i + 1) + ' · ' + esc(st.cycle[i].n)) + '</span>'
       + '<button type="button" class="wk-x" data-act="close" aria-label="닫기">✕</button></div>'
+      + '<div class="wk-daypick">'
+        + '<div class="wk-chiplabel">' + (base(sel) < 0 && blank ? '✏️ 이 날부터 플랜 시작' : '🔁 Day 변경') + '</div>'
+        + '<div class="wk-chips">' + chips + '<button type="button" class="wk-chip' + (blank ? ' on' : '') + '"' + (dayEdit === sel ? '' : ' disabled') + ' data-act="dayoff">✕ 없음</button></div>'
+        + '<div class="wk-exbar"><button type="button" class="wk-chip' + (dayEdit === sel ? ' on' : '') + '" data-act="dayedit">' + (dayEdit === sel ? '완료' : '✏️ Day 편집') + '</button></div>'
+        + '</div>'
       + (blank ? '<div class="wk-parts rest">플랜 없음</div>' : st.cycle[i].n.trim() === '휴식' ? '<div class="wk-parts off">' + esc(st.cycle[i].p ? st.cycle[i].p.split('/').join(' · ') : st.cycle[i].n) + '</div>' : st.cycle[i].p ? '<div class="wk-parts">' + esc(st.cycle[i].p.split('/').join(' · ')) + '</div>' : '<div class="wk-parts rest">' + esc(st.cycle[i].n) + '</div>')
       + (blank || st.cycle[i].n.trim() === '휴식' ? '' : '<div class="wk-exbar"><button type="button" class="wk-chip' + (exEdit === sel ? ' on' : '') + '" data-act="exedit">' + (exEdit === sel ? '완료' : '✏️ 종목 수정') + '</button></div>' + renderEx(i))
-      + '<div class="wk-chiplabel">' + (base(sel) < 0 && blank ? '✏️ 이 날부터 플랜 시작' : '🔁 Day 변경') + '</div>'
-      + '<div class="wk-chips">' + chips + '<button type="button" class="wk-chip' + (blank ? ' on' : '') + '" data-act="dayoff">✕ 없음</button></div>'
-      + (memoEdit === sel
-        ? '<input type="text" class="dm-input" id="wk-memo" maxlength="100" placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
-        : st.nt[sel] ? '<div class="wk-memoview">📝 ' + esc(st.nt[sel]) + '</div>' : '')
+      + '<input type="text" class="dm-input" id="wk-memo" maxlength="100"' + (memoEdit === sel ? '' : ' readonly') + ' placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
       + '<div class="wk-exbar wk-memobar"><button type="button" class="wk-chip' + (memoEdit === sel ? ' on' : '') + '" data-act="memoedit">' + (memoEdit === sel ? '완료' : '📝 메모 편집') + '</button></div>'
       + (blank ? '' : '<div class="wk-act">'
       + '<button type="button" class="dm-cancel-btn" data-act="swap">다른 날과 교환</button>'
@@ -9699,7 +9706,7 @@ function downloadSource() {
       + '<button type="button" class="dm-cancel-btn" data-act="restart">여기부터 이어가기</button>'
       + '<button type="button" class="dm-cancel-btn wk-del" data-act="wipe">여기부터 삭제</button></div>')
       + (swapOpen ? '<div class="wk-swap"><input type="date" class="dm-input" id="wk-swap-date" value="' + addDays(sel, 1) + '"><button type="button" class="dm-add-btn" data-act="swapgo">교환</button></div>' : '')
-      + '<div class="wk-hint">' + (blank && base(sel) >= 0 ? '이 날만 비워둔 상태예요 · Day를 누르면 이 날만 채워져요' : blank ? 'Day를 누르면 이 날부터 플랜이 다시 시작돼요' : '위 Day 버튼은 이 날만 바꿔요 · 하루 미루기: 이 날을 휴식으로 두고 이후를 하루씩 밀어요 · 여기부터 이어가기: 이 날 운동을 기준으로 이후를 다시 반복해요 · 여기부터 삭제: 이 날 포함 이후 플랜을 모두 지워요') + '</div>'
+      + '<div class="wk-hint">' + (blank && base(sel) >= 0 ? '이 날만 비워둔 상태예요 · Day 편집을 누르고 고르면 이 날만 채워져요' : blank ? 'Day 편집을 누르고 고르면 이 날부터 플랜이 다시 시작돼요' : 'Day 편집을 누르고 고르면 이 날만 바꿔요 · 하루 미루기: 이 날을 휴식으로 두고 이후를 하루씩 밀어요 · 여기부터 이어가기: 이 날 운동을 기준으로 이후를 다시 반복해요 · 여기부터 삭제: 이 날 포함 이후 플랜을 모두 지워요') + '</div>'
       + '</div>';
   }
 
@@ -9866,7 +9873,7 @@ function downloadSource() {
   view.addEventListener('click', e => {
     const cell = e.target.closest('.wk-d');
     if (cell) {
-      sel = cell.dataset.date; swapOpen = false; exEdit = memoEdit = null;
+      sel = cell.dataset.date; swapOpen = false; exEdit = memoEdit = dayEdit = null;
       const d = parse(sel);
       if (d.getMonth() !== vm || d.getFullYear() !== vy) { vy = d.getFullYear(); vm = d.getMonth(); }
       renderAll();
@@ -9880,8 +9887,11 @@ function downloadSource() {
     } else if (act === 'today') {
       const n = new Date(); sel = ymd(n); vy = n.getFullYear(); vm = n.getMonth(); swapOpen = false; renderAll();
     } else if (act === 'close') {
-      sel = null; swapOpen = false; exEdit = memoEdit = null; renderAll();
+      sel = null; swapOpen = false; exEdit = memoEdit = dayEdit = null; renderAll();
+    } else if (act === 'dayedit') {
+      dayEdit = dayEdit === sel ? null : sel; renderDetail();
     } else if (act === 'setday') {
+      dayEdit = null;
       if (base(sel) < 0) { clearOvFrom(sel); addAnchor(sel, +t.dataset.i); } else setDay(sel, +t.dataset.i);
       changed();
     } else if (act === 'swap') {
@@ -9904,7 +9914,7 @@ function downloadSource() {
       const cur = idxOf(sel);
       if (!confirm('이 날의 운동(' + st.cycle[cur].n + ')을 기준으로 이후를 다시 반복할까요?\n(이 날 이후에 따로 바꾼 날은 초기화돼요)')) return;
       clearOvFrom(sel); addAnchor(sel, cur); changed();
-    } else if (act === 'dayoff') { // 이 날 하루만 플랜 없음 (다른 날은 그대로)
+    } else if (act === 'dayoff') { dayEdit = null; // 이 날 하루만 플랜 없음 (다른 날은 그대로)
       if (idxOf(sel) >= 0) { st.ov[sel] = -1; changed(); }
     } else if (act === 'wipe') {
       const dd = parse(sel);
@@ -9918,6 +9928,7 @@ function downloadSource() {
       exEdit = exEdit === sel ? null : sel; renderDetail();
     } else if (act === 'memoedit') {
       memoEdit = memoEdit === sel ? null : sel; renderDetail();
+      if (memoEdit) document.getElementById('wk-memo').focus();
     } else if (act === 'exdel') {
       if (!confirm('삭제하시겠습니까?\n"변경사항 적용"을 눌러야 최종 저장됩니다.')) return;
       ownList(sel).splice(+t.dataset.k, 1); renderDetail(); refreshDirty();
