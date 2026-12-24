@@ -2113,8 +2113,11 @@
   /* 운동 목록 */
   .wk-exgroup { margin-bottom: 14px; }
   .wk-exhead { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 6px; background: #eeeeee; border-radius: 10px; padding: 6px 6px 6px 10px; min-height: 30px; }
-  .wk-exrow { display: grid; grid-template-columns: minmax(0, 1fr) 52px 46px 46px 28px; gap: 4px; margin-bottom: 4px; align-items: center; }
+  .wk-exrow { display: grid; grid-template-columns: minmax(0, 1fr) 46px 40px 40px 44px 24px; gap: 4px; margin-bottom: 4px; align-items: center; }
   #view-workout .wk-exrow input.wk-ex { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; padding: 8px 4px; font-size: 16px; text-align: center; }
+  .wk-exadd { display: flex; justify-content: center; margin-top: 6px; }
+  .wk-memoview { font-size: 14px; margin: 8px 0; text-align: center; word-break: keep-all; }
+  .wk-memobar { margin-top: 6px; }
   .wk-exbar { display: flex; justify-content: flex-end; margin-bottom: 6px; }
   .wk-exempty { text-align: center; font-size: 13px; opacity: .6; margin-bottom: 14px; }
   .wk-exview { text-align: center; font-size: 14px; padding: 4px 0; word-break: keep-all; }
@@ -9555,6 +9558,7 @@ function downloadSource() {
       if (st.ov[k] === base(k)) delete st.ov[k];
     });
     Object.keys(st.nt).forEach(k => { if (!st.nt[k]) delete st.nt[k]; });
+    freeze();
   }
   const snap = () => JSON.stringify({ cycle: st.cycle, anchors: st.anchors, ov: sortObj(st.ov), nt: sortObj(st.nt), ex: sortObj(st.ex) });
   function refreshDirty() {
@@ -9578,7 +9582,7 @@ function downloadSource() {
     const cut = v => String(v == null ? '' : v).slice(0, 30);
     if (d.ex && typeof d.ex === 'object') Object.keys(d.ex).forEach(k => {
       const x = d.ex[k];
-      if (DATE_RE.test(k) && x && Array.isArray(x.list)) out.ex[k] = { t: cut(x.t), list: x.list.slice(0, 40).map(e => ({ b: cut(e && e.b), n: cut(e && e.n), kg: cut(e && e.kg), s: cut(e && e.s), r: cut(e && e.r) })) };
+      if (DATE_RE.test(k) && x && Array.isArray(x.list)) out.ex[k] = { t: cut(x.t), list: x.list.slice(0, 40).map(e => ({ b: cut(e && e.b), n: cut(e && e.n), kg: cut(e && e.kg), s: cut(e && e.s), r: cut(e && e.r), m: cut(e && e.m) })) };
     });
     return out;
   }
@@ -9616,18 +9620,32 @@ function downloadSource() {
   // ── 운동 목록 ──
   // 그 날 기록이 없으면 같은 운동일의 가장 최근 기록을 불러오고, 고치는 순간 그 날 기록으로 따로 저장돼요
   const typeOf = s => { const i = idxOf(s); return i < 0 ? '' : st.cycle[i].n.trim(); };
+  const carry = (s, t) => {
+    const prev = Object.keys(st.ex).filter(k => k < s && st.ex[k].t === t).sort().pop();
+    return prev ? st.ex[prev].list : [];
+  };
   function exList(s) {
     const t = typeOf(s);
     if (st.ex[s] && st.ex[s].t === t) return st.ex[s].list;
-    const prev = Object.keys(st.ex).filter(k => k < s && st.ex[k].t === t).sort().pop();
-    return prev ? st.ex[prev].list : [];
+    return s < ymd(new Date()) ? [] : carry(s, t); // 지난 날은 저장된 그날 기록만 보여줘요
+  }
+  // 지난 날짜는 그날의 목록을 따로 복사해 고정 (나중에 다른 날을 고쳐도 안 바뀜)
+  function freeze() {
+    const today = ymd(new Date());
+    for (let d = START; d < today; d = addDays(d, 1)) {
+      const t = typeOf(d);
+      if (!t || t === '휴식' || (st.ex[d] && st.ex[d].t === t)) continue;
+      const list = carry(d, t);
+      if (list.length) st.ex[d] = { t: t, list: list.map(e => Object.assign({}, e)) };
+    }
   }
   function ownList(s) {
+    freeze();
     const t = typeOf(s);
     if (!st.ex[s] || st.ex[s].t !== t) st.ex[s] = { t: t, list: exList(s).map(e => Object.assign({}, e)) };
     return st.ex[s].list;
   }
-  let exEdit = null; // '편집'을 누른 날짜
+  let exEdit = null, memoEdit = null; // '편집'을 누른 날짜 (운동 / 메모 따로)
   function renderEx(i) {
     const list = exList(sel);
     const editing = exEdit === sel;
@@ -9637,18 +9655,18 @@ function downloadSource() {
     const field = (e, k, f, label, mode) => '<input type="text" class="dm-input wk-ex" data-k="' + k + '" data-f="' + f + '" maxlength="30" inputmode="' + mode + '" aria-label="' + label + '" placeholder="' + label + '" value="' + esc(e[f]) + '" autocomplete="off">';
     if (!editing) {
       return parts.map(b => {
-        const rows = list.filter(e => b === null ? parts.indexOf(e.b) < 0 : e.b === b).map(e => '<div class="wk-exrow wk-exview"><span>' + [e.n, e.kg, e.s, e.r].map(v => esc(v || '-')).join('</span><span>') + '</span></div>').join('');
+        const rows = list.filter(e => b === null ? parts.indexOf(e.b) < 0 : e.b === b).map(e => '<div class="wk-exrow wk-exview"><span>' + [e.n, e.kg, e.s, e.r, e.m].map(v => esc(v || '-')).join('</span><span>') + '</span></div>').join('');
         return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span></div>'
-          + (rows ? '<div class="wk-exrow wk-exlabel"><span>종목</span><span>kg</span><span>세트</span><span>회</span></div>' + rows : '') + '</div>';
+          + (rows ? '<div class="wk-exrow wk-exlabel"><span>종목</span><span>kg</span><span>세트</span><span>회</span><span>좌석</span></div>' + rows : '') + '</div>';
       }).join('');
     }
     return parts.map(b => {
       const rows = list.map((e, k) => (b === null ? parts.indexOf(e.b) < 0 : e.b === b) ? '<div class="wk-exrow">'
-        + field(e, k, 'n', '종목', 'text') + field(e, k, 'kg', 'kg', 'decimal') + field(e, k, 's', '세트', 'numeric') + field(e, k, 'r', '회', 'numeric')
+        + field(e, k, 'n', '종목', 'text') + field(e, k, 'kg', 'kg', 'decimal') + field(e, k, 's', '세트', 'numeric') + field(e, k, 'r', '회', 'numeric') + field(e, k, 'm', '좌석', 'text')
         + '<button type="button" class="wk-cdel" data-act="exdel" data-k="' + k + '" aria-label="삭제">✕</button></div>' : '').join('');
-      return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span>'
-        + (b === null ? '' : '<button type="button" class="wk-chip" data-act="exadd" data-b="' + esc(b) + '">+ 추가</button>') + '</div>'
-        + (rows ? '<div class="wk-exrow wk-exlabel"><span>종목</span><span>kg</span><span>세트</span><span>회</span><span></span></div>' + rows : '') + '</div>';
+      return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span>' + '</div>'
+        + (rows ? '<div class="wk-exrow wk-exlabel"><span>종목</span><span>kg</span><span>세트</span><span>회</span><span>좌석</span><span></span></div>' + rows : '')
+        + (b === null ? '' : '<div class="wk-exadd"><button type="button" class="wk-chip" data-act="exadd" data-b="' + esc(b) + '">+ 추가</button></div>') + '</div>';
     }).join('');
   }
 
@@ -9668,11 +9686,13 @@ function downloadSource() {
       + '<span class="wk-dday">' + (blank ? '플랜 없음' : 'Day ' + (i + 1) + ' · ' + esc(st.cycle[i].n)) + '</span>'
       + '<button type="button" class="wk-x" data-act="close" aria-label="닫기">✕</button></div>'
       + (blank ? '<div class="wk-parts rest">플랜 없음</div>' : st.cycle[i].n.trim() === '휴식' ? '<div class="wk-parts off">' + esc(st.cycle[i].p ? st.cycle[i].p.split('/').join(' · ') : st.cycle[i].n) + '</div>' : st.cycle[i].p ? '<div class="wk-parts">' + esc(st.cycle[i].p.split('/').join(' · ')) + '</div>' : '<div class="wk-parts rest">' + esc(st.cycle[i].n) + '</div>')
-      + '<div class="wk-exbar"><button type="button" class="wk-chip' + (exEdit === sel ? ' on' : '') + '" data-act="exedit">' + (exEdit === sel ? '완료' : '✏️ 편집') + '</button></div>'
-      + (blank || st.cycle[i].n.trim() === '휴식' ? '' : renderEx(i))
-      + '<div class="wk-chiplabel">' + (base(sel) < 0 && blank ? '✏️ 이 날부터 플랜 시작' : '✏️ 운동 수정') + '</div>'
+      + (blank || st.cycle[i].n.trim() === '휴식' ? '' : '<div class="wk-exbar"><button type="button" class="wk-chip' + (exEdit === sel ? ' on' : '') + '" data-act="exedit">' + (exEdit === sel ? '완료' : '✏️ 종목 수정') + '</button></div>' + renderEx(i))
+      + '<div class="wk-chiplabel">' + (base(sel) < 0 && blank ? '✏️ 이 날부터 플랜 시작' : '🔁 Day 변경') + '</div>'
       + '<div class="wk-chips">' + chips + '<button type="button" class="wk-chip' + (blank ? ' on' : '') + '" data-act="dayoff">✕ 없음</button></div>'
-      + '<input type="text" class="dm-input" id="wk-memo" maxlength="100" placeholder="' + (exEdit === sel ? '메모 (예: 벤치 80kg 5x5)' : '메모 없음') + '" value="' + esc(st.nt[sel] || '') + '" autocomplete="off"' + (exEdit === sel ? '' : ' readonly') + '>'
+      + (memoEdit === sel
+        ? '<input type="text" class="dm-input" id="wk-memo" maxlength="100" placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
+        : st.nt[sel] ? '<div class="wk-memoview">📝 ' + esc(st.nt[sel]) + '</div>' : '')
+      + '<div class="wk-exbar wk-memobar"><button type="button" class="wk-chip' + (memoEdit === sel ? ' on' : '') + '" data-act="memoedit">' + (memoEdit === sel ? '완료' : '📝 메모 편집') + '</button></div>'
       + (blank ? '' : '<div class="wk-act">'
       + '<button type="button" class="dm-cancel-btn" data-act="swap">다른 날과 교환</button>'
       + (restIdx >= 0 ? '<button type="button" class="dm-cancel-btn" data-act="delay">하루 미루기</button>' : '')
@@ -9846,7 +9866,7 @@ function downloadSource() {
   view.addEventListener('click', e => {
     const cell = e.target.closest('.wk-d');
     if (cell) {
-      sel = cell.dataset.date; swapOpen = false; exEdit = null;
+      sel = cell.dataset.date; swapOpen = false; exEdit = memoEdit = null;
       const d = parse(sel);
       if (d.getMonth() !== vm || d.getFullYear() !== vy) { vy = d.getFullYear(); vm = d.getMonth(); }
       renderAll();
@@ -9860,7 +9880,7 @@ function downloadSource() {
     } else if (act === 'today') {
       const n = new Date(); sel = ymd(n); vy = n.getFullYear(); vm = n.getMonth(); swapOpen = false; renderAll();
     } else if (act === 'close') {
-      sel = null; swapOpen = false; exEdit = null; renderAll();
+      sel = null; swapOpen = false; exEdit = memoEdit = null; renderAll();
     } else if (act === 'setday') {
       if (base(sel) < 0) { clearOvFrom(sel); addAnchor(sel, +t.dataset.i); } else setDay(sel, +t.dataset.i);
       changed();
@@ -9893,9 +9913,11 @@ function downloadSource() {
       Object.keys(st.nt).forEach(k => { if (k >= sel) delete st.nt[k]; });
       swapOpen = false; changed();
     } else if (act === 'exadd') {
-      ownList(sel).push({ b: t.dataset.b, n: '', kg: '', s: '', r: '' }); renderDetail(); refreshDirty();
+      ownList(sel).push({ b: t.dataset.b, n: '', kg: '', s: '', r: '', m: '' }); renderDetail(); refreshDirty();
     } else if (act === 'exedit') {
       exEdit = exEdit === sel ? null : sel; renderDetail();
+    } else if (act === 'memoedit') {
+      memoEdit = memoEdit === sel ? null : sel; renderDetail();
     } else if (act === 'exdel') {
       if (!confirm('삭제하시겠습니까?\n"변경사항 적용"을 눌러야 최종 저장됩니다.')) return;
       ownList(sel).splice(+t.dataset.k, 1); renderDetail(); refreshDirty();
