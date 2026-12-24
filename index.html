@@ -2112,7 +2112,7 @@
   html.dark-mode #view-workout .wk-d.today::after, html.dark-mode #view-payroll .pay-cal-d.today::after, html.dark-mode #view-datemanage .dm-cal-d.today::after { background: #c40000; }
   /* 운동 목록 */
   .wk-exgroup { margin-bottom: 14px; }
-  .wk-exhead { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 6px; background: #dbe7f8; border-radius: 10px; padding: 6px 6px 6px 10px; min-height: 30px; }
+  .wk-exhead { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; margin-bottom: 6px; background: #eeeeee; border-radius: 10px; padding: 6px 6px 6px 10px; min-height: 30px; }
   .wk-exrow { display: grid; grid-template-columns: minmax(0, 1fr) 52px 46px 46px 28px; gap: 4px; margin-bottom: 4px; align-items: center; }
   #view-workout .wk-exrow input.wk-ex { width: 100%; min-width: 0; box-sizing: border-box; margin: 0; padding: 8px 4px; font-size: 16px; text-align: center; }
   .wk-exbar { display: flex; justify-content: flex-end; margin-bottom: 6px; }
@@ -9636,10 +9636,10 @@ function downloadSource() {
     if (list.some(e => parts.indexOf(e.b) < 0)) parts.push(null); // 부위 이름이 바뀐 종목
     const field = (e, k, f, label, mode) => '<input type="text" class="dm-input wk-ex" data-k="' + k + '" data-f="' + f + '" maxlength="30" inputmode="' + mode + '" aria-label="' + label + '" placeholder="' + label + '" value="' + esc(e[f]) + '" autocomplete="off">';
     if (!editing) {
-      if (!list.length) return '<div class="wk-exempty">등록된 운동이 없어요</div>';
       return parts.map(b => {
         const rows = list.filter(e => b === null ? parts.indexOf(e.b) < 0 : e.b === b).map(e => '<div class="wk-exrow wk-exview"><span>' + [e.n, e.kg, e.s, e.r].map(v => esc(v || '-')).join('</span><span>') + '</span></div>').join('');
-        return rows ? '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span></div><div class="wk-exrow wk-exlabel"><span>종목</span><span>kg</span><span>세트</span><span>회</span></div>' + rows + '</div>' : '';
+        return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span></div>'
+          + (rows ? '<div class="wk-exrow wk-exlabel"><span>종목</span><span>kg</span><span>세트</span><span>회</span></div>' + rows : '') + '</div>';
       }).join('');
     }
     return parts.map(b => {
