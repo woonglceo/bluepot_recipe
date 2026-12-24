@@ -1409,7 +1409,8 @@
   #view-workout .wk-ddate { font-size: 15px; font-weight: 800; color: #1a1a1a; }
   #view-workout .wk-dbadge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e6efff; color: #2f6fd0; }
   #view-workout .wk-dday { font-size: 12px; font-weight: 700; color: #777; }
-  #view-workout .wk-daypick { margin-top: 8px; padding-bottom: 2px; border-bottom: 1px solid #e3ded5; }
+  #view-workout .wk-daypick { margin-top: 8px; padding: 10px; background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; }
+  #view-workout .wk-daypick .wk-secrow { margin-top: 0; }
   #view-workout .wk-daypick .wk-chiplabel { margin-top: 0; }
   #view-workout .wk-chip:disabled { cursor: default; opacity: .5; }
   #view-workout .wk-chip.on:disabled { opacity: 1; }
@@ -9698,10 +9699,6 @@ function downloadSource() {
         + '<div class="wk-secrow"><span class="wk-chiplabel">' + (base(sel) < 0 && blank ? '✏️ 이 날부터 플랜 시작' : '🔁 Day 변경') + '</span>'
         + '<button type="button" class="wk-chip' + (dayEdit === sel ? ' on' : '') + '" data-act="dayedit">' + (dayEdit === sel ? '완료' : '✏️ Day 편집') + '</button></div>'
         + '<div class="wk-chips">' + chips + '<button type="button" class="wk-chip' + (blank ? ' on' : '') + '"' + (dayEdit === sel ? '' : ' disabled') + ' data-act="dayoff">✕ 없음</button></div>'
-        + '</div>'
-      + (blank || st.cycle[i].n.trim() === '휴식' ? '' : '<div class="wk-exbar"><button type="button" class="wk-chip' + (exEdit === sel ? ' on' : '') + '" data-act="exedit">' + (exEdit === sel ? '완료' : '✏️ 종목 수정') + '</button></div>' + renderEx(i))
-      + '<div class="wk-secrow"><span class="wk-chiplabel">📝 메모</span><button type="button" class="wk-chip' + (memoEdit === sel ? ' on' : '') + '" data-act="memoedit">' + (memoEdit === sel ? '완료' : '✏️ 메모 편집') + '</button></div>'
-      + '<input type="text" class="dm-input" id="wk-memo" maxlength="100"' + (memoEdit === sel ? '' : ' readonly tabindex="-1"') + ' placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
       + (blank ? '' : '<div class="wk-act">'
       + '<button type="button" class="dm-cancel-btn" data-act="swap">다른 날과 교환</button>'
       + (restIdx >= 0 ? '<button type="button" class="dm-cancel-btn" data-act="delay">하루 미루기</button>' : '')
@@ -9709,6 +9706,10 @@ function downloadSource() {
       + '<button type="button" class="dm-cancel-btn wk-del" data-act="wipe">여기부터 삭제</button></div>')
       + (swapOpen ? '<div class="wk-swap"><input type="date" class="dm-input" id="wk-swap-date" value="' + addDays(sel, 1) + '"><button type="button" class="dm-add-btn" data-act="swapgo">교환</button></div>' : '')
       + '<div class="wk-hint">' + (blank && base(sel) >= 0 ? '이 날만 비워둔 상태예요 · Day 편집을 누르고 고르면 이 날만 채워져요' : blank ? 'Day 편집을 누르고 고르면 이 날부터 플랜이 다시 시작돼요' : 'Day 편집을 누르고 고르면 이 날만 바꿔요 · 하루 미루기: 이 날을 휴식으로 두고 이후를 하루씩 밀어요 · 여기부터 이어가기: 이 날 운동을 기준으로 이후를 다시 반복해요 · 여기부터 삭제: 이 날 포함 이후 플랜을 모두 지워요') + '</div>'
+        + '</div>'
+      + (blank || st.cycle[i].n.trim() === '휴식' ? '' : '<div class="wk-secrow"><span class="wk-chiplabel">🏋️ 종목</span><button type="button" class="wk-chip' + (exEdit === sel ? ' on' : '') + '" data-act="exedit">' + (exEdit === sel ? '완료' : '✏️ 종목 수정') + '</button></div>' + renderEx(i))
+      + '<div class="wk-secrow"><span class="wk-chiplabel">📝 메모</span><button type="button" class="wk-chip' + (memoEdit === sel ? ' on' : '') + '" data-act="memoedit">' + (memoEdit === sel ? '완료' : '✏️ 메모 편집') + '</button></div>'
+      + '<input type="text" class="dm-input" id="wk-memo" maxlength="100"' + (memoEdit === sel ? '' : ' readonly tabindex="-1"') + ' placeholder="메모 (예: 벤치 80kg 5x5)" value="' + esc(st.nt[sel] || '') + '" autocomplete="off">'
       + '</div>';
   }
 
