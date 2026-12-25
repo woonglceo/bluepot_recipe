@@ -2151,7 +2151,14 @@
   .wk-sets { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
   #view-workout .wk-set { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1.5px solid #bbb; background: #fff; color: #888; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; touch-action: manipulation; }
   #view-workout .wk-set.on { background: #2f6fd0; border-color: #2f6fd0; color: #fff; }
-  .wk-exview.done > span { opacity: .4; }
+  .wk-exview.done > span, .wk-exview.done > .wk-val, .wk-exview.done > .wk-name { opacity: .4; }
+  #view-workout .wk-name, #view-workout .wk-val { border: none; background: transparent; padding: 0; color: inherit; font-family: inherit; text-align: center; cursor: pointer; }
+  #view-workout .wk-val { font-size: 14px; text-decoration: underline dotted; text-underline-offset: 4px; }
+  .wk-panel { grid-column: 1 / -1; margin-top: 8px; }
+  .wk-pvrow { display: grid; grid-template-columns: 44px 1fr 22px 1fr 22px; align-items: center; gap: 4px; margin-bottom: 4px; }
+  #view-workout .wk-pv { min-width: 0; width: 100%; text-align: center; margin: 0; }
+  .wk-pvbtns { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
+  .wk-hist { max-height: 180px; overflow-y: auto; font-size: 12px; line-height: 1.8; text-align: left; }
   .wk-rest { margin-bottom: 10px; }
   #view-workout .wk-resthead { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 36px; padding: 0 12px; border: 1px solid #ddd; border-radius: 10px; background: transparent; color: inherit; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
   .wk-restrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
@@ -9601,7 +9608,7 @@ function downloadSource() {
   const snap = () => JSON.stringify({ cycle: st.cycle, anchors: st.anchors, ov: sortObj(st.ov), nt: sortObj(st.nt), ex: sortObj(st.ex) });
   function refreshDirty() {
     if (!loaded) return;
-    updatePendingSyncUI('workout', snap() !== lastSynced);
+    updatePendingSyncUI('workout', legacy || snap() !== lastSynced);
   }
   function changed() { norm(); renderAll(); refreshDirty(); }
 
@@ -9620,7 +9627,7 @@ function downloadSource() {
     const cut = v => String(v == null ? '' : v).slice(0, 30);
     if (d.ex && typeof d.ex === 'object') Object.keys(d.ex).forEach(k => {
       const x = d.ex[k];
-      if (DATE_RE.test(k) && x && Array.isArray(x.list)) out.ex[k] = { t: cut(x.t), list: x.list.slice(0, 40).map(e => ({ b: cut(e && e.b), n: cut(e && e.n), kg: cut(e && e.kg), s: cut(e && e.s), r: cut(e && e.r), m: cut(e && e.m) })) };
+      if (DATE_RE.test(k) && x && Array.isArray(x.list)) out.ex[k] = { t: cut(x.t), list: x.list.slice(0, 40).map(e => ({ b: cut(e && e.b), n: cut(e && e.n), kg: cut(e && e.kg), s: cut(e && e.s), r: cut(e && e.r), m: cut(e && e.m), ...(e && Array.isArray(e.sets) ? { sets: e.sets.slice(0, 10).map(v => ({ k: cut(v && v.k), r: cut(v && v.r) })) } : {}) })) };
     });
     return out;
   }
@@ -9683,19 +9690,61 @@ function downloadSource() {
     if (!st.ex[s] || st.ex[s].t !== t) st.ex[s] = { t: t, list: exList(s).map(e => Object.assign({}, e)) };
     return st.ex[s].list;
   }
-  // 세트 카운트: 이 기기에만 저장 (최근 30개 날짜만 보관)
-  let setCounts = {};
-  try { setCounts = JSON.parse(localStorage.getItem('wkSetCounts')) || {}; } catch (e) {}
+  // 세트 기록: 동그라미를 누르면 바로 클라우드(workout/log-연도)에 날짜별로 저장
+  let logs = {}; // { 날짜: { 키: { n: 종목, s: [{ k: kg, r: 회 }] } } }
+  let valEdit = null, histOpen = null; // 무게 수정창 / 기록창이 열린 종목
+  const logDoc = y => checklistDb.collection('workout').doc('log-' + y);
+  const logKey = (list, k) => { const e = list[k]; return e.b + '|' + e.n + '|' + list.slice(0, k).filter(x => x.b === e.b && x.n === e.n).length; };
+  const setTotal = e => Math.min(10, Math.max(0, ...(String(e.s || '').match(/\d+/g) || []).map(Number)));
+  const setVal = (e, i) => (e.sets && e.sets[i]) || { k: e.kg || '', r: e.r || '' };
+  const getRec = (d, key) => (logs[d] && logs[d][key]) || null;
+  function putRec(d, key, rec) {
+    logs[d] = logs[d] || {};
+    if (rec) logs[d][key] = rec; else delete logs[d][key];
+    if (!REF) return;
+    logDoc(d.slice(0, 4)).set({ [d]: { [key]: rec || firebase.firestore.FieldValue.delete() } }, { merge: true })
+      .catch(e => { console.error('운동 기록 저장 실패:', e); alert('운동 기록 저장에 실패했어요. (' + (e.code || e.message) + ')'); });
+  }
+  function loadLogs() {
+    const y = new Date().getFullYear();
+    Promise.all(allYears().filter(v => +v <= y).map(v => logDoc(v).get())).then(docs => {
+      docs.forEach(doc => { if (doc.exists) Object.keys(doc.data()).forEach(d => { logs[d] = Object.assign({}, doc.data()[d], logs[d]); }); });
+      renderDetail();
+    }).catch(e => console.error('운동 기록 불러오기 실패:', e));
+  }
   function tapSet(btn) {
-    const box = btn.parentNode, key = box.dataset.key, n = +btn.dataset.n;
-    const done = (setCounts[key] || 0) === n ? n - 1 : n; // 마지막으로 채운 칸을 다시 누르면 취소
-    if (done) setCounts[key] = done; else delete setCounts[key];
-    const days = Array.from(new Set(Object.keys(setCounts).map(k => k.slice(0, 10)))).sort().slice(0, -30);
-    Object.keys(setCounts).forEach(k => { if (days.indexOf(k.slice(0, 10)) >= 0) delete setCounts[k]; });
-    try { localStorage.setItem('wkSetCounts', JSON.stringify(setCounts)); } catch (e) {}
+    const k = +btn.dataset.k, n = +btn.dataset.n, list = exList(sel), e = list[k], key = logKey(list, k);
+    const old = (getRec(sel, key) || {}).s || [];
+    const done = old.length === n ? n - 1 : n; // 마지막으로 채운 칸을 다시 누르면 취소
+    const sets = Array.from({ length: done }, (_, i) => old[i] || setVal(e, i));
+    putRec(sel, key, done ? { n: e.n, s: sets } : null);
     if (done === n) startRest(); else stopRest();
-    Array.from(box.children).forEach((b, i) => { b.classList.toggle('on', i < done); b.setAttribute('aria-pressed', i < done); });
-    box.parentNode.classList.toggle('done', done === box.children.length);
+    renderDetail();
+  }
+  function saveVals(k) {
+    const list = ownList(sel), e = list[k], key = logKey(list, k);
+    const val = (f, i) => view.querySelector('.wk-pv[data-f="' + f + '"][data-i="' + i + '"]').value.trim().slice(0, 30);
+    e.sets = Array.from({ length: setTotal(e) }, (_, i) => ({ k: val('k', i), r: val('r', i) }));
+    const rec = getRec(sel, key);
+    if (rec) putRec(sel, key, { n: e.n, s: rec.s.map((v, i) => e.sets[i] || v) });
+    valEdit = null; renderDetail(); refreshDirty();
+  }
+  function valPanel(e, k, total) {
+    const input = (f, i, v, label) => '<input type="text" class="dm-input wk-pv" data-f="' + f + '" data-i="' + i + '" inputmode="decimal" maxlength="30" aria-label="' + (i + 1) + '세트 ' + label + '" value="' + esc(v) + '" autocomplete="off">';
+    return '<div class="wk-panel">' + Array.from({ length: total }, (_, i) => { const v = setVal(e, i); return '<div class="wk-pvrow"><span>' + (i + 1) + '세트</span>' + input('k', i, v.k, 'kg') + '<span>kg</span>' + input('r', i, v.r, '회') + '<span>회</span></div>'; }).join('')
+      + '<div class="wk-pvbtns"><button type="button" class="wk-chip" data-act="valcancel">취소</button><button type="button" class="wk-chip on" data-act="valsave" data-k="' + k + '">저장</button></div></div>';
+  }
+  function histPanel(name) {
+    const rows = [];
+    Object.keys(logs).sort().forEach(d => Object.keys(logs[d]).forEach(key => {
+      const r = logs[d][key];
+      if (r && r.n === name && r.s && r.s.length) rows.push({ d: d, s: r.s, top: Math.max(0, ...r.s.map(v => parseFloat(v.k) || 0)) });
+    }));
+    if (!rows.length) return '<div class="wk-panel wk-hist">아직 기록이 없어요</div>';
+    return '<div class="wk-panel wk-hist">' + rows.map((r, i) => {
+      const diff = i && r.top && rows[i - 1].top ? Math.round((r.top - rows[i - 1].top) * 100) / 100 : 0;
+      return '<div><b>' + r.d.slice(2).replace(/-/g, '.') + '</b> ' + r.s.map(v => esc(v.k || '-') + 'kg×' + esc(v.r || '-')).join(', ') + (diff ? ' <b>' + (diff > 0 ? '▲' : '▼') + Math.abs(diff) + '</b>' : '') + '</div>';
+    }).reverse().join('') + '</div>';
   }
   // 휴식 타이머: 설정은 이 기기에 저장, 설정창은 접힌 상태로 시작
   let restSec = 90, restOpen = false, restEnd = 0, restTick = null;
@@ -9747,13 +9796,18 @@ function downloadSource() {
       return (list.length ? restPanel() : '') + parts.map(b => {
         const rows = list.map((e, k) => {
           if (b === null ? parts.indexOf(e.b) >= 0 : e.b !== b) return '';
-          const total = Math.min(10, Math.max(0, ...(String(e.s || '').match(/\d+/g) || []).map(Number)));
-          const nth = list.slice(0, k).filter(x => x.b === e.b && x.n === e.n).length; // 줄 번호가 아니라 종목 자체로 기억
-          const key = sel + '|' + e.b + '|' + e.n + '|' + nth, done = Math.min(total, setCounts[key] || 0);
-          const dots = Array.from({ length: total }, (_, n) => '<button type="button" class="wk-set' + (n < done ? ' on' : '') + '" data-act="setcount" data-n="' + (n + 1) + '" aria-pressed="' + (n < done) + '" aria-label="' + (n + 1) + '세트">' + (n + 1) + '</button>').join('');
-          return '<div class="wk-exrow wk-exview' + (total && done === total ? ' done' : '') + '"><span>' + esc(e.n || '-') + '</span>'
-            + [['kg', e.kg], ['세트', e.s], ['회', e.r], ['좌석', e.m]].map(c => c[0] === '좌석' ? '<span>좌석 <b>' + esc(c[1] || '-') + '</b></span>' : '<span><b>' + esc(c[1] || '-') + '</b>' + c[0] + '</span>').join('')
-            + (total ? '<div class="wk-sets" data-key="' + esc(key) + '">' + dots + '</div>' : '') + '</div>';
+          const total = setTotal(e), key = logKey(list, k);
+          const rec = getRec(sel, key), done = Math.min(total, rec ? rec.s.length : 0);
+          const next = setVal(e, Math.max(0, Math.min(done, total - 1))); // 다음에 할 세트
+          const dots = Array.from({ length: total }, (_, n) => '<button type="button" class="wk-set' + (n < done ? ' on' : '') + '" data-act="setcount" data-k="' + k + '" data-n="' + (n + 1) + '" aria-pressed="' + (n < done) + '" aria-label="' + (n + 1) + '세트">' + (n + 1) + '</button>').join('');
+          const cell = (v, unit) => total ? '<button type="button" class="wk-val" data-act="valopen" data-key="' + esc(key) + '"><b>' + esc(v || '-') + '</b>' + unit + '</button>' : '<span><b>' + esc(v || '-') + '</b>' + unit + '</span>';
+          return '<div class="wk-exrow wk-exview' + (total && done === total ? ' done' : '') + '">'
+            + '<button type="button" class="wk-name" data-act="hist" data-key="' + esc(key) + '">' + esc(e.n || '-') + '</button>'
+            + cell(next.k, 'kg') + '<span><b>' + esc(e.s || '-') + '</b>세트</span>' + cell(next.r, '회')
+            + '<span>좌석 <b>' + esc(e.m || '-') + '</b></span>'
+            + (total ? '<div class="wk-sets">' + dots + '</div>' : '')
+            + (total && valEdit === key ? valPanel(e, k, total) : '')
+            + (histOpen === key ? histPanel(e.n) : '') + '</div>';
         }).join('');
         return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span></div>'
           + rows + '</div>';
@@ -9985,6 +10039,10 @@ function downloadSource() {
     if (!t) { if (e.target.closest('#wk-cycle-toggle')) toggleCycle(); return; }
     const act = t.dataset.act;
     if (act === 'setcount') { tapSet(t); return; }
+    if (act === 'valopen') { valEdit = valEdit === t.dataset.key ? null : t.dataset.key; renderDetail(); return; }
+    if (act === 'valcancel') { valEdit = null; renderDetail(); return; }
+    if (act === 'valsave') { saveVals(+t.dataset.k); return; }
+    if (act === 'hist') { histOpen = histOpen === t.dataset.key ? null : t.dataset.key; renderDetail(); return; }
     if (act === 'restopen') { restOpen = !restOpen; renderDetail(); return; }
     if (act === 'restset') {
       const i = +t.dataset.v;
@@ -10061,7 +10119,7 @@ function downloadSource() {
   });
   view.addEventListener('input', e => {
     const t = e.target;
-    if (t.classList.contains('wk-ex')) { const x = ownList(sel)[+t.dataset.k]; if (x) { x[t.dataset.f] = t.value; refreshDirty(); } return; }
+    if (t.classList.contains('wk-ex')) { const x = ownList(sel)[+t.dataset.k]; if (x) { x[t.dataset.f] = t.value; if (t.dataset.f === 'kg' || t.dataset.f === 'r') delete x.sets; refreshDirty(); } return; }
     if (t.id === 'wk-memo') { if (t.value.trim()) st.nt[sel] = t.value; else delete st.nt[sel]; refreshDirty(); return; }
     if (t.classList.contains('wk-cn') || t.classList.contains('wk-cp')) {
       const c = st.cycle[+t.dataset.k]; if (!c) return;
@@ -10077,8 +10135,38 @@ function downloadSource() {
   }
 
   // ── 클라우드 저장 (다른 관리자 탭과 같은 방식: 입력은 이 기기에, "변경사항 적용"을 눌러야 저장) ──
+  // 날짜별 내용(ov, nt, ex)은 연도별 문서(workout/plan-연도)에 나눠 저장. plan에는 설정만 새로 씀
+  let legacy = false;          // 아직 나누기 전 데이터
+  let savedYears = [];         // 클라우드에 있는 연도 문서
+  const yearDoc = y => checklistDb.collection('workout').doc('plan-' + y);
+  const allYears = () => { const a = []; for (let y = +START.slice(0, 4); y <= new Date().getFullYear() + 2; y++) a.push(String(y)); return a; };
+  const DAY_KEYS = ['ov', 'nt', 'ex'];
+  async function readCloud(planSnap, opt) {
+    const d = planSnap.exists ? planSnap.data() : {};
+    legacy = planSnap.exists && !d.split;
+    if (!d.split) return d; // 나누기 전이면 plan에 있는 그대로 사용
+    const years = allYears(), docs = await Promise.all(years.map(y => yearDoc(y).get(opt)));
+    const out = { cycle: d.cycle, anchors: d.anchors, ov: {}, nt: {}, ex: {} };
+    savedYears = years.filter((y, i) => docs[i].exists);
+    docs.forEach(doc => { if (doc.exists) DAY_KEYS.forEach(f => Object.assign(out[f], doc.data()[f])); });
+    return out;
+  }
+  async function writeCloud() {
+    const years = new Set(savedYears);
+    DAY_KEYS.forEach(f => Object.keys(st[f]).forEach(k => years.add(k.slice(0, 4))));
+    const batch = checklistDb.batch(); // 전부 저장되거나 전부 실패
+    batch.set(REF, { cycle: st.cycle, anchors: st.anchors, split: true, updatedAt: firebase.firestore.FieldValue.serverTimestamp() },
+      { mergeFields: ['cycle', 'anchors', 'split', 'updatedAt'] }); // 예전 ov·nt·ex는 백업으로 남음
+    years.forEach(y => {
+      const part = {};
+      DAY_KEYS.forEach(f => { part[f] = {}; Object.keys(st[f]).forEach(k => { if (k.slice(0, 4) === y) part[f][k] = st[f][k]; }); });
+      batch.set(yearDoc(y), part);
+    });
+    await batch.commit();
+    savedYears = Array.from(years); legacy = false;
+  }
   const stampOf = s => (s && s.exists && s.data().updatedAt && s.data().updatedAt.toMillis) ? s.data().updatedAt.toMillis() : 0;
-  function applyCloud(d) { st = sanitize(d); norm(); lastSynced = snap(); renderAll(); updatePendingSyncUI('workout', false); }
+  function applyCloud(d) { st = sanitize(d); norm(); lastSynced = snap(); renderAll(); refreshDirty(); }
   window.applyWorkout = async function () {
     if (!requireAdmin()) return;
     if (!REF || !loaded) { alert('아직 클라우드에서 불러오는 중이에요. 잠시 후 다시 눌러주세요.'); return; }
@@ -10089,12 +10177,12 @@ function downloadSource() {
       const stamp = stampOf(cur);
       if (stamp !== knownStamp) {
         if (cur.exists && confirm('다른 기기에서 먼저 수정된 내용이 있어요.\n최신 내용으로 바꿀까요?\n\n확인: 최신 내용으로 바꾸기 (방금 수정한 내용은 사라져요)\n취소: 저장하지 않고 그대로 두기')) {
-          knownStamp = stamp; applyCloud(cur.data());
+          knownStamp = stamp; applyCloud(await readCloud(cur, { source: 'server' }));
         }
         return;
       }
       norm();
-      await REF.set({ cycle: st.cycle, anchors: st.anchors, ov: st.ov, nt: st.nt, ex: st.ex, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await writeCloud();
       const after = await REF.get({ source: 'server' });
       knownStamp = stampOf(after);
       lastSynced = snap();
@@ -10110,9 +10198,11 @@ function downloadSource() {
     norm(); renderAll(); refreshDirty();
   };
   if (REF) {
-    adminReady.then(() => REF.get()).then(snapDoc => {
+    adminReady.then(() => REF.get()).then(async snapDoc => {
+      const data = await readCloud(snapDoc);
       loaded = true; knownStamp = stampOf(snapDoc);
-      if (snapDoc.exists) applyCloud(snapDoc.data()); else { norm(); lastSynced = snap(); renderAll(); refreshDirty(); } // 저장한 적이 없어도, 직접 고치기 전에는 '미저장'으로 보지 않음
+      loadLogs();
+      if (snapDoc.exists) applyCloud(data); else { norm(); lastSynced = snap(); renderAll(); refreshDirty(); } // 저장한 적이 없어도, 직접 고치기 전에는 '미저장'으로 보지 않음
     }).catch(e => {
       console.error('운동플래너 불러오기 실패:', e);
       const bar = document.getElementById('pendingSync-workout');
