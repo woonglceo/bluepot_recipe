@@ -2145,9 +2145,9 @@
   .wk-exview { text-align: center; font-size: 14px; padding: 4px 0; word-break: keep-all; }
   .wk-exlabel { font-size: 11px; opacity: .6; text-align: center; margin-bottom: 2px; }
   /* 보기 화면도 두 줄: 윗줄 종목명, 아랫줄 kg·세트·회·좌석 */
-  .wk-exrow.wk-exview { grid-template-columns: 58px 46px 40px minmax(0, 1fr); }
+  .wk-exrow.wk-exview { grid-template-columns: minmax(42px, auto) minmax(36px, auto) minmax(32px, auto) minmax(0, 1fr); column-gap: 6px; }
   .wk-exrow.wk-exview { row-gap: 2px; margin: 0; padding: 6px 0; border-bottom: 1px solid #eee; }
-  .wk-exview > :first-child { grid-column: 1 / -1; }
+  .wk-exview > :first-child { grid-column: 1 / -1; font-weight: 800; font-size: 16px; }
   .wk-sets { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
   #view-workout .wk-set { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1.5px solid #bbb; background: #fff; color: #888; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; touch-action: manipulation; }
   #view-workout .wk-set.on { background: #2f6fd0; border-color: #2f6fd0; color: #fff; }
@@ -9702,6 +9702,7 @@ function downloadSource() {
   try { const v = localStorage.getItem('wkRestSec'); if (v !== null) restSec = +v || 0; } catch (e) {}
   let restList = [30, 60, 90, 120, 180]; // 버튼 5개의 초 (직접 바꿀 수 있음)
   try { const l = JSON.parse(localStorage.getItem('wkRestList')); if (Array.isArray(l) && l.length === 5) restList = l; } catch (e) {}
+  if (restSec && restList.indexOf(restSec) < 0) restSec = restList.indexOf(90) < 0 ? restList[0] : 90; // 버튼에 없는 예전 값은 버림
   const restText = () => restSec ? restSec + '초' : '끔';
   function restPanel() {
     const btn = (act, v, label, on) => '<button type="button" class="wk-chip' + (on ? ' on' : '') + '" data-act="' + act + '" data-v="' + v + '">' + label + '</button>';
