@@ -2132,12 +2132,12 @@
   .wk-exbar { display: flex; justify-content: flex-end; margin-bottom: 6px; }
   .wk-exempty { text-align: center; font-size: 13px; opacity: .6; margin-bottom: 14px; }
   /* 수정 화면은 두 줄: 윗줄 종목명, 아랫줄 kg·세트·회·좌석 */
-  .wk-exrow.wk-exsort, .wk-exrow.wk-exeditlabel { grid-template-columns: 22px repeat(4, minmax(0, 1fr)) 24px; }
+  .wk-exrow.wk-exsort, .wk-exrow.wk-exeditlabel { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 3fr) 24px; }
   .wk-exrow.wk-exsort { margin: 0; padding: 6px 0; border-bottom: 1px solid #eee; }
   .wk-exsort > .wk-exgrip { grid-area: 1 / 1 / 3 / 2; align-self: stretch; }
-  .wk-exsort > :nth-child(2) { grid-area: 1 / 2 / 2 / 6; }
-  .wk-exsort > :nth-child(7) { grid-area: 1 / 6 / 2 / 7; }
-  .wk-exeditlabel > :nth-child(-n+2), .wk-exeditlabel > :nth-child(7) { display: none; }
+  .wk-exsort > :nth-child(2) { grid-area: 1 / 2 / 2 / 4; }
+  .wk-exsort > .wk-cdel { grid-area: 1 / 4 / 2 / 5; }
+  .wk-exeditlabel > :nth-child(-n+2), .wk-exeditlabel > :nth-child(5) { display: none; }
   .wk-exeditlabel > :nth-child(3) { grid-column: 2; }
   #view-workout .wk-exsort { position: relative; transition: transform .15s; }
   #view-workout .wk-exsort.drag { transition: none; z-index: 5; background: #fff; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
@@ -2153,7 +2153,7 @@
   #view-workout .wk-set.on { background: #2f6fd0; border-color: #2f6fd0; color: #fff; }
   .wk-exview.done > span, .wk-exview.done > .wk-name { opacity: .4; }
   #view-workout .wk-name { border: none; background: transparent; padding: 0; color: inherit; font-family: inherit; text-align: center; cursor: pointer; }
-  #view-workout .wk-exview > .wk-name { padding: 7px 8px; border-radius: 8px; color: #1a1a1a; }
+  #view-workout .wk-exview > .wk-name { justify-self: center; max-width: 100%; padding: 3px 14px; border-radius: 999px; color: #1a1a1a; }
   #view-workout .wk-pvtoggle { grid-column: 1 / -1; border: none; background: transparent; color: inherit; opacity: .7; font-family: inherit; font-size: 12px; padding: 4px; cursor: pointer; }
   #view-workout .wk-unit { font-weight: 700; }
   .wk-panel { grid-column: 1 / -1; margin-top: 8px; }
@@ -9819,13 +9819,13 @@ function downloadSource() {
     }
     return parts.map(b => {
       const rows = list.map((e, k) => (b === null ? parts.indexOf(e.b) < 0 : e.b === b) ? '<div class="wk-exrow wk-exsort" data-k="' + k + '"><span class="wk-exgrip" aria-label="끌어서 순서 바꾸기">☰</span>'
-        + field(e, k, 'n', '종목', 'text') + field(e, k, 'kg', 'kg', 'decimal') + field(e, k, 's', '세트', 'numeric') + field(e, k, 'r', '회', 'numeric') + field(e, k, 'm', '좌석', 'text')
+        + field(e, k, 'n', '종목', 'text') + field(e, k, 's', '세트', 'numeric') + field(e, k, 'm', '좌석', 'text')
         + '<button type="button" class="wk-cdel" data-act="exdel" data-k="' + k + '" aria-label="삭제">✕</button>'
         + '<button type="button" class="wk-pvtoggle wk-unit" data-act="unit" data-k="' + k + '" aria-label="무게 단위 바꾸기">단위 ' + unitOf(e) + ' ⇄</button>'
         + '<button type="button" class="wk-pvtoggle" data-act="valopen" data-k="' + k + '">세트별 kg·회 ' + (valEdit === sel + '#' + k ? '▲' : '▼') + '</button>'
         + (valEdit === sel + '#' + k ? valPanel(e, k) : '') + '</div>' : '').join('');
       return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span>' + '</div>'
-        + (rows ? '<div class="wk-exrow wk-exlabel wk-exeditlabel"><span></span><span>종목</span><span>kg</span><span>세트</span><span>회</span><span>좌석</span><span></span></div>' + rows : '')
+        + (rows ? '<div class="wk-exrow wk-exlabel wk-exeditlabel"><span></span><span>종목</span><span>세트</span><span>좌석</span><span></span></div>' + rows : '')
         + (b === null ? '' : '<div class="wk-exadd"><button type="button" class="wk-chip" data-act="exadd" data-b="' + esc(b) + '">+ 추가</button></div>') + '</div>';
     }).join('');
   }
@@ -10130,7 +10130,7 @@ function downloadSource() {
   });
   view.addEventListener('input', e => {
     const t = e.target;
-    if (t.classList.contains('wk-ex')) { const x = ownList(sel)[+t.dataset.k]; if (x) { x[t.dataset.f] = t.value; if (t.dataset.f === 'kg' || t.dataset.f === 'r') delete x.sets; view.querySelectorAll('.wk-pv[data-k="' + t.dataset.k + '"][data-f="' + (t.dataset.f === 'kg' ? 'k' : 'r') + '"]').forEach(p => { if (t.dataset.f === 'kg' || t.dataset.f === 'r') p.value = t.value; }); refreshDirty(); } return; }
+    if (t.classList.contains('wk-ex')) { const x = ownList(sel)[+t.dataset.k]; if (x) { x[t.dataset.f] = t.value; refreshDirty(); } return; }
     if (t.classList.contains('wk-pv')) { saveVal(t); return; }
     if (t.id === 'wk-memo') { if (t.value.trim()) st.nt[sel] = t.value; else delete st.nt[sel]; refreshDirty(); return; }
     if (t.classList.contains('wk-cn') || t.classList.contains('wk-cp')) {
@@ -10139,6 +10139,7 @@ function downloadSource() {
       renderCal(); refreshDirty();
     }
   });
+  view.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.f === 's' && valEdit === sel + '#' + e.target.dataset.k) renderDetail(); });
   view.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('wk-cn')) renderDetail(); });
   function toggleCycle() {
     const box = document.getElementById('wk-cycle');
