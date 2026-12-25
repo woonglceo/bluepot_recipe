@@ -2145,14 +2145,19 @@
   .wk-exview { text-align: center; font-size: 14px; padding: 4px 0; word-break: keep-all; }
   .wk-exlabel { font-size: 11px; opacity: .6; text-align: center; margin-bottom: 2px; }
   /* 보기 화면도 두 줄: 윗줄 종목명, 아랫줄 kg·세트·회·좌석 */
-  .wk-exrow.wk-exview, .wk-exrow.wk-exlabel:not(.wk-exeditlabel) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .wk-exrow.wk-exview { row-gap: 2px; margin: 0; padding: 6px 0; border-bottom: 1px solid #eee; }
-  .wk-exview > :first-child { grid-column: 1 / -1; font-weight: 700; }
-  .wk-exlabel:not(.wk-exeditlabel) > :first-child { display: none; }
+  .wk-exrow.wk-exview { grid-template-columns: repeat(3, 46px) minmax(0, 1fr); gap: 4px; margin: 0 0 10px; padding: 10px 8px; border: 1.5px solid #ccc; border-radius: 12px; }
+  .wk-exview > :first-child { grid-column: 1 / -1; font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .wk-exview > span:not(:first-child) { align-self: stretch; min-width: 0; background: rgba(128,128,128,.12); border-radius: 8px; padding: 4px 2px; font-weight: 700; overflow-wrap: anywhere; }
+  .wk-exview small { display: block; font-size: 10px; font-weight: 400; opacity: .65; }
   .wk-sets { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
   #view-workout .wk-set { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1.5px solid #bbb; background: #fff; color: #888; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; touch-action: manipulation; }
   #view-workout .wk-set.on { background: #2f6fd0; border-color: #2f6fd0; color: #fff; }
   .wk-exview.done > span { opacity: .4; }
+  .wk-rest { margin-bottom: 10px; }
+  #view-workout .wk-resthead { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 36px; padding: 0 12px; border: 1px solid #ddd; border-radius: 10px; background: transparent; color: inherit; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .wk-rest .wk-chips { justify-content: center; margin: 8px 0 0; }
+  #view-workout #wk-restbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 900; height: 56px; border: none; border-radius: 14px; background: #1a1a1a; color: #fff; font-family: inherit; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 6px 18px rgba(0,0,0,.3); cursor: pointer; }
+  #view-workout #wk-restbar.end { background: #2f6fd0; }
   /* 일정 없는 날: 밝은 회색 칸 + 테두리 */
   html.dark-mode #view-workout .wk-d:not(.work):not(.rest), html.dark-mode #view-payroll .pay-cal-d:not(.has), html.dark-mode #view-datemanage .dm-cal-d:not(.has-due) { background: #e0e0e0 !important; border-color: #8e8e8e !important; }
 </style>
@@ -9687,8 +9692,43 @@ function downloadSource() {
     const days = Array.from(new Set(Object.keys(setCounts).map(k => k.slice(0, 10)))).sort().slice(0, -30);
     Object.keys(setCounts).forEach(k => { if (days.indexOf(k.slice(0, 10)) >= 0) delete setCounts[k]; });
     try { localStorage.setItem('wkSetCounts', JSON.stringify(setCounts)); } catch (e) {}
+    if (done === n) startRest(); else stopRest();
     Array.from(box.children).forEach((b, i) => { b.classList.toggle('on', i < done); b.setAttribute('aria-pressed', i < done); });
     box.parentNode.classList.toggle('done', done === box.children.length);
+  }
+  // 휴식 타이머: 설정은 이 기기에 저장, 설정창은 접힌 상태로 시작
+  let restSec = 90, restOpen = false, restEnd = 0, restTick = null;
+  try { const v = localStorage.getItem('wkRestSec'); if (v !== null) restSec = +v || 0; } catch (e) {}
+  const restText = () => restSec ? restSec + '초' : '끔';
+  function restPanel() {
+    const btn = (act, v, label, on) => '<button type="button" class="wk-chip' + (on ? ' on' : '') + '" data-act="' + act + '" data-v="' + v + '">' + label + '</button>';
+    return '<div class="wk-rest"><button type="button" class="wk-resthead" data-act="restopen" aria-expanded="' + restOpen + '"><span>⏱ 휴식 ' + restText() + '</span><span>' + (restOpen ? '▲' : '▼') + '</span></button>'
+      + (restOpen ? '<div class="wk-chips">' + [0, 60, 90, 120, 180].map(v => btn('restset', v, v ? v + '초' : '끔', v === restSec)).join('') + btn('restadd', -10, '−10초') + btn('restadd', 10, '+10초') + '</div>' : '') + '</div>';
+  }
+  function setRest(v) {
+    restSec = Math.min(600, Math.max(0, v));
+    try { localStorage.setItem('wkRestSec', restSec); } catch (e) {}
+    if (!restSec) stopRest();
+    renderDetail();
+  }
+  function stopRest() {
+    clearInterval(restTick); restEnd = 0;
+    const bar = document.getElementById('wk-restbar'); if (bar) bar.remove();
+  }
+  function startRest() {
+    stopRest();
+    if (!restSec) return;
+    restEnd = Date.now() + restSec * 1000;
+    const bar = document.createElement('button');
+    bar.type = 'button'; bar.id = 'wk-restbar'; bar.onclick = stopRest;
+    view.appendChild(bar);
+    const tick = () => {
+      const left = Math.ceil((restEnd - Date.now()) / 1000);
+      if (left > 0) { bar.textContent = '휴식 ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '  ✕'; return; }
+      clearInterval(restTick);
+      bar.textContent = '휴식 끝! 다음 세트  ✕'; bar.classList.add('end');
+    };
+    tick(); restTick = setInterval(tick, 250);
   }
   let exEdit = null, memoEdit = null, dayEdit = null; // '편집'을 누른 날짜 (운동 / 메모 따로)
   function renderEx(i) {
@@ -9699,17 +9739,19 @@ function downloadSource() {
     if (list.some(e => parts.indexOf(e.b) < 0)) parts.push(null); // 부위 이름이 바뀐 종목
     const field = (e, k, f, label, mode) => '<input type="text" class="dm-input wk-ex" data-k="' + k + '" data-f="' + f + '" maxlength="30" inputmode="' + mode + '" aria-label="' + label + '" placeholder="' + label + '" value="' + esc(e[f]) + '" autocomplete="off">';
     if (!editing) {
-      return parts.map(b => {
+      return (list.length ? restPanel() : '') + parts.map(b => {
         const rows = list.map((e, k) => {
           if (b === null ? parts.indexOf(e.b) >= 0 : e.b !== b) return '';
           const total = Math.min(10, Math.max(0, ...(String(e.s || '').match(/\d+/g) || []).map(Number)));
-          const key = sel + '|' + k + '|' + e.n, done = Math.min(total, setCounts[key] || 0);
+          const nth = list.slice(0, k).filter(x => x.b === e.b && x.n === e.n).length; // 줄 번호가 아니라 종목 자체로 기억
+          const key = sel + '|' + e.b + '|' + e.n + '|' + nth, done = Math.min(total, setCounts[key] || 0);
           const dots = Array.from({ length: total }, (_, n) => '<button type="button" class="wk-set' + (n < done ? ' on' : '') + '" data-act="setcount" data-n="' + (n + 1) + '" aria-pressed="' + (n < done) + '" aria-label="' + (n + 1) + '세트">' + (n + 1) + '</button>').join('');
-          return '<div class="wk-exrow wk-exview' + (total && done === total ? ' done' : '') + '"><span>' + [e.n, e.kg, e.s, e.r, e.m].map(v => esc(v || '-')).join('</span><span>') + '</span>'
+          return '<div class="wk-exrow wk-exview' + (total && done === total ? ' done' : '') + '"><span>' + esc(e.n || '-') + '</span>'
+            + [['kg', e.kg], ['세트', e.s], ['회', e.r], ['좌석', e.m]].map(c => '<span><small>' + c[0] + '</small>' + esc(c[1] || '-') + '</span>').join('')
             + (total ? '<div class="wk-sets" data-key="' + esc(key) + '">' + dots + '</div>' : '') + '</div>';
         }).join('');
         return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span></div>'
-          + (rows ? '<div class="wk-exrow wk-exlabel"><span>종목</span><span>kg</span><span>세트</span><span>회</span><span>좌석</span></div>' + rows : '') + '</div>';
+          + rows + '</div>';
       }).join('');
     }
     return parts.map(b => {
@@ -9938,6 +9980,9 @@ function downloadSource() {
     if (!t) { if (e.target.closest('#wk-cycle-toggle')) toggleCycle(); return; }
     const act = t.dataset.act;
     if (act === 'setcount') { tapSet(t); return; }
+    if (act === 'restopen') { restOpen = !restOpen; renderDetail(); return; }
+    if (act === 'restset') { setRest(+t.dataset.v); return; }
+    if (act === 'restadd') { setRest(restSec + +t.dataset.v); return; }
     if (act === 'prev' || act === 'next') {
       const d = new Date(vy, vm + (act === 'next' ? 1 : -1), 1); vy = d.getFullYear(); vm = d.getMonth(); renderCal();
     } else if (act === 'today') {
