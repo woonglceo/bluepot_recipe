@@ -2151,13 +2151,14 @@
   .wk-sets { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
   #view-workout .wk-set { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1.5px solid #bbb; background: #fff; color: #888; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; touch-action: manipulation; }
   #view-workout .wk-set.on { background: #2f6fd0; border-color: #2f6fd0; color: #fff; }
-  .wk-exview.done > span, .wk-exview.done > .wk-val, .wk-exview.done > .wk-name { opacity: .4; }
-  #view-workout .wk-name, #view-workout .wk-val { border: none; background: transparent; padding: 0; color: inherit; font-family: inherit; text-align: center; cursor: pointer; }
-  #view-workout .wk-val { font-size: 14px; text-decoration: underline dotted; text-underline-offset: 4px; }
+  .wk-exview.done > span, .wk-exview.done > .wk-name { opacity: .4; }
+  #view-workout .wk-name { border: none; background: transparent; padding: 0; color: inherit; font-family: inherit; text-align: center; cursor: pointer; }
+  #view-workout .wk-exview > .wk-name { padding: 7px 8px; border-radius: 8px; color: #1a1a1a; }
+  #view-workout .wk-pvtoggle { grid-column: 1 / -1; border: none; background: transparent; color: inherit; opacity: .7; font-family: inherit; font-size: 12px; padding: 4px; cursor: pointer; }
+  #view-workout .wk-unit { font-weight: 700; }
   .wk-panel { grid-column: 1 / -1; margin-top: 8px; }
   .wk-pvrow { display: grid; grid-template-columns: 44px 1fr 22px 1fr 22px; align-items: center; gap: 4px; margin-bottom: 4px; }
   #view-workout .wk-pv { min-width: 0; width: 100%; text-align: center; margin: 0; }
-  .wk-pvbtns { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
   .wk-hist { max-height: 180px; overflow-y: auto; font-size: 12px; line-height: 1.8; text-align: left; }
   .wk-rest { margin-bottom: 10px; }
   #view-workout .wk-resthead { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 36px; padding: 0 12px; border: 1px solid #ddd; border-radius: 10px; background: transparent; color: inherit; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -9627,7 +9628,7 @@ function downloadSource() {
     const cut = v => String(v == null ? '' : v).slice(0, 30);
     if (d.ex && typeof d.ex === 'object') Object.keys(d.ex).forEach(k => {
       const x = d.ex[k];
-      if (DATE_RE.test(k) && x && Array.isArray(x.list)) out.ex[k] = { t: cut(x.t), list: x.list.slice(0, 40).map(e => ({ b: cut(e && e.b), n: cut(e && e.n), kg: cut(e && e.kg), s: cut(e && e.s), r: cut(e && e.r), m: cut(e && e.m), ...(e && Array.isArray(e.sets) ? { sets: e.sets.slice(0, 10).map(v => ({ k: cut(v && v.k), r: cut(v && v.r) })) } : {}) })) };
+      if (DATE_RE.test(k) && x && Array.isArray(x.list)) out.ex[k] = { t: cut(x.t), list: x.list.slice(0, 40).map(e => ({ b: cut(e && e.b), n: cut(e && e.n), kg: cut(e && e.kg), s: cut(e && e.s), r: cut(e && e.r), m: cut(e && e.m), ...(e && Array.isArray(e.sets) ? { sets: e.sets.slice(0, 10).map(v => ({ k: cut(v && v.k), r: cut(v && v.r) })) } : {}), ...(e && e.u === 'lb' ? { u: 'lb' } : {}) })) };
     });
     return out;
   }
@@ -9695,6 +9696,7 @@ function downloadSource() {
   let valEdit = null, histOpen = null; // 무게 수정창 / 기록창이 열린 종목
   const logDoc = y => checklistDb.collection('workout').doc('log-' + y);
   const logKey = (list, k) => { const e = list[k]; return e.b + '|' + e.n + '|' + list.slice(0, k).filter(x => x.b === e.b && x.n === e.n).length; };
+  const unitOf = e => (e && e.u === 'lb' ? 'lb' : 'kg');
   const setTotal = e => Math.min(10, Math.max(0, ...(String(e.s || '').match(/\d+/g) || []).map(Number)));
   const setVal = (e, i) => (e.sets && e.sets[i]) || { k: e.kg || '', r: e.r || '' };
   const getRec = (d, key) => (logs[d] && logs[d][key]) || null;
@@ -9717,33 +9719,36 @@ function downloadSource() {
     const old = (getRec(sel, key) || {}).s || [];
     const done = old.length === n ? n - 1 : n; // 마지막으로 채운 칸을 다시 누르면 취소
     const sets = Array.from({ length: done }, (_, i) => old[i] || setVal(e, i));
-    putRec(sel, key, done ? { n: e.n, s: sets } : null);
+    putRec(sel, key, done ? { n: e.n, u: unitOf(e), s: sets } : null);
     if (done === n) startRest(); else stopRest();
     renderDetail();
   }
-  function saveVals(k) {
-    const list = ownList(sel), e = list[k], key = logKey(list, k);
-    const val = (f, i) => view.querySelector('.wk-pv[data-f="' + f + '"][data-i="' + i + '"]').value.trim().slice(0, 30);
-    e.sets = Array.from({ length: setTotal(e) }, (_, i) => ({ k: val('k', i), r: val('r', i) }));
-    const rec = getRec(sel, key);
-    if (rec) putRec(sel, key, { n: e.n, s: rec.s.map((v, i) => e.sets[i] || v) });
-    valEdit = null; renderDetail(); refreshDirty();
+  // 세트별 값은 '종목 수정' 안에서만 고쳐요 (입력하는 대로 반영)
+  function saveVal(t) {
+    const list = ownList(sel), k = +t.dataset.k, e = list[k], i = +t.dataset.i;
+    const sets = Array.from({ length: setTotal(e) }, (_, n) => Object.assign({}, setVal(e, n)));
+    if (!sets[i]) return;
+    sets[i][t.dataset.f] = t.value.trim();
+    e.sets = sets;
+    const key = logKey(list, k), rec = getRec(sel, key);
+    if (rec && i < rec.s.length) putRec(sel, key, { n: e.n, u: unitOf(e), s: rec.s.map((v, n) => (n === i ? sets[i] : v)) });
+    refreshDirty();
   }
-  function valPanel(e, k, total) {
-    const input = (f, i, v, label) => '<input type="text" class="dm-input wk-pv" data-f="' + f + '" data-i="' + i + '" inputmode="decimal" maxlength="30" aria-label="' + (i + 1) + '세트 ' + label + '" value="' + esc(v) + '" autocomplete="off">';
-    return '<div class="wk-panel">' + Array.from({ length: total }, (_, i) => { const v = setVal(e, i); return '<div class="wk-pvrow"><span>' + (i + 1) + '세트</span>' + input('k', i, v.k, 'kg') + '<span>kg</span>' + input('r', i, v.r, '회') + '<span>회</span></div>'; }).join('')
-      + '<div class="wk-pvbtns"><button type="button" class="wk-chip" data-act="valcancel">취소</button><button type="button" class="wk-chip on" data-act="valsave" data-k="' + k + '">저장</button></div></div>';
+  function valPanel(e, k) {
+    const total = setTotal(e);
+    const input = (f, i, v, label) => '<input type="text" class="dm-input wk-pv" data-k="' + k + '" data-f="' + f + '" data-i="' + i + '" inputmode="decimal" maxlength="30" aria-label="' + (i + 1) + '세트 ' + label + '" value="' + esc(v) + '" autocomplete="off">';
+    return '<div class="wk-panel">' + (total ? Array.from({ length: total }, (_, i) => { const v = setVal(e, i); return '<div class="wk-pvrow"><span>' + (i + 1) + '세트</span>' + input('k', i, v.k, 'kg') + '<span>' + unitOf(e) + '</span>' + input('r', i, v.r, '회') + '<span>회</span></div>'; }).join('') : '<div class="wk-resthint">세트 수를 먼저 입력해 주세요</div>') + '</div>';
   }
   function histPanel(name) {
     const rows = [];
     Object.keys(logs).sort().forEach(d => Object.keys(logs[d]).forEach(key => {
       const r = logs[d][key];
-      if (r && r.n === name && r.s && r.s.length) rows.push({ d: d, s: r.s, top: Math.max(0, ...r.s.map(v => parseFloat(v.k) || 0)) });
+      if (r && r.n === name && r.s && r.s.length) rows.push({ d: d, s: r.s, u: unitOf(r), top: Math.max(0, ...r.s.map(v => parseFloat(v.k) || 0)) });
     }));
     if (!rows.length) return '<div class="wk-panel wk-hist">아직 기록이 없어요</div>';
     return '<div class="wk-panel wk-hist">' + rows.map((r, i) => {
-      const diff = i && r.top && rows[i - 1].top ? Math.round((r.top - rows[i - 1].top) * 100) / 100 : 0;
-      return '<div><b>' + r.d.slice(2).replace(/-/g, '.') + '</b> ' + r.s.map(v => esc(v.k || '-') + 'kg×' + esc(v.r || '-')).join(', ') + (diff ? ' <b>' + (diff > 0 ? '▲' : '▼') + Math.abs(diff) + '</b>' : '') + '</div>';
+      const diff = i && r.top && rows[i - 1].top && r.u === rows[i - 1].u ? Math.round((r.top - rows[i - 1].top) * 100) / 100 : 0;
+      return '<div><b>' + r.d.slice(2).replace(/-/g, '.') + '</b> ' + r.s.map(v => esc(v.k || '-') + r.u + '×' + esc(v.r || '-')).join(', ') + (diff ? ' <b>' + (diff > 0 ? '▲' : '▼') + Math.abs(diff) + '</b>' : '') + '</div>';
     }).reverse().join('') + '</div>';
   }
   // 휴식 타이머: 설정은 이 기기에 저장, 설정창은 접힌 상태로 시작
@@ -9800,13 +9805,12 @@ function downloadSource() {
           const rec = getRec(sel, key), done = Math.min(total, rec ? rec.s.length : 0);
           const next = setVal(e, Math.max(0, Math.min(done, total - 1))); // 다음에 할 세트
           const dots = Array.from({ length: total }, (_, n) => '<button type="button" class="wk-set' + (n < done ? ' on' : '') + '" data-act="setcount" data-k="' + k + '" data-n="' + (n + 1) + '" aria-pressed="' + (n < done) + '" aria-label="' + (n + 1) + '세트">' + (n + 1) + '</button>').join('');
-          const cell = (v, unit) => total ? '<button type="button" class="wk-val" data-act="valopen" data-key="' + esc(key) + '"><b>' + esc(v || '-') + '</b>' + unit + '</button>' : '<span><b>' + esc(v || '-') + '</b>' + unit + '</span>';
+          const cell = (v, unit) => '<span><b>' + esc(v || '-') + '</b>' + unit + '</span>';
           return '<div class="wk-exrow wk-exview' + (total && done === total ? ' done' : '') + '">'
-            + '<button type="button" class="wk-name" data-act="hist" data-key="' + esc(key) + '">' + esc(e.n || '-') + '</button>'
-            + cell(next.k, 'kg') + '<span><b>' + esc(e.s || '-') + '</b>세트</span>' + cell(next.r, '회')
+            + '<button type="button" class="wk-name" style="background:' + PAL[[0, 1, 2, 4, 5, 6, 7][Math.max(0, parts.indexOf(e.b)) % 7]][0] + '" data-act="hist" data-key="' + esc(key) + '">' + esc(e.n || '-') + '</button>'
+            + cell(next.k, unitOf(e)) + '<span><b>' + esc(e.s || '-') + '</b>세트</span>' + cell(next.r, '회')
             + '<span>좌석 <b>' + esc(e.m || '-') + '</b></span>'
             + (total ? '<div class="wk-sets">' + dots + '</div>' : '')
-            + (total && valEdit === key ? valPanel(e, k, total) : '')
             + (histOpen === key ? histPanel(e.n) : '') + '</div>';
         }).join('');
         return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span></div>'
@@ -9816,7 +9820,10 @@ function downloadSource() {
     return parts.map(b => {
       const rows = list.map((e, k) => (b === null ? parts.indexOf(e.b) < 0 : e.b === b) ? '<div class="wk-exrow wk-exsort" data-k="' + k + '"><span class="wk-exgrip" aria-label="끌어서 순서 바꾸기">☰</span>'
         + field(e, k, 'n', '종목', 'text') + field(e, k, 'kg', 'kg', 'decimal') + field(e, k, 's', '세트', 'numeric') + field(e, k, 'r', '회', 'numeric') + field(e, k, 'm', '좌석', 'text')
-        + '<button type="button" class="wk-cdel" data-act="exdel" data-k="' + k + '" aria-label="삭제">✕</button></div>' : '').join('');
+        + '<button type="button" class="wk-cdel" data-act="exdel" data-k="' + k + '" aria-label="삭제">✕</button>'
+        + '<button type="button" class="wk-pvtoggle wk-unit" data-act="unit" data-k="' + k + '" aria-label="무게 단위 바꾸기">단위 ' + unitOf(e) + ' ⇄</button>'
+        + '<button type="button" class="wk-pvtoggle" data-act="valopen" data-k="' + k + '">세트별 kg·회 ' + (valEdit === sel + '#' + k ? '▲' : '▼') + '</button>'
+        + (valEdit === sel + '#' + k ? valPanel(e, k) : '') + '</div>' : '').join('');
       return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span>' + '</div>'
         + (rows ? '<div class="wk-exrow wk-exlabel wk-exeditlabel"><span></span><span>종목</span><span>kg</span><span>세트</span><span>회</span><span>좌석</span><span></span></div>' + rows : '')
         + (b === null ? '' : '<div class="wk-exadd"><button type="button" class="wk-chip" data-act="exadd" data-b="' + esc(b) + '">+ 추가</button></div>') + '</div>';
@@ -10039,9 +10046,13 @@ function downloadSource() {
     if (!t) { if (e.target.closest('#wk-cycle-toggle')) toggleCycle(); return; }
     const act = t.dataset.act;
     if (act === 'setcount') { tapSet(t); return; }
-    if (act === 'valopen') { valEdit = valEdit === t.dataset.key ? null : t.dataset.key; renderDetail(); return; }
-    if (act === 'valcancel') { valEdit = null; renderDetail(); return; }
-    if (act === 'valsave') { saveVals(+t.dataset.k); return; }
+    if (act === 'valopen') { const id = sel + '#' + t.dataset.k; valEdit = valEdit === id ? null : id; renderDetail(); return; }
+    if (act === 'unit') {
+      const list = ownList(sel), k = +t.dataset.k, e = list[k], key = logKey(list, k), rec = getRec(sel, key);
+      if (e.u === 'lb') delete e.u; else e.u = 'lb';
+      if (rec) putRec(sel, key, { n: e.n, u: unitOf(e), s: rec.s });
+      renderDetail(); refreshDirty(); return;
+    }
     if (act === 'hist') { histOpen = histOpen === t.dataset.key ? null : t.dataset.key; renderDetail(); return; }
     if (act === 'restopen') { restOpen = !restOpen; renderDetail(); return; }
     if (act === 'restset') {
@@ -10119,7 +10130,8 @@ function downloadSource() {
   });
   view.addEventListener('input', e => {
     const t = e.target;
-    if (t.classList.contains('wk-ex')) { const x = ownList(sel)[+t.dataset.k]; if (x) { x[t.dataset.f] = t.value; if (t.dataset.f === 'kg' || t.dataset.f === 'r') delete x.sets; refreshDirty(); } return; }
+    if (t.classList.contains('wk-ex')) { const x = ownList(sel)[+t.dataset.k]; if (x) { x[t.dataset.f] = t.value; if (t.dataset.f === 'kg' || t.dataset.f === 'r') delete x.sets; view.querySelectorAll('.wk-pv[data-k="' + t.dataset.k + '"][data-f="' + (t.dataset.f === 'kg' ? 'k' : 'r') + '"]').forEach(p => { if (t.dataset.f === 'kg' || t.dataset.f === 'r') p.value = t.value; }); refreshDirty(); } return; }
+    if (t.classList.contains('wk-pv')) { saveVal(t); return; }
     if (t.id === 'wk-memo') { if (t.value.trim()) st.nt[sel] = t.value; else delete st.nt[sel]; refreshDirty(); return; }
     if (t.classList.contains('wk-cn') || t.classList.contains('wk-cp')) {
       const c = st.cycle[+t.dataset.k]; if (!c) return;
