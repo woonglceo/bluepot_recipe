@@ -2155,7 +2155,7 @@
   #view-workout .wk-name { border: none; background: transparent; padding: 0; color: inherit; font-family: inherit; text-align: center; cursor: pointer; }
   #view-workout .wk-exview > .wk-name { justify-self: center; max-width: 100%; padding: 3px 14px; border-radius: 999px; color: #1a1a1a; }
   #view-workout .wk-pvtoggle { grid-column: 1 / -1; border: none; background: transparent; color: inherit; opacity: .7; font-family: inherit; font-size: 12px; padding: 4px; cursor: pointer; }
-  #view-workout .wk-unit { font-weight: 700; }
+  #view-workout .wk-unit { display: block; margin: 0 auto 4px; font-weight: 700; }
   .wk-panel { grid-column: 1 / -1; margin-top: 8px; }
   .wk-pvrow { display: grid; grid-template-columns: 44px 1fr 22px 1fr 22px; align-items: center; gap: 4px; margin-bottom: 4px; }
   #view-workout .wk-pv { min-width: 0; width: 100%; text-align: center; margin: 0; }
@@ -7026,7 +7026,7 @@ window.moveSelectedDown = moveSelectedDown;
     const t = new Date();
     const day = t.getDay();
     const w = ['일','월','화','수','목','금','토'][day];
-    return `<span class="dm-today-ico">📆</span><span>오늘 ${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()}</span><span class="pay-dow${(day === 0 || (window.krHoliday && window.krHoliday(toYmd(t)))) ? ' sun' : day === 6 ? ' sat' : ''}">(${w})</span>`;
+    return `<span>${t.getFullYear()}.${t.getMonth() + 1}.${t.getDate()}</span><span class="pay-dow${(day === 0 || (window.krHoliday && window.krHoliday(toYmd(t)))) ? ' sun' : day === 6 ? ' sat' : ''}">(${w})</span>`;
   }
   function updateDmToday() {
     const el = document.getElementById('dmToday');
@@ -7570,7 +7570,7 @@ window.moveSelectedDown = moveSelectedDown;
         <span class="dm-pp-datetext" id="dm-pp-datetext"></span>
         <span class="pay-dow" id="dm-pp-dow"></span>
         <span class="dm-pp-cal" aria-hidden="true">📅</span>
-        <input type="date" id="dm-pp-date" class="dm-input" aria-label="미룰 날짜 선택" value="${toYmd(due)}" min="${toYmd(tomorrow)}" oninput="updatePostponeWarn()" onchange="updatePostponeWarn()">
+        <input type="date" id="dm-pp-date" class="dm-input" aria-label="미룰 날짜 선택" value="${toYmd(due) < toYmd(new Date()) ? toYmd(new Date()) : toYmd(due)}" min="${toYmd(new Date())}" oninput="updatePostponeWarn()" onchange="updatePostponeWarn()">
       </div>
       <div class="dm-pp-warn" id="dm-pp-warn"></div>
       <div class="dm-pp-actions">
@@ -7623,7 +7623,7 @@ window.moveSelectedDown = moveSelectedDown;
     if (!item || !el || !el.value) return;
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const picked = new Date(el.value + 'T00:00:00');
-    if (picked <= today) { alert('오늘보다 뒤의 날짜를 선택해주세요.'); return; }
+    if (picked < today) return;
     item.postponedTo = el.value;
     item.postponeCount = (item.postponeCount || 0) + 1;
     saveDateItemsLocal();
@@ -9737,7 +9737,7 @@ function downloadSource() {
   function valPanel(e, k) {
     const total = setTotal(e);
     const input = (f, i, v, label) => '<input type="text" class="dm-input wk-pv" data-k="' + k + '" data-f="' + f + '" data-i="' + i + '" inputmode="decimal" maxlength="30" aria-label="' + (i + 1) + '세트 ' + label + '" value="' + esc(v) + '" autocomplete="off">';
-    return '<div class="wk-panel">' + (total ? Array.from({ length: total }, (_, i) => { const v = setVal(e, i); return '<div class="wk-pvrow"><span>' + (i + 1) + '세트</span>' + input('k', i, v.k, 'kg') + '<span>' + unitOf(e) + '</span>' + input('r', i, v.r, '회') + '<span>회</span></div>'; }).join('') : '<div class="wk-resthint">세트 수를 먼저 입력해 주세요</div>') + '</div>';
+    return '<div class="wk-panel"><button type="button" class="wk-pvtoggle wk-unit" data-act="unit" data-k="' + k + '" aria-label="무게 단위 바꾸기">단위 ' + unitOf(e) + ' ⇄</button>' + (total ? Array.from({ length: total }, (_, i) => { const v = setVal(e, i); return '<div class="wk-pvrow"><span>' + (i + 1) + '세트</span>' + input('k', i, v.k, 'kg') + '<span>' + unitOf(e) + '</span>' + input('r', i, v.r, '회') + '<span>회</span></div>'; }).join('') : '<div class="wk-resthint">세트 수를 먼저 입력해 주세요</div>') + '</div>';
   }
   function histPanel(name) {
     const rows = [];
@@ -9821,8 +9821,7 @@ function downloadSource() {
       const rows = list.map((e, k) => (b === null ? parts.indexOf(e.b) < 0 : e.b === b) ? '<div class="wk-exrow wk-exsort" data-k="' + k + '"><span class="wk-exgrip" aria-label="끌어서 순서 바꾸기">☰</span>'
         + field(e, k, 'n', '종목', 'text') + field(e, k, 's', '세트', 'numeric') + field(e, k, 'm', '좌석', 'text')
         + '<button type="button" class="wk-cdel" data-act="exdel" data-k="' + k + '" aria-label="삭제">✕</button>'
-        + '<button type="button" class="wk-pvtoggle wk-unit" data-act="unit" data-k="' + k + '" aria-label="무게 단위 바꾸기">단위 ' + unitOf(e) + ' ⇄</button>'
-        + '<button type="button" class="wk-pvtoggle" data-act="valopen" data-k="' + k + '">세트별 kg·회 ' + (valEdit === sel + '#' + k ? '▲' : '▼') + '</button>'
+        + '<button type="button" class="wk-pvtoggle" data-act="valopen" data-k="' + k + '">세트별 무게 ' + (valEdit === sel + '#' + k ? '▲' : '▼') + '</button>'
         + (valEdit === sel + '#' + k ? valPanel(e, k) : '') + '</div>' : '').join('');
       return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span>' + '</div>'
         + (rows ? '<div class="wk-exrow wk-exlabel wk-exeditlabel"><span></span><span>종목</span><span>세트</span><span>좌석</span><span></span></div>' + rows : '')
