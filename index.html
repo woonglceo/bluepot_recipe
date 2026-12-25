@@ -2145,12 +2145,11 @@
   .wk-exview { text-align: center; font-size: 14px; padding: 4px 0; word-break: keep-all; }
   .wk-exlabel { font-size: 11px; opacity: .6; text-align: center; margin-bottom: 2px; }
   /* 보기 화면도 두 줄: 윗줄 종목명, 아랫줄 kg·세트·회·좌석 */
-  .wk-exrow.wk-exview { grid-template-columns: repeat(3, 46px) minmax(0, 1fr); gap: 4px; margin: 0 0 10px; padding: 10px 8px; border: 1.5px solid #ccc; border-radius: 12px; }
-  .wk-exview > :first-child { grid-column: 1 / -1; font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-  .wk-exview > span:not(:first-child) { align-self: stretch; min-width: 0; background: rgba(128,128,128,.12); border-radius: 8px; padding: 4px 2px; font-weight: 700; overflow-wrap: anywhere; }
-  .wk-exview small { display: block; font-size: 10px; font-weight: 400; opacity: .65; }
-  .wk-sets { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
-  #view-workout .wk-set { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1.5px solid #bbb; background: #fff; color: #888; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+  .wk-exrow.wk-exview { grid-template-columns: 58px 46px 40px minmax(0, 1fr); }
+  .wk-exrow.wk-exview { row-gap: 2px; margin: 0; padding: 6px 0; border-bottom: 1px solid #eee; }
+  .wk-exview > :first-child { grid-column: 1 / -1; }
+  .wk-sets { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+  #view-workout .wk-set { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1.5px solid #bbb; background: #fff; color: #888; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; touch-action: manipulation; }
   #view-workout .wk-set.on { background: #2f6fd0; border-color: #2f6fd0; color: #fff; }
   .wk-exview.done > span { opacity: .4; }
   .wk-rest { margin-bottom: 10px; }
@@ -9752,7 +9751,7 @@ function downloadSource() {
           const key = sel + '|' + e.b + '|' + e.n + '|' + nth, done = Math.min(total, setCounts[key] || 0);
           const dots = Array.from({ length: total }, (_, n) => '<button type="button" class="wk-set' + (n < done ? ' on' : '') + '" data-act="setcount" data-n="' + (n + 1) + '" aria-pressed="' + (n < done) + '" aria-label="' + (n + 1) + '세트">' + (n + 1) + '</button>').join('');
           return '<div class="wk-exrow wk-exview' + (total && done === total ? ' done' : '') + '"><span>' + esc(e.n || '-') + '</span>'
-            + [['kg', e.kg], ['세트', e.s], ['회', e.r], ['좌석', e.m]].map(c => '<span><small>' + c[0] + '</small>' + esc(c[1] || '-') + '</span>').join('')
+            + [['kg', e.kg], ['세트', e.s], ['회', e.r], ['좌석', e.m]].map(c => c[0] === '좌석' ? '<span>좌석 <b>' + esc(c[1] || '-') + '</b></span>' : '<span><b>' + esc(c[1] || '-') + '</b>' + c[0] + '</span>').join('')
             + (total ? '<div class="wk-sets" data-key="' + esc(key) + '">' + dots + '</div>' : '') + '</div>';
         }).join('');
         return '<div class="wk-exgroup"><div class="wk-exhead"><span>' + esc(b === null ? '기타' : b || '운동') + '</span></div>'
