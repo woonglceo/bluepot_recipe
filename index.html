@@ -9768,9 +9768,21 @@ function downloadSource() {
     const card = () => { const dot = view.querySelector('.wk-set[data-k="' + k + '"]'); return dot && dot.closest('.wk-exview'); };
     const wasClear = !!(card() && card().classList.contains('done'));
     renderDetail();
-    nums().forEach((b, i) => { if (i !== 1 && b.textContent !== before[i]) slam(b); }); // 0: 무게, 2: 횟수
+    nums().forEach((b, i) => { if (i !== 1 && b.textContent !== before[i]) { slam(b); boing(b); } }); // 0: 무게, 2: 횟수
     const stamp = card() && card().querySelector('.wk-stamp');
-    if (stamp && !wasClear) stamp.classList.add('hit'); // 방금 끝낸 순간에만 도장 찍는 애니메이션
+    if (stamp && !wasClear) {
+      stamp.classList.add('hit'); // 방금 끝낸 순간에만 도장 찍는 애니메이션
+    }
+  }
+  function boing(el) {
+    if (!el.animate) return;
+    el.animate([
+      { transform: 'scale(1)' },
+      { transform: 'scale(1.25, .78)', offset: 0.25 },
+      { transform: 'scale(.9, 1.14)', offset: 0.5 },
+      { transform: 'scale(1.05, .96)', offset: 0.75 },
+      { transform: 'scale(1)' }
+    ], { duration: 360, delay: 140, easing: 'ease-out' });
   }
   // 큰 숫자가 날아와 박히는 효과
   function slam(el) {
