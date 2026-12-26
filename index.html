@@ -9886,12 +9886,18 @@ function downloadSource() {
     };
     tick(); restTick = setInterval(tick, 250);
     if (from && bar.animate) { // 누른 번호에서 나와 아래 타이머 자리로 내려감
-      const to = bar.getBoundingClientRect();
-      const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
-      bar.animate([
-        { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + from.width / to.width + ', ' + from.height / to.height + ')', borderRadius: '50%' },
-        { transform: 'none', borderRadius: '14px' }
-      ], { duration: 675, easing: 'cubic-bezier(.45,0,.25,1.15)' });
+      bar.style.visibility = 'hidden';
+      // 화면을 다시 그리는 작업이 끝난 뒤에 출발해야 첫 동작이 안 끊김
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!bar.isConnected) return;
+        bar.style.visibility = '';
+        const to = bar.getBoundingClientRect();
+        const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+        bar.animate([ // 위치·크기만 움직여야 폰에서 부드러움
+          { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + from.width / to.width + ', ' + from.height / to.height + ')' },
+          { transform: 'none' }
+        ], { duration: 675, easing: 'cubic-bezier(.45,0,.25,1.15)' });
+      }));
     }
   }
   let exEdit = null, memoEdit = null, dayEdit = null; // '편집'을 누른 날짜 (운동 / 메모 따로)
