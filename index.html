@@ -51,7 +51,7 @@
   }
   .dm-alert-overlay.open { display: flex; }
   .dm-alert-panel {
-    width: 100%; max-width: 420px; max-height: 80dvh; overflow-y: auto;
+    width: 100%; max-width: 420px; max-height: 80dvh; overflow-y: auto; overscroll-behavior: contain;
     background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
   }
   .dm-alert-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -107,9 +107,9 @@
   html.dark-mode body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #e8e8e8; pointer-events: none; }
   html.dark-mode.dm-overdue-bg body::before { background: #e8d4d8; }
   /* 관리자모드: 날짜가 지난(D+1 이후) 항목이 있을 때만 사이트 전체 배경을 옅은 빨강으로 (눈 안 아프게 톤다운) */
-  html.dm-overdue-bg body { background: #FBE4E6; }
+  html.dm-overdue-bg body { background: #F8D3D7; }
   /* 상단 탭바·스티키 헤더·스크롤 버튼은 자기 배경색이 따로 있어서 같이 바꿔줌 */
-  html.dm-overdue-bg { --od-bg: #FBE4E6; }
+  html.dm-overdue-bg { --od-bg: #F8D3D7; }
   html.dark-mode.dm-overdue-bg { --od-bg: #e8d4d8; }
   html.dm-overdue-bg .tab-bar-wrap, html.dm-overdue-bg .tab-bar, html.dm-overdue-bg .tab-scroll-btn,
   html.dm-overdue-bg .chips-scroll-btn, html.dm-overdue-bg .recipe-sticky, html.dm-overdue-bg .progress-sticky { background: var(--od-bg) !important; }
@@ -1011,7 +1011,7 @@
   /* 미루기 팝업 */
   .dm-pp-overlay { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; padding: 16px; }
   .dm-pp-overlay.open { display: flex; }
-  .dm-pp-panel { width: 100%; max-width: 360px; background: #fff; border-radius: 14px; padding: 18px 16px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .dm-pp-panel { width: 100%; max-width: 360px; max-height: 90dvh; overflow-y: auto; background: #fff; border-radius: 14px; padding: 18px 16px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
   .dm-pp-title { font-size: 15px; font-weight: 800; color: #1a1a1a; margin-bottom: 4px; word-break: keep-all; }
   .dm-pp-sub { font-size: 12px; color: #888; margin-bottom: 12px; }
   .dm-pp-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -6017,6 +6017,25 @@ function toggleSectionNav() {
   // 펼쳐진 목차를 회색 토글 버튼이 가리지 않도록, 펼친 동안에는 토글 버튼을 숨깁니다.
   if (toggle) toggle.classList.toggle('nav-open', expand);
 }
+// 팝업이 떠 있는 동안 뒤 화면 스크롤 막기. 팝업 안에 긴 목록이 있으면 그 목록만 스크롤됨
+function lockScroll(root, isOpen) {
+  const block = e => {
+    if (isOpen && !isOpen()) return;
+    if (e.touches && e.touches.length > 1) return; // 두 손가락 확대는 허용
+    for (let el = e.target; el && el !== root.parentNode; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) {
+        el.style.overscrollBehavior = 'contain';
+        return;
+      }
+    }
+    e.preventDefault();
+  };
+  root.addEventListener('touchmove', block, { passive: false });
+  root.addEventListener('wheel', block, { passive: false });
+}
+lockScroll(document.getElementById('sectionNavBackdrop'));
+lockScroll(document.getElementById('sectionNav'), () => document.getElementById('sectionNav').classList.contains('expanded'));
+
 function closeSectionNav() {
   const nav = document.getElementById('sectionNav');
   const backdrop = document.getElementById('sectionNavBackdrop');
@@ -7277,6 +7296,7 @@ window.moveSelectedDown = moveSelectedDown;
       ov.id = 'dmAlertOverlay';
       ov.className = 'dm-alert-overlay';
       ov.addEventListener('click', e => { if (e.target === ov) closeDateAlert(); });
+      lockScroll(ov);
       document.body.appendChild(ov);
     }
     ov.innerHTML = `<div class="dm-alert-panel" role="dialog" aria-label="날짜관리 임박 항목">
@@ -7563,6 +7583,7 @@ window.moveSelectedDown = moveSelectedDown;
       ov.id = 'dmPostponeOverlay';
       ov.className = 'dm-pp-overlay';
       ov.addEventListener('click', e => { if (e.target === ov) closePostpone(); });
+      lockScroll(ov);
       document.body.appendChild(ov);
     }
     ov.innerHTML = `<div class="dm-pp-panel" role="dialog" aria-label="만료일 변경">
@@ -9146,6 +9167,7 @@ function downloadSource() {
         const btn = e.target.closest('button[data-v]'); if (!btn) return;
         document.body.removeChild(ov); res(btn.dataset.v === 'x' ? null : btn.dataset.v);
       });
+      lockScroll(ov);
       document.body.appendChild(ov);
     });
   }
@@ -9165,6 +9187,7 @@ function downloadSource() {
         const btn = e.target.closest('button[data-v]'); if (!btn) return; // 버튼 밖을 눌러도 아무 일 없음
         document.body.removeChild(ov); res(btn.dataset.v === '1');
       });
+      lockScroll(ov);
       document.body.appendChild(ov);
     });
   }
