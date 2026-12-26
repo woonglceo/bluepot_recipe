@@ -2152,6 +2152,16 @@
   #view-workout .wk-set { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1.5px solid #bbb; background: #fff; color: #888; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; touch-action: manipulation; }
   #view-workout .wk-set.on { background: #2f6fd0; border-color: #2f6fd0; color: #fff; }
   .wk-exview.done > span, .wk-exview.done > .wk-name { opacity: .4; }
+  /* 마지막 세트까지 끝낸 종목: CLEAR 도장 (눌러도 아래 버튼이 눌리게 pointer-events 없음) */
+  .wk-exview.done { position: relative; }
+  .wk-stamp { position: absolute; left: 50%; top: 40px; z-index: 4; pointer-events: none; padding: 2px 14px; border: 4px double #e0242f; border-radius: 8px; color: #e0242f; font-size: 30px; font-weight: 900; letter-spacing: 4px; line-height: 1.2; white-space: nowrap; opacity: .9; transform: translate(-50%, -50%) rotate(-12deg); }
+  .wk-stamp.hit { animation: wk-stamp-hit .45s cubic-bezier(.5,0,.8,.5) both; }
+  @keyframes wk-stamp-hit {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(-30deg) scale(4); }
+    55% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(.85); }
+    75% { transform: translate(-50%, -50%) rotate(-12deg) scale(1.12); }
+    100% { opacity: .9; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+  }
   #view-workout .wk-name { border: none; background: transparent; padding: 0; color: inherit; font-family: inherit; text-align: center; cursor: pointer; }
   #view-workout .wk-exview > .wk-name { justify-self: center; max-width: 100%; padding: 3px 14px; border-radius: 999px; color: #1a1a1a; }
   #view-workout .wk-pvtoggle { grid-column: 1 / -1; border: none; background: transparent; color: inherit; opacity: .7; font-family: inherit; font-size: 12px; padding: 4px; cursor: pointer; }
@@ -9755,8 +9765,12 @@ function downloadSource() {
     if (done === n) startRest(); else stopRest();
     const nums = () => { const dot = view.querySelector('.wk-set[data-k="' + k + '"]'); return dot ? Array.from(dot.closest('.wk-exview').querySelectorAll(':scope > span > b')).slice(0, 3) : []; };
     const before = nums().map(b => b.textContent);
+    const card = () => { const dot = view.querySelector('.wk-set[data-k="' + k + '"]'); return dot && dot.closest('.wk-exview'); };
+    const wasClear = !!(card() && card().classList.contains('done'));
     renderDetail();
     nums().forEach((b, i) => { if (i !== 1 && b.textContent !== before[i]) slam(b); }); // 0: 무게, 2: 횟수
+    const stamp = card() && card().querySelector('.wk-stamp');
+    if (stamp && !wasClear) stamp.classList.add('hit'); // 방금 끝낸 순간에만 도장 찍는 애니메이션
   }
   // 큰 숫자가 날아와 박히는 효과
   function slam(el) {
@@ -9855,7 +9869,7 @@ function downloadSource() {
           const next = setVal(e, Math.max(0, Math.min(done, total - 1))); // 다음에 할 세트
           const dots = Array.from({ length: total }, (_, n) => '<button type="button" class="wk-set' + (n < done ? ' on' : '') + '" data-act="setcount" data-k="' + k + '" data-n="' + (n + 1) + '" aria-pressed="' + (n < done) + '" aria-label="' + (n + 1) + '세트">' + (n + 1) + '</button>').join('');
           const cell = (v, unit) => '<span><b>' + esc(v || '-') + '</b>' + unit + '</span>';
-          return '<div class="wk-exrow wk-exview' + (total && done === total ? ' done' : '') + '">'
+          return '<div class="wk-exrow wk-exview' + (total && done === total ? ' done' : '') + '">' + (total && done === total ? '<div class="wk-stamp">CLEAR</div>' : '')
             + '<button type="button" class="wk-name" style="background:' + PAL[[0, 1, 2, 4, 5, 6, 7][Math.max(0, parts.indexOf(e.b)) % 7]][0] + '" data-act="hist" data-key="' + esc(key) + '">' + esc(e.n || '-') + '</button>'
             + cell(next.k, unitOf(e)) + '<span><b>' + esc(e.s || '-') + '</b>세트</span>' + cell(next.r, '회')
             + '<span>좌석 <b>' + esc(e.m || '-') + '</b></span>'
