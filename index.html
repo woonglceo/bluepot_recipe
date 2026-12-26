@@ -2115,7 +2115,7 @@
   html.dark-mode #view-datemanage .dm-cal-d.has-due.sat .n { color: #001926 !important; }
   html.dark-mode #view-datemanage .dm-cal-d.has-due.sun .n, html.dark-mode #view-datemanage .dm-cal-d.has-due.hol .n { color: #451919 !important; }
   /* 이전/다음 달 휴식일도 플랜 없는 날과 같게 */
-  html.dark-mode #view-workout .wk-d.rest { background: #e7d599 !important; border-color: #774600 !important; }
+  html.dark-mode #view-workout .wk-d.rest { background: #c9b265 !important; border-color: #774600 !important; }
   /* 라이트모드: 휴식은 연노랑, 빈 날은 회색 + 테두리 */
   html:not(.dark-mode) #view-workout .wk-d.rest { background: #fff6c4 !important; border-color: #cfae2e !important; }
   html:not(.dark-mode) #view-workout .wk-d:not(.work):not(.rest):not(.out), html:not(.dark-mode) #view-payroll .pay-cal-d:not(.has):not(.out), html:not(.dark-mode) #view-datemanage .dm-cal-d:not(.has-due):not(.out) { background: #e8e8e8 !important; border-color: #cccccc !important; }
@@ -2177,6 +2177,8 @@
   .wk-resthint { margin-top: 6px; font-size: 11px; opacity: .6; text-align: center; }
   #view-workout #wk-restbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 900; height: 56px; border: none; border-radius: 14px; background: #1a1a1a; color: #fff; font-family: inherit; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: 0 6px 18px rgba(0,0,0,.3); cursor: pointer; }
   #view-workout #wk-restbar.end { background: #2f6fd0; }
+  /* 다크모드는 화면 전체가 색 반전되므로, 밝은 값을 넣어야 어두운 회색으로 보임 */
+  html.dark-mode #view-workout #wk-restbar:not(.end) { background: #e0e0e0; color: #111; border: 1px solid #b4b4b4; }
   /* 일정 없는 날: 밝은 회색 칸 + 테두리 */
   html.dark-mode #view-workout .wk-d:not(.work):not(.rest), html.dark-mode #view-payroll .pay-cal-d:not(.has), html.dark-mode #view-datemanage .dm-cal-d:not(.has-due) { background: #e0e0e0 !important; border-color: #8e8e8e !important; }
 </style>
