@@ -7247,6 +7247,14 @@ window.moveSelectedDown = moveSelectedDown;
     }).filter(x => x.diffDays <= 5).sort((a, b) => a.diffDays - b.diffDays);
   }
 
+  let overdueBgOff = false; // 빨간 배경 끄기: 저장하지 않음 (다시 열면 원래대로 빨강)
+  function turnOffOverdueBg() {
+    overdueBgOff = true;
+    updateDateAlert();
+    closeDateAlert();
+  }
+  window.turnOffOverdueBg = turnOffOverdueBg;
+
   function updateDateAlert() {
     const btn = document.getElementById('dmAlertBtn');
     if (!btn) return;
@@ -7254,7 +7262,7 @@ window.moveSelectedDown = moveSelectedDown;
     const adminOn = typeof isAdminMode !== 'undefined' && isAdminMode && badge && badge.style.display !== 'none' && document.documentElement.classList.contains('authed');
     const urgent = adminOn ? getUrgentDateItems() : [];
     const n = urgent.length;
-    document.documentElement.classList.toggle('dm-overdue-bg', adminOn && urgent.some(x => x.diffDays < 0)); // D-Day 당일은 제외, 지난 것만
+    document.documentElement.classList.toggle('dm-overdue-bg', !overdueBgOff && adminOn && urgent.some(x => x.diffDays <= 0)); // D-Day 당일과 지난 것
     btn.classList.toggle('show', n > 0);
     btn.classList.toggle('warn', n > 0 && !urgent.some(x => x.diffDays <= 1)); // D-1 이하(지난 것·D-Day 포함)가 있으면 빨강, D-5~D-2만 있으면 노랑
     if (n === 0) closeDateAlert();
@@ -7283,6 +7291,7 @@ window.moveSelectedDown = moveSelectedDown;
         const sub = (x.isFutureStart ? `시작예정 ${fmtDate(x.startD)}` : `만료 ${fmtDateHtml(x.due)}`);
         return `<div class="dm-alert-item"><div><div class="dm-alert-name">${escapeHtml(x.item.name)}</div><div class="dm-alert-sub">${sub}</div></div><div class="dm-alert-dd ${cls}">${txt}</div></div>`;
       }).join('')}
+      ${document.documentElement.classList.contains('dm-overdue-bg') ? '<button type="button" class="dm-alert-go" onclick="turnOffOverdueBg()">빨간 배경 끄기</button>' : ''}
       <button type="button" class="dm-alert-go" onclick="closeDateAlert(); switchTab('datemanage')">날짜관리 탭으로 이동</button>
     </div>`;
     ov.classList.add('open');
@@ -7293,7 +7302,7 @@ window.moveSelectedDown = moveSelectedDown;
     if (ov) ov.classList.remove('open');
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDateAlert(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { updateDateAlert(); updateDmToday(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) overdueBgOff = false; else { updateDateAlert(); updateDmToday(); } });
   window.openDateAlert = openDateAlert;
   window.closeDateAlert = closeDateAlert;
 
