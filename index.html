@@ -9721,7 +9721,24 @@ function downloadSource() {
     const sets = Array.from({ length: done }, (_, i) => old[i] || setVal(e, i));
     putRec(sel, key, done ? { n: e.n, u: unitOf(e), s: sets } : null);
     if (done === n) startRest(); else stopRest();
+    const nums = () => { const dot = view.querySelector('.wk-set[data-k="' + k + '"]'); return dot ? Array.from(dot.closest('.wk-exview').querySelectorAll(':scope > span > b')).slice(0, 3) : []; };
+    const before = nums().map(b => b.textContent);
     renderDetail();
+    nums().forEach((b, i) => { if (i !== 1 && b.textContent !== before[i]) slam(b); }); // 0: 무게, 2: 횟수
+  }
+  // 큰 숫자가 날아와 박히는 효과
+  function slam(el) {
+    if (!el.animate) return;
+    el.style.display = 'inline-block';
+    el.style.position = 'relative';
+    el.style.zIndex = 5;
+    el.animate([
+      { transform: 'translateY(-70px) scale(5)', opacity: 0 },
+      { transform: 'translateY(-30px) scale(3.5)', opacity: 1, offset: 0.35 },
+      { transform: 'translateY(0) scale(0.75)', offset: 0.7 },
+      { transform: 'scale(1.25)', offset: 0.85 },
+      { transform: 'scale(1)', opacity: 1 }
+    ], { duration: 600, easing: 'ease-in' });
   }
   // 세트별 값은 '종목 수정' 안에서만 고쳐요 (입력하는 대로 반영)
   function saveVal(t) {
