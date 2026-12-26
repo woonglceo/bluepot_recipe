@@ -9762,7 +9762,7 @@ function downloadSource() {
     const done = old.length === n ? n - 1 : n; // 마지막으로 채운 칸을 다시 누르면 취소
     const sets = Array.from({ length: done }, (_, i) => old[i] || setVal(e, i));
     putRec(sel, key, done ? { n: e.n, u: unitOf(e), s: sets } : null);
-    if (done === n) startRest(); else stopRest();
+    if (done === n && done < setTotal(e)) startRest(); else stopRest(); // 마지막 세트는 휴식 타이머 없음
     const nums = () => { const dot = view.querySelector('.wk-set[data-k="' + k + '"]'); return dot ? Array.from(dot.closest('.wk-exview').querySelectorAll(':scope > span > b')).slice(0, 3) : []; };
     const before = nums().map(b => b.textContent);
     const card = () => { const dot = view.querySelector('.wk-set[data-k="' + k + '"]'); return dot && dot.closest('.wk-exview'); };
@@ -9826,12 +9826,32 @@ function downloadSource() {
       return '<div><b>' + r.d.slice(2).replace(/-/g, '.') + '</b> ' + r.s.map(v => esc(v.k || '-') + r.u + '×' + esc(v.r || '-')).join(', ') + (diff ? ' <b>' + (diff > 0 ? '▲' : '▼') + Math.abs(diff) + '</b>' : '') + '</div>';
     }).reverse().join('') + '</div>';
   }
-  // 휴식 타이머: 설정은 이 기기에 저장, 설정창은 접힌 상태로 시작
+  // 휴식 타이머: 설정은 DB(workout/rest)에 저장해 기기끼리 공유, 설정창은 접힌 상태로 시작
   let restSec = 90, restOpen = false, restEnd = 0, restTick = null;
   try { const v = localStorage.getItem('wkRestSec'); if (v !== null) restSec = +v || 0; } catch (e) {}
   let restList = [30, 60, 90, 120, 180]; // 버튼 5개의 초 (직접 바꿀 수 있음)
   try { const l = JSON.parse(localStorage.getItem('wkRestList')); if (Array.isArray(l) && l.length === 5) restList = l; } catch (e) {}
   if (restSec && restList.indexOf(restSec) < 0) restSec = restList.indexOf(90) < 0 ? restList[0] : 90; // 버튼에 없는 예전 값은 버림
+  let restTouched = false; // 불러오기 전에 직접 바꿨으면 DB 값으로 덮지 않음
+  const restDoc = () => checklistDb.collection('workout').doc('rest');
+  function saveRest() {
+    restDoc().set({ sec: restSec, list: restList })
+      .catch(e => { console.error('휴식 시간 저장 실패:', e); alert('휴식 시간 저장에 실패했어요. (' + (e.code || e.message) + ')'); });
+  }
+  function loadRest() {
+    restDoc().get().then(doc => {
+      if (restTouched) return;
+      if (!doc.exists) { // DB에 아직 없으면 이 기기에서 쓰던 설정을 올림
+        if (localStorage.getItem('wkRestSec') !== null || localStorage.getItem('wkRestList') !== null) saveRest();
+        return;
+      }
+      const d = doc.data();
+      if (Array.isArray(d.list) && d.list.length === 5) restList = d.list;
+      if (typeof d.sec === 'number') restSec = d.sec;
+      try { localStorage.setItem('wkRestSec', restSec); localStorage.setItem('wkRestList', JSON.stringify(restList)); } catch (e) {}
+      renderDetail();
+    }).catch(e => console.error('휴식 시간 불러오기 실패:', e));
+  }
   const restText = () => restSec ? restSec + '초' : '끔';
   function restPanel() {
     const btn = (act, v, label, on) => '<button type="button" class="wk-chip' + (on ? ' on' : '') + '" data-act="' + act + '" data-v="' + v + '">' + label + '</button>';
@@ -9843,6 +9863,7 @@ function downloadSource() {
     restSec = Math.min(600, Math.max(0, v));
     try { localStorage.setItem('wkRestSec', restSec); } catch (e) {}
     if (!restSec) stopRest();
+    restTouched = true; saveRest();
     renderDetail();
   }
   function stopRest() {
@@ -9873,7 +9894,7 @@ function downloadSource() {
     if (list.some(e => parts.indexOf(e.b) < 0)) parts.push(null); // 부위 이름이 바뀐 종목
     const field = (e, k, f, label, mode) => '<input type="text" class="dm-input wk-ex" data-k="' + k + '" data-f="' + f + '" maxlength="30" inputmode="' + mode + '" aria-label="' + label + '" placeholder="' + label + '" value="' + esc(e[f]) + '" autocomplete="off">';
     if (!editing) {
-      return (list.length ? restPanel() : '') + parts.map(b => {
+      return parts.map(b => {
         const rows = list.map((e, k) => {
           if (b === null ? parts.indexOf(e.b) >= 0 : e.b !== b) return '';
           const total = setTotal(e), key = logKey(list, k);
@@ -9892,7 +9913,7 @@ function downloadSource() {
           + rows + '</div>';
       }).join('');
     }
-    return parts.map(b => {
+    return restPanel() + parts.map(b => {
       const rows = list.map((e, k) => (b === null ? parts.indexOf(e.b) < 0 : e.b === b) ? '<div class="wk-exrow wk-exsort" data-k="' + k + '"><span class="wk-exgrip" aria-label="끌어서 순서 바꾸기">☰</span>'
         + field(e, k, 'n', '종목', 'text') + field(e, k, 's', '세트', 'numeric') + field(e, k, 'm', '좌석', 'text')
         + '<button type="button" class="wk-cdel" data-act="exdel" data-k="' + k + '" aria-label="삭제">✕</button>'
@@ -10289,6 +10310,7 @@ function downloadSource() {
       const data = await readCloud(snapDoc);
       loaded = true; knownStamp = stampOf(snapDoc);
       loadLogs();
+      loadRest();
       if (snapDoc.exists) applyCloud(data); else { norm(); lastSynced = snap(); renderAll(); refreshDirty(); } // 저장한 적이 없어도, 직접 고치기 전에는 '미저장'으로 보지 않음
     }).catch(e => {
       console.error('운동플래너 불러오기 실패:', e);
